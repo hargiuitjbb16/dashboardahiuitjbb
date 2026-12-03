@@ -15,6 +15,8 @@ body{margin:0;background:#f5f8fc;color:#142b4a;font-family:Inter,Segoe UI,Arial,
 .nav a{display:block;padding:11px 12px;border-radius:8px;color:#24415f;text-decoration:none;margin:3px 0}
 .nav a.active{background:#e8f1fd;color:#0873d1;font-weight:700}
 .nav a:hover{background:#f2f7fc}
+.nav .sub{font-size:12px;padding-left:30px;margin-left:8px}
+.nav .sub.active-sub{background:#dcecff;color:#0873d1;font-weight:700}
 .side-date{position:absolute;bottom:18px;left:8px;right:8px;border:1px solid #dfe7ef;background:#f8fafc;border-radius:8px;padding:10px}
 .side-date small{display:block;color:#65758a}
 .side-date b{display:block;margin-top:3px}
@@ -37,6 +39,20 @@ main{margin-left:205px;width:calc(100% - 205px);padding:10px 18px 28px}
 .filters{background:#fff;border:1px solid #dce6f0;border-radius:10px;padding:10px;margin:10px 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 .filter label{font-size:9px;font-weight:800;color:#53677e;display:block;margin-bottom:4px;text-transform:uppercase}
 .filter select{width:100%;height:32px;border:1px solid #d2ddea;border-radius:7px;background:#fff;color:#173452;padding:0 7px}
+.ms{position:relative}
+.ms-btn{width:100%;height:32px;border:1px solid #d2ddea;border-radius:7px;background:#fff;color:#173452;padding:0 8px;display:flex;align-items:center;justify-content:space-between;gap:4px;cursor:pointer;font:inherit;font-size:12px;text-align:left}
+.ms-btn:disabled{opacity:.55;cursor:not-allowed}
+.ms-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-caret{font-size:10px;color:#73839a}
+.ms-panel{position:absolute;top:34px;left:0;min-width:100%;width:max-content;max-width:340px;background:#fff;border:1px solid #d2ddea;border-radius:8px;box-shadow:0 6px 20px rgba(20,43,74,.15);z-index:30;padding:6px}
+.ms-search{width:100%;height:28px;border:1px solid #d2ddea;border-radius:6px;padding:0 7px;margin-bottom:4px;font-size:12px}
+.ms-list{max-height:260px;overflow:auto}
+.ms-opt{display:flex;align-items:center;gap:6px;padding:4px;border-radius:5px;cursor:pointer;white-space:nowrap}
+.ms-opt:hover{background:#f2f7fc}
+.filter .ms-opt input[type=checkbox]{width:14px;height:14px;flex:0 0 14px;margin:0;accent-color:#0877d1;cursor:pointer}
+.ms-empty{padding:6px;color:#73839a}
+.ms-foot{border-top:1px solid #edf1f5;margin-top:4px;padding-top:4px;text-align:right}
+.ms-clear{border:0;background:none;color:#0873d1;font-weight:700;cursor:pointer;font-size:11px}
 .filter-actions{grid-column:1/-1;display:flex;gap:8px;align-items:center;padding-top:2px}
 .filter-actions .check{display:flex;align-items:center;gap:6px;font-size:11px;color:#53677e;margin-right:auto}
 .filter-actions input{accent-color:#0877d1}
@@ -74,6 +90,67 @@ th{background:#eef4f9;color:#29415e;font-weight:800;position:sticky;top:0;z-inde
 .c1{background:#20a46b;color:#fff}.c2{background:#f2b400;color:#17233b}.c3{background:#f07800;color:#fff}.c4{background:#e53935;color:#fff}.c5{background:#111;color:#fff}
 
 .loading{opacity:.6;pointer-events:none}
+/* Pilihan grafik (sama seperti Trend Inspection) */
+.subtab-bar{display:flex;gap:7px;margin:12px 0 0;flex-wrap:wrap}
+.subtab-btn{border:1px solid #d2ddea;background:#fff;color:#3a4f68;border-radius:20px;padding:8px 15px;font-size:11px;font-weight:700;cursor:pointer}
+.subtab-btn:hover{border-color:#9ec9ee;background:#f5faff}
+.subtab-btn.active{background:#0877d1;color:#fff;border-color:#0877d1}
+/* 1. AHI berdasarkan jenis peralatan */
+.ahi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px}
+.ahi-chart-card{border:1px solid #e1e8f0;border-radius:9px;padding:9px;background:#fff;min-width:0}
+.ahi-chart-head{display:flex;align-items:center;gap:6px}
+.ahi-chart-title{font-size:12px;font-weight:800;color:#1266b7;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ahi-chart-total{font-size:10px;font-weight:800;color:#52677d}
+.ahi-scale{font-size:8px;color:#8998a8;text-align:right;margin:2px 0}
+.ahi-bars{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;height:150px;align-items:stretch;padding:3px 4px 0;border-bottom:1px solid #dbe4ed;background:repeating-linear-gradient(to bottom,transparent 0,transparent 30px,#edf1f5 31px)}
+.ahi-bar-col{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
+.ahi-bar-value{font-size:10px;font-weight:800;color:#213b58;min-height:12px;margin-bottom:3px}
+.ahi-bar-track{height:115px;width:100%;max-width:32px;display:flex;align-items:flex-end;justify-content:center}
+.ahi-bar-fill{width:100%;border-radius:4px 4px 0 0}
+.ahi-bar-label{font-size:9px;color:#687b91;font-weight:700;margin-top:4px}
+.ahi-legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:7px;font-size:9px;color:#647990}
+.ahi-legend span{display:flex;align-items:center;gap:3px}
+.ahi-legend i{width:7px;height:7px;border-radius:2px;display:inline-block}
+/* 2. Umur aset */
+.age-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:10px;color:#647990;margin:8px 0 6px}
+.age-legend span{display:inline-flex;align-items:center;gap:4px}
+.age-legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.age-row{display:grid;grid-template-columns:190px 1fr 70px;gap:9px;align-items:center;margin:9px 0}
+.age-name{font-size:11px;color:#52677d;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.age-total{font-size:10px;color:#73859a;text-align:right;font-weight:700}
+.bar{height:20px;background:#edf2f7;border-radius:5px;overflow:hidden;display:flex}
+.seg{height:100%;font-size:9px;color:#fff;text-align:center;line-height:20px;overflow:hidden;font-weight:700}
+.young{background:#20a46b}.old{background:#f2b400;color:#17233b}.veryold{background:#e53935}.unknown{background:#a9b6c4}
+/* 3. Kategori pemicu */
+.trigger-grid-perasset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.trigger-asset-card{border:1px solid #dfe7f0;border-radius:10px;background:#fff;padding:10px;min-width:0}
+.trigger-asset-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px}
+.trigger-asset-title{font-size:12px;font-weight:800;color:#17324f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trigger-total{font-size:9px;color:#73859a;font-weight:700;white-space:nowrap}
+.trigger-levels{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.trigger-level-card{border:1px solid #e5ebf2;border-radius:8px;padding:7px;min-width:0;background:#fff}
+.trigger-level-card.poor-card{border-top:3px solid #e53935}
+.trigger-level-card.critical-card{border-top:3px solid #111}
+.trigger-level-head{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:2px}
+.trigger-level-title{font-size:9px;font-weight:800}
+.poor-card .trigger-level-title{color:#e53935}
+.critical-card .trigger-level-title{color:#111}
+.trigger-level-total{font-size:8px;color:#73859a;font-weight:800;white-space:nowrap}
+.trigger-mini-body{display:flex;justify-content:center;align-items:center;min-height:94px}
+.trigger-donut{width:82px;height:82px;border-radius:50%;position:relative;margin:4px auto}
+.trigger-donut:after{content:"";position:absolute;inset:20px;background:#fff;border-radius:50%}
+.trigger-center{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.trigger-center b{font-size:13px;color:#17324f}
+.trigger-center span{font-size:6.5px;color:#71859a;font-weight:700;margin-top:1px}
+.trigger-legend{width:100%;max-height:110px;overflow:auto;border-top:1px solid #f0f3f6;padding-top:3px}
+.trigger-item{display:flex;align-items:center;gap:4px;margin:3px 0;font-size:8.5px;color:#52677d}
+.trigger-dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px}
+.trigger-label{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trigger-value{font-weight:800;color:#17324f}
+.trigger-pct{color:#73859a;min-width:32px;text-align:right}
+.trigger-empty{font-size:9px;color:#8998a8;text-align:center;padding:20px 3px;min-height:94px;display:flex;align-items:center;justify-content:center}
+@media(max-width:1150px){.ahi-grid,.trigger-grid-perasset{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.ahi-grid,.trigger-grid-perasset{grid-template-columns:1fr}.age-row{grid-template-columns:120px 1fr 55px}}
 .pagination{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 0 2px}.pagination button{min-width:32px;height:30px;border:1px solid #d2ddea;background:#fff;border-radius:6px;color:#24415f;cursor:pointer}.pagination button.active{background:#0877d1;color:#fff;border-color:#0877d1;font-weight:800}.pagination button:disabled{opacity:.45;cursor:not-allowed}.page-info{font-size:10px;color:#64788f;margin:0 8px}
 @media(max-width:1250px){
  .filters{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -150,17 +227,18 @@ th{background:#eef4f9;color:#29415e;font-weight:800;position:sticky;top:0;z-inde
     <a href="index.html">AHI Power Inspect</a>
     <a href="trend-inspection.html" class="trend-link">Trend Inspection</a>
     <a class="active" href="ahi-evaluasi.html">AHI Evaluasi</a>
+    <a class="sub active-sub" href="ahi-evaluasi.html?tahun=2026">Tahun 2026</a>
     <a href="#">Data Aset</a>
-    <a href="#">Laporan</a>
+    <a href="laporan-gangguan.html">Laporan</a>
   </nav>
-  <div class="side-date"><small>Data Terakhir (Upload CSV)</small><b id="sideDate">Memuat...</b></div>
+  <div class="side-date"><small>Sumber Data</small><b id="sideDate">Memuat...</b></div>
 </aside>
 
 <main>
 <header class="header">
-  <div class="brand"><h1>DASHBOARD AHI UIT JBB</h1><p>Asset Health Index – Evaluasi Aset</p></div>
+  <div class="brand"><h1>DASHBOARD AHI UIT JBB</h1><p>AHI Evaluasi – Tahun 2026</p></div>
   <div class="actions">
-    <div class="date">Data Terakhir (Upload CSV)<b id="lastDate">Memuat...</b></div>
+    <div class="date">Data Terakhir (Google Sheet)<b id="lastDate">Memuat...</b></div>
     <button class="btn" id="exportBtn">⇩ Export CSV</button>
   </div>
 </header>
@@ -187,11 +265,37 @@ th{background:#eef4f9;color:#29415e;font-weight:800;position:sticky;top:0;z-inde
  <div class="ai-note">Key hanya disimpan di browser ini (localStorage), tidak dikirim ke repository/GitHub. Key yang sama juga dipakai di halaman Trend Inspection &amp; AHI Power Inspect.</div>
 </section>
 
-<section class="panel trend-panel">
+<div class="subtab-bar" id="subtabBar">
+  <button class="subtab-btn active" data-view="trend" type="button">Trend Distribusi AHI</button>
+  <button class="subtab-btn" data-view="ahi" type="button">AHI per Jenis Peralatan</button>
+  <button class="subtab-btn" data-view="age" type="button">Umur Aset</button>
+  <button class="subtab-btn" data-view="trigger" type="button">Kategori Pemicu AHI</button>
+</div>
+
+<section class="panel trend-panel view" data-view="trend">
   <div class="panel-title">TREND DISTRIBUSI AHI PER JENIS ASET</div>
   <div class="panel-sub">Januari–Desember 2026 • Setiap jenis aset memiliki grafik sendiri • Bulan tanpa data dibiarkan putus</div>
   <div class="legend" id="legend"></div>
   <div class="chart-grid" id="chartGrid"></div>
+</section>
+
+<section class="panel view" data-view="ahi" hidden>
+  <div class="panel-title">AHI BERDASARKAN JENIS PERALATAN</div>
+  <div class="panel-sub">Jumlah aset pada setiap kategori AHI • Periode <span class="view-period"></span></div>
+  <div class="ahi-grid" id="ahiCharts"></div>
+</section>
+
+<section class="panel view" data-view="age" hidden>
+  <div class="panel-title">UMUR ASET PER JENIS PERALATAN</div>
+  <div class="panel-sub">Berdasarkan kolom STATUS USIA • Periode <span class="view-period"></span></div>
+  <div class="age-legend"><span><i style="background:#20a46b"></i>Muda (&lt; 10 th)</span><span><i style="background:#f2b400"></i>Tua (10–20 th)</span><span><i style="background:#e53935"></i>Sangat Tua (&gt; 20 th)</span><span><i style="background:#a9b6c4"></i>Tidak diisi</span></div>
+  <div id="ageBars"></div>
+</section>
+
+<section class="panel view" data-view="trigger" hidden>
+  <div class="panel-title">KATEGORI PEMICU AHI PER JENIS PERALATAN</div>
+  <div class="panel-sub">Donut 4 - Poor dan 5 - Critical per jenis peralatan • Satu aset dihitung sekali per kategori pemicu (fasa R/S/T digabung) • Periode <span class="view-period"></span></div>
+  <div class="trigger-grid-perasset" id="triggerCharts"></div>
 </section>
 
 <section class="panel detail">
@@ -205,20 +309,20 @@ th{background:#eef4f9;color:#29415e;font-weight:800;position:sticky;top:0;z-inde
 </div>
 
 <script>
-const BASE_RAW="https://raw.githubusercontent.com/hargiuitjbb16/dashboardahiuitjbb/refs/heads/main/data/evaluasi/";
+// Sumber data: Google Sheet "LAPORAN AHI PERALATAN GARDU INDUK 2026", tab REKAP MTU.
+// Satu tab berisi semua bulan (kolom "AHI FINAL <BULAN>"), jadi tidak perlu upload CSV per bulan.
+// Sheet harus tetap "Siapa saja yang memiliki link dapat melihat" agar bisa dibaca dashboard.
+const SHEET_ID="1wpEHgGrKX2c_jnoeistUhKnyIyYyzr-sQsLIMtUqmaE",SHEET_GID="859654717";
+const SHEET_CSV=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}`;
+const SOURCE_LABEL="Google Sheet • REKAP MTU";
 const MONTHS=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-const MONTH_FILES={
-  Juni:"AHI_EVAL_JUNI.csv",Juli:"AHI_EVAL_JULI.csv",Agustus:"AHI_EVAL_AGUSTUS.csv",
-  September:"AHI_EVAL_SEPTEMBER.csv",Oktober:"AHI_EVAL_OKTOBER.csv",November:"AHI_EVAL_NOVEMBER.csv",Desember:"AHI_EVAL_DESEMBER.csv"
-};
-const TYPES=["Power Transformer","Current Transformer","Potential Transformer","Circuit Breaker","Disconnecting Switch","Lightning Arrester","Neutral Grounding Resistance","Reactor","Capacitor","Circuit Breaker Incoming","Current Transformer Incoming","Potential Transformer Incoming"];
+const TYPES=["Power Transformer","Current Transformer","Potential Transformer","Circuit Breaker","Disconnecting Switch","Lightning Arrester","Neutral Grounding Resistance","Reactor","Capacitor"];
 const TYPE_SHORT={"Power Transformer":"Power Transformer","Current Transformer":"Current Transformer","Potential Transformer":"Potential Transformer","Circuit Breaker":"Circuit Breaker","Disconnecting Switch":"Disconnecting Switch","Lightning Arrester":"Lightning Arrester","Neutral Grounding Resistance":"Neutral Grounding Resistance","Reactor":"Reactor","Capacitor":"Capacitor","Circuit Breaker Incoming":"Circuit Breaker Incoming","Current Transformer Incoming":"Current Transformer Incoming","Potential Transformer Incoming":"Potential Transformer Incoming"};
 const AHI=[["1 - Very Good","#20a46b"],["2 - Good","#f2b400"],["3 - Fair","#f07800"],["4 - Poor","#e53935"],["5 - Critical","#111"]];
 const HIST={"Januari": {"Power Transformer": [42, 99, 254, 71, 7], "Current Transformer": [33, 168, 52, 3083, 6315], "Potential Transformer": [132, 9, 2, 3893, 0], "Circuit Breaker": [138, 479, 334, 1095, 758], "Disconnecting Switch": [24, 117, 21, 7615, 0], "Lightning Arrester": [7, 157, 126, 2139, 385], "Neutral Grounding Resistance": [10, 0, 14, 344, 6], "Reactor": [0, 0, 0, 11, 0], "Capacitor": [0, 0, 0, 6, 5]}, "Februari": {"Power Transformer": [43, 105, 252, 67, 6], "Current Transformer": [33, 299, 59, 3115, 10999], "Potential Transformer": [125, 18, 2, 3906, 0], "Circuit Breaker": [130, 898, 326, 1141, 1442], "Disconnecting Switch": [19, 175, 21, 7665, 0], "Lightning Arrester": [4, 235, 123, 2174, 702], "Neutral Grounding Resistance": [10, 0, 14, 345, 8], "Reactor": [0, 0, 0, 11, 0], "Capacitor": [0, 0, 0, 17, 10]}, "Maret": {"Power Transformer": [43, 106, 253, 63, 6], "Current Transformer": [30, 164, 56, 3283, 6128], "Potential Transformer": [123, 9, 2, 3908, 0], "Circuit Breaker": [112, 474, 327, 1169, 711], "Disconnecting Switch": [19, 87, 21, 7671, 0], "Lightning Arrester": [1, 157, 123, 2178, 376], "Neutral Grounding Resistance": [9, 0, 14, 346, 6], "Reactor": [0, 0, 0, 11, 0], "Capacitor": [0, 0, 0, 17, 5]}, "April": {"Power Transformer": [38, 107, 251, 67, 6], "Current Transformer": [27, 148, 46, 2984, 4891], "Potential Transformer": [67, 9, 2, 3107, 0], "Circuit Breaker": [85, 613, 454, 864, 1435], "Disconnecting Switch": [5, 91, 22, 7687, 243], "Lightning Arrester": [13, 176, 123, 2163, 366], "Neutral Grounding Resistance": [10, 0, 14, 348, 8], "Reactor": [0, 0, 0, 23, 0], "Capacitor": [0, 0, 0, 17, 5]}, "Mei": {"Power Transformer": [35, 106, 255, 67, 6], "Current Transformer": [26, 145, 36, 3025, 4844], "Potential Transformer": [63, 9, 2, 3111, 0], "Circuit Breaker": [73, 562, 994, 899, 917], "Disconnecting Switch": [4, 91, 22, 7686, 243], "Lightning Arrester": [13, 168, 123, 2179, 358], "Neutral Grounding Resistance": [10, 0, 12, 352, 7], "Reactor": [0, 0, 0, 24, 0], "Capacitor": [0, 0, 0, 25, 4]}};
 const LIVE={};
-// Bulan terbaru yang dimuat pertama; bulan historis dimuat di background.
-const CURRENT_MONTH="September",CURRENT_DATE_LABEL="September 2026";
-const HISTORY_MONTHS=["Juni","Juli","Agustus"];
+// Bulan terbaru dideteksi otomatis dari kolom AHI FINAL yang sudah terisi di sheet.
+let CURRENT_MONTH="November";
 let raw=[],filtered=[],period=CURRENT_MONTH,search="",trendFilter=true,currentPage=1;const PAGE_SIZE=50;
 
 function norm(v){return String(v??"").normalize("NFKC").replace(/^\uFEFF/,"").replace(/\u00a0/g," ").trim().replace(/\s+/g," ").toLowerCase()}
@@ -236,7 +340,7 @@ function typeOf(r){
   if(s.includes("disconnect"))return "Disconnecting Switch";
   if(s.includes("lightning"))return "Lightning Arrester";
   if(s.includes("neutral"))return "Neutral Grounding Resistance";
-  if(s.includes("reaktor"))return "Reactor";
+  if(s.includes("reaktor")||s.includes("reactor"))return "Reactor";
   if(s.includes("capacitor")||s.includes("kapasitor"))return "Capacitor";
   if(s.includes("pmt inc"))return "PMT INC";
   if(s.includes("ct inc"))return "CT INC";
@@ -251,23 +355,35 @@ function monthKey(month,kind){
   if(kind==="p01")return [`BA TINJUT ${m}`,`${m} BA TINJUT`];
   return [];
 }
-function getMonthValue(r,month,kind){
-  const keys=Object.keys(r);
+// Semua baris berasal dari satu tab dengan header yang sama, jadi nama kolom per bulan
+// cukup dicari sekali dari header (bukan per baris — data ±29 ribu aset).
+const MONTH_COL_CACHE=new Map();
+function monthColumn(keys,month,kind){
+  const ck=month+"|"+kind;
+  if(MONTH_COL_CACHE.has(ck))return MONTH_COL_CACHE.get(ck);
+  const normed=keys.map(k=>[k,norm(k)]);
   const target=norm(month);
-  const candidates=monthKey(month,kind).map(norm);
-  for(const c of candidates){
-    const k=keys.find(x=>norm(x)===c);
-    if(k&&String(r[k]).trim()!=="")return r[k];
+  let col="";
+  for(const c of monthKey(month,kind).map(norm)){
+    const hit=normed.find(([,n])=>n===c);
+    if(hit){col=hit[0];break}
   }
-  const k=keys.find(x=>{
-    const n=norm(x);
-    if(!n.includes(target))return false;
-    if(kind==="ahi")return n.includes("ahi final")||n.includes("ahi");
-    if(kind==="param")return n.includes("parameter")||n.includes("pemicu");
-    if(kind==="p01")return n.includes("ba tinjut")||n.includes("p0")||n.includes("p1");
-    return false;
-  });
-  return k?r[k]:"";
+  if(!col){
+    const hit=normed.find(([,n])=>{
+      if(!n.includes(target))return false;
+      if(kind==="ahi")return n.includes("ahi final");
+      if(kind==="param")return n.includes("parameter")||n.includes("pemicu");
+      if(kind==="p01")return n.includes("ba tinjut");
+      return false;
+    });
+    col=hit?hit[0]:"";
+  }
+  MONTH_COL_CACHE.set(ck,col);
+  return col;
+}
+function getMonthValue(r,month,kind){
+  const col=monthColumn(Object.keys(r),month,kind);
+  return col?(r[col]??""):"";
 }
 function ahiNumberForMonth(r,month){
   r.__ahiCache=r.__ahiCache||{};
@@ -328,27 +444,21 @@ async function fetchText(url){
   if(!r.ok)throw new Error("HTTP "+r.status);
   return await r.text();
 }
-async function fetchMonth(month){
-  const file=MONTH_FILES[month];if(!file)return null;
-  const cacheKey="evaluasi-"+file;
+function sheetRows(text){
+  // Buang baris kosong di bawah tabel (tanpa Jenis Aset).
+  const rows=parseCSV(text).filter(r=>String(r["Jenis Aset"]??"").trim());
+  rows.forEach(r=>{r.__type=typeOf(r);tegOf(r)});
+  return rows;
+}
+async function fetchSheet(){
+  const cacheKey="evaluasi-sheet-"+SHEET_ID+"-"+SHEET_GID;
   const cached=await getCachedCsv(cacheKey);
-  if(cached){
-    const rows=parseCSV(cached);
-    if(rows.length){rows.forEach(r=>{r.__type=typeOf(r)});return {rows,file,fromCache:true}}
-  }
-  const urls=[
-    BASE_RAW+file,
-    "data/evaluasi/"+file,
-    "./data/evaluasi/"+file
-  ];
-  for(const u of urls){
-    try{
-      const text=await fetchText(u);
-      const rows=parseCSV(text);
-      if(rows.length){setCachedCsv(cacheKey,text);rows.forEach(r=>{r.__type=typeOf(r)});return {rows,file}}
-    }catch(e){console.warn("Gagal",month,u,e)}
-  }
-  return null;
+  if(cached){const rows=sheetRows(cached);if(rows.length)return {rows,fromCache:true}}
+  const text=await Loader.fetchText(SHEET_CSV,{cache:"no-store"});
+  const rows=sheetRows(text);
+  if(!rows.length)throw new Error("Tab REKAP MTU kosong atau tidak terbaca");
+  setCachedCsv(cacheKey,text);
+  return {rows,fromCache:false};
 }
 function mockCounts(month,type){
   const short=TYPE_SHORT[type];
@@ -358,71 +468,134 @@ function liveRows(month){return LIVE[month]?.rows||null}
 function baseRowsForFilters(month){
   return liveRows(month)||raw;
 }
+// Kelompok tegangan = angka kV dari kolom "Teg Operasi" ("20 KV", "20/v3" → "20"; kosong → "").
+const TEG_NONE="__none";
+function tegOf(r){
+  if(r.__teg!==undefined)return r.__teg;
+  const m=String(r["Teg Operasi"]??r["Tegangan"]??"").replace(",",".").match(/\d+(?:\.\d+)?/);
+  return r.__teg=m?String(Number(m[0])):"";
+}
 function voltageOK(r,v){
   if(!v)return true;
-  const t=r.__type??typeOf(r);
-  if(["Reactor","Capacitor","PMT INC","CT INC","PT INC"].includes(t))return true;
-  const n=norm(r["Teg Operasi"]||r["Tegangan"]).replace(/\s/g,"");
-  const high=n.includes("500")||n.includes("150")||n.includes("70");
-  return v==="transmisi"?high:!high;
+  return v===TEG_NONE?!tegOf(r):tegOf(r)===v;
 }
+// ---------- Filter multi-pilih (semua kecuali Periode) ----------
+// Setiap filter berisi Set nilai terpilih; Set kosong = "Semua".
+const FILTERS=[
+  {id:"teg",label:"Kelompok Tegangan",val:r=>tegOf(r)||TEG_NONE},
+  {id:"unit",label:"Unit Induk",col:"Unit Induk"},
+  {id:"upt",label:"UPT",col:"Unit Pelaksana"},
+  {id:"ultg",label:"ULTG",col:"Ultg"},
+  {id:"gi",label:"GI",col:"Gardu Induk"},
+  {id:"bay",label:"Bay",col:"Bay"},
+  {id:"phasa",label:"Phasa",col:"Phasa"},
+  {id:"type",label:"Jenis Aset",val:r=>r.__type??typeOf(r)},
+  {id:"ahi",label:"Kategori AHI",val:(r,m)=>String(ahiNumberForMonth(r,m))}
+];
+FILTERS.forEach(d=>{if(d.col)d.val=r=>String(r[d.col]??"").trim()});
+function filterValueLabel(id,v){
+  if(id==="teg")return v===TEG_NONE?"(Tidak diisi)":v+" kV";
+  if(id==="ahi")return AHI[Number(v)-1]?.[0]||v;
+  return v;
+}
+// have = Set nilai yang muncul pada baris yang lolos semua filter lain.
+function filterOptions(d,have){
+  let vals;
+  if(d.id==="teg")vals=[...have].filter(v=>v!==TEG_NONE).sort((a,b)=>Number(b)-Number(a)).concat(have.has(TEG_NONE)?[TEG_NONE]:[]);
+  else if(d.id==="type")vals=TYPES.filter(t=>have.has(t));
+  else if(d.id==="ahi")vals=["1","2","3","4","5"].filter(v=>have.has(v));
+  else vals=[...have].filter(Boolean).sort((a,b)=>a.localeCompare(b,"id",{numeric:true}));
+  return vals.map(v=>({value:v,label:filterValueLabel(d.id,v)}));
+}
+// Satu kali baca data untuk semua filter: baris yang lolos semua filter mengisi pilihan
+// semua filter; baris yang gagal tepat di satu filter hanya mengisi pilihan filter itu.
+function facetValues(rows,f){
+  const have=FILTERS.map(()=>new Set());
+  for(const r of rows){
+    const vals=FILTERS.map(d=>d.val(r,f.period));
+    let failAt=-1,fails=0;
+    for(let i=0;i<FILTERS.length&&fails<2;i++){
+      const sel=f[FILTERS[i].id];
+      if(sel.size&&!sel.has(vals[i])){fails++;failAt=i}
+    }
+    if(fails===0)vals.forEach((v,i)=>have[i].add(v));
+    else if(fails===1)have[failAt].add(vals[failAt]);
+  }
+  return have;
+}
+// Komponen dropdown checkbox (sama dengan halaman Laporan).
+const MS={};
+function msInit(id,box,onChange){
+  box.innerHTML='<button type="button" class="ms-btn"><span class="ms-label"></span><span class="ms-caret">▾</span></button><div class="ms-panel" hidden><input type="search" class="ms-search" placeholder="Cari..."><div class="ms-list"></div><div class="ms-foot"><button type="button" class="ms-clear">Bersihkan</button></div></div>';
+  const st=MS[id]={opts:[],sel:new Set(),box};
+  const panel=box.querySelector(".ms-panel"),search=box.querySelector(".ms-search");
+  box.querySelector(".ms-btn").onclick=()=>{const open=panel.hidden;document.querySelectorAll(".ms-panel").forEach(p=>p.hidden=true);panel.hidden=!open;if(open){search.value="";msFilter(id);search.focus()}};
+  search.oninput=()=>msFilter(id);
+  box.querySelector(".ms-list").onchange=e=>{const o=st.opts[+e.target.dataset.i];if(!o)return;if(e.target.checked)st.sel.add(o.value);else st.sel.delete(o.value);msLabel(id);onChange()};
+  box.querySelector(".ms-clear").onclick=()=>{st.sel.clear();msDraw(id);onChange()};
+  msDraw(id);
+}
+function msSetOptions(id,opts){const st=MS[id],ok=new Set(opts.map(o=>o.value));st.opts=opts;st.sel=new Set([...st.sel].filter(v=>ok.has(v)));msDraw(id)}
+function msDraw(id){
+  const st=MS[id];
+  st.box.querySelector(".ms-list").innerHTML=st.opts.map((o,i)=>`<label class="ms-opt"><input type="checkbox" data-i="${i}"${st.sel.has(o.value)?" checked":""}><span>${esc(o.label)}</span></label>`).join("")||'<div class="ms-empty">Tidak ada pilihan</div>';
+  st.box.querySelector(".ms-btn").disabled=!st.opts.length;
+  msFilter(id);msLabel(id);
+}
+function msFilter(id){const box=MS[id].box,q=norm(box.querySelector(".ms-search").value);box.querySelectorAll(".ms-opt").forEach(o=>o.style.display=!q||norm(o.textContent).includes(q)?"":"none")}
+function msLabel(id){const st=MS[id],v=st.opts.filter(o=>st.sel.has(o.value)),b=st.box.querySelector(".ms-btn");b.querySelector(".ms-label").textContent=!v.length?"Semua":v.length===1?v[0].label:v.length+" dipilih";b.title=v.map(o=>o.label).join(", ")}
+document.addEventListener("click",e=>{if(!e.target.closest(".ms"))document.querySelectorAll(".ms-panel").forEach(p=>p.hidden=true)});
+
 function getFilters(){
-  const s=[...document.querySelectorAll("#filters select")];
-  return {teg:s[0]?.value||"",unit:s[1]?.value||"",upt:s[2]?.value||"",ultg:s[3]?.value||"",gi:s[4]?.value||"",bay:s[5]?.value||"",phasa:s[6]?.value||"",type:s[7]?.value||"",ahi:s[8]?.value||"",period:s[9]?.value||CURRENT_MONTH};
+  const f={period:document.getElementById("periodSel")?.value||period};
+  FILTERS.forEach(d=>{f[d.id]=new Set(MS[d.id]?MS[d.id].sel:[])});
+  return f;
 }
 function matches(r,f,exclude=""){
-  if(!voltageOK(r,f.teg))return false;
-  const map=[["unit","Unit Induk"],["upt","Unit Pelaksana"],["ultg","Ultg"],["gi","Gardu Induk"],["bay","Bay"],["phasa","Phasa"]];
-  for(const [id,col] of map)if(id!==exclude&&f[id]&&String(r[col]??"")!==f[id])return false;
-  if(exclude!=="type"&&f.type&&(r.__type??typeOf(r))!==f.type)return false;
-  if(exclude!=="ahi"&&f.ahi&&ahiNumberForMonth(r,f.period)!==Number(f.ahi.charAt(0)))return false;
+  for(const d of FILTERS){
+    if(d.id===exclude)continue;
+    const sel=f[d.id];
+    if(sel&&sel.size&&!sel.has(d.val(r,f.period)))return false;
+  }
   return true;
 }
-function uniqRows(rows,col){return [...new Set(rows.map(r=>String(r[col]??"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"id"))}
-function setSelect(sel,vals,keep){
-  sel.innerHTML='<option value="">Semua</option>'+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");
-  if(vals.includes(keep))sel.value=keep;else sel.value="";
-}
 function refreshCascading(){
-  const s=[...document.querySelectorAll("#filters select")];if(!s.length)return;
-  let f=getFilters();
-  const all=baseRowsForFilters(f.period);
-  const steps=[["Unit Induk","unit"],["Unit Pelaksana","upt"],["Ultg","ultg"],["Gardu Induk","gi"],["Bay","bay"]];
-  for(const [col,id] of steps){
-    const rows=all.filter(r=>matches(r,f,id));
-    setSelect(s[["unit","upt","ultg","gi","bay"].indexOf(id)+1],uniqRows(rows,col),f[id]);
-    f[id]=s[["unit","upt","ultg","gi","bay"].indexOf(id)+1].value;
+  if(!MS.teg)return;
+  const all=baseRowsForFilters(getFilters().period);
+  // Ulangi bila ada pilihan yang gugur (pilihan lain bisa berubah karenanya).
+  for(let pass=0;pass<3;pass++){
+    const f=getFilters(),have=facetValues(all,f);
+    let pruned=false;
+    FILTERS.forEach((d,i)=>{
+      const before=MS[d.id].sel.size;
+      msSetOptions(d.id,filterOptions(d,have[i]));
+      if(MS[d.id].sel.size!==before)pruned=true;
+    });
+    if(!pruned)break;
   }
-  setSelect(s[6],uniqRows(all.filter(r=>matches(r,f,"phasa")),"Phasa"),f.phasa);
-  setSelect(s[7],TYPES.filter(t=>all.some(r=>matches(r,f,"type")&&(r.__type??typeOf(r))===t)),f.type);
-  setSelect(s[8],AHI.map(x=>x[0]).filter(a=>all.some(r=>matches(r,f,"ahi")&&ahiNumberForMonth(r,f.period)===Number(a.charAt(0)))),f.ahi);
 }
 function buildFilters(){
   const box=document.getElementById("filters");
   box.innerHTML="";
-  const defs=["Kelompok Tegangan","Unit Induk","UPT","ULTG","GI","Bay","Phasa","Jenis Aset","Kategori AHI","Periode"];
-  defs.forEach((name,i)=>{
-    const d=document.createElement("div");d.className="filter";
-    const l=document.createElement("label");l.textContent=name;
-    const s=document.createElement("select");d.append(l,s);box.append(d);
-    if(i===0){s.innerHTML='<option value="">Semua</option><option value="transmisi">Transmisi (70 kV ke atas)</option><option value="incoming">Incoming (20 kV ke bawah / -)</option>'}
-    if(i===9){s.innerHTML=MONTHS.map(m=>`<option value="${m}">${m} 2026</option>`).join("");s.value=period}
-    if(i===7){s.innerHTML='<option value="">Semua</option>'+TYPES.map(t=>`<option>${t}</option>`).join("")}
-    if(i===8){s.innerHTML='<option value="">Semua</option>'+AHI.map(a=>`<option>${a[0]}</option>`).join("")}
-    s.addEventListener("change",()=>{
-      if(i===9){period=s.value;refreshCascading();apply();return}
-      if(i<=8)refreshCascading();
-    });
+  FILTERS.forEach(d=>{
+    const w=document.createElement("div");w.className="filter";
+    w.innerHTML=`<label>${esc(d.label)}</label><div class="ms"></div>`;
+    box.append(w);
+    msInit(d.id,w.querySelector(".ms"),refreshCascading);
   });
+  const pw=document.createElement("div");pw.className="filter";
+  pw.innerHTML='<label>Periode</label><select id="periodSel">'+MONTHS.map(m=>`<option value="${m}">${m} 2026</option>`).join("")+'</select>';
+  box.append(pw);
+  const ps=pw.querySelector("select");ps.value=period;
+  ps.onchange=()=>{period=ps.value;refreshCascading();apply()};
   const actions=document.createElement("div");actions.className="filter-actions";
-  actions.innerHTML='<label class="check"><input type="checkbox" id="trendFilter" checked> Terapkan filter ke grafik trending</label><button class="btn primary" id="applyBtn">Terapkan</button><button class="btn" id="resetBtn">Reset</button>';
+  actions.innerHTML=`<label class="check"><input type="checkbox" id="trendFilter"${trendFilter?" checked":""}> Terapkan filter ke grafik trending</label><button class="btn primary" id="applyBtn">Terapkan</button><button class="btn" id="resetBtn">Reset</button>`;
   box.append(actions);
-  document.getElementById("trendFilter").onchange=e=>{trendFilter=e.target.checked;renderCharts()};
+  document.getElementById("trendFilter").onchange=e=>{trendFilter=e.target.checked;if(activeView==="trend")renderCharts()};
   document.getElementById("applyBtn").onclick=apply;
   document.getElementById("resetBtn").onclick=()=>{
-    const s=[...box.querySelectorAll("select")];
-    s.forEach((x,i)=>x.value=i===9?CURRENT_MONTH:"");
-    period=CURRENT_MONTH;refreshCascading();apply();
+    FILTERS.forEach(d=>MS[d.id].sel.clear());
+    ps.value=CURRENT_MONTH;period=CURRENT_MONTH;refreshCascading();apply();
   };
   refreshCascading();
 }
@@ -431,43 +604,37 @@ function filteredRows(){
   const rows=baseRowsForFilters(period);
   return rows.filter(r=>matches(r,f));
 }
-function countForMonth(month,type,categoryIndex){
-  const f=getFilters();
-  if(LIVE[month]){
-    let rows=LIVE[month].rows;
-    rows=rows.filter(r=>{
-      const ff={...f,period:month};
-      return matches(r,ff);
-    }).filter(r=>(r.__type??typeOf(r))===type);
-    if(f.ahi) return rows.filter(r=>ahiNumberForMonth(r,month)===Number(f.ahi.charAt(0))).length;
-    return rows.filter(r=>ahiNumberForMonth(r,month)===categoryIndex+1).length;
-  }
-  const mock=mockCounts(month,type);
-  if(!mock)return null;
-  if(f.type&&f.type!==type)return 0;
-  const mockIndex=4-categoryIndex;
-  return f.ahi ? (Number(f.ahi.charAt(0))===categoryIndex+1?mock[mockIndex]:0) : mock[mockIndex];
-}
-function seriesForType(type,idx){
-  return MONTHS.map(m=>{
-    const hasData=!!LIVE[m] || !!HIST[m];
-    if(!hasData)return null;
-    if(LIVE[m]){
-      const f=getFilters();
-      const rows=LIVE[m].rows.filter(r=>matches(r,{...f,period:m})).filter(r=>(r.__type??typeOf(r))===type);
-      if(!rows.length)return null;
-      const hasAnyAhi=rows.some(r=>ahiNumberForMonth(r,m)>0);
-      if(!hasAnyAhi)return null;
+// Hitung sekali per render: {bulan: {jenisAset: [jumlah AHI 1..5]}} untuk bulan live.
+function computeTrend(f){
+  const out={};
+  for(const m of MONTHS){
+    if(!LIVE[m])continue;
+    const ff={...f,period:m},by={};
+    for(const r of LIVE[m].rows){
+      if(!matches(r,ff))continue;
+      const n=ahiNumberForMonth(r,m);if(!n)continue;
+      const t=r.__type??typeOf(r);
+      (by[t]||(by[t]=[0,0,0,0,0]))[n-1]++;
     }
-    return countForMonth(m,type,idx);
+    out[m]=by;
+  }
+  return out;
+}
+function seriesForType(type,idx,trend,f){
+  // Kategori AHI yang tidak dipilih di filter tidak digambar.
+  if(f.ahi&&f.ahi.size&&!f.ahi.has(String(idx+1)))return MONTHS.map(()=>null);
+  return MONTHS.map(m=>{
+    if(LIVE[m]){const c=trend[m][type];return c?c[idx]:null}
+    const mock=mockCounts(m,type);
+    return mock?mock[4-idx]:null;
   });
 }
-function drawChart(canvas,type){
+function drawChart(canvas,type,trend,f){
   const rect=canvas.getBoundingClientRect(),w=Math.max(260,rect.width),h=210,dpr=window.devicePixelRatio||1;
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.cursor="crosshair";
   const c=canvas.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
   const pad={l:38,r:8,t:12,b:27},W=w-pad.l-pad.r,H=h-pad.t-pad.b;
-  const series=AHI.map((_,i)=>seriesForType(type,i));
+  const series=AHI.map((_,i)=>seriesForType(type,i,trend,f));
   const vals=series.flat().filter(v=>v!=null);
   if(!vals.length){canvas.parentElement.innerHTML='<h3>'+esc(type)+'</h3><div class="empty-chart">Belum ada data</div>';return}
   const max=Math.max(1,...vals), nice=max<=100?Math.max(4,Math.ceil(max/4)*4):Math.max(100,Math.ceil(max/4/100)*100*4);
@@ -500,14 +667,153 @@ function drawChart(canvas,type){
 }
 function renderCharts(){
   const grid=document.getElementById("chartGrid");grid.innerHTML="";
-  const f=getFilters();
-  const types=f.type?[f.type]:TYPES;
+  // Checkbox "Terapkan filter ke grafik trending" mati → grafik pakai semua data.
+  const f=trendFilter?getFilters():{period};
+  const trend=computeTrend(f);
+  const types=f.type&&f.type.size?TYPES.filter(t=>f.type.has(t)):TYPES;
   types.forEach(t=>{
     const card=document.createElement("div");card.className="asset-chart";
     card.innerHTML=`<h3>${esc(t)}</h3><canvas></canvas>`;
-    grid.append(card);drawChart(card.querySelector("canvas"),t);
+    grid.append(card);drawChart(card.querySelector("canvas"),t,trend,f);
   });
 }
+// ---------- Grafik 1: AHI berdasarkan jenis peralatan (periode terpilih) ----------
+function rowsByType(rows){
+  const by=new Map(TYPES.map(t=>[t,[]]));
+  rows.forEach(r=>{const a=by.get(r.__type??typeOf(r));if(a)a.push(r)});
+  return by;
+}
+function renderAhiBars(rows){
+  const by=rowsByType(rows);
+  document.getElementById("ahiCharts").innerHTML=TYPES.filter(t=>by.get(t).length).map(t=>{
+    const a=by.get(t),counts=[0,0,0,0,0];
+    a.forEach(r=>{const n=ahiNumberForMonth(r,period);if(n)counts[n-1]++});
+    const max=Math.max(1,...counts);
+    return `<div class="ahi-chart-card">
+      <div class="ahi-chart-head"><div class="ahi-chart-title">${esc(t)}</div><div class="ahi-chart-total">${fmt(a.length)} aset</div></div>
+      <div class="ahi-scale">Skala maks. ${fmt(max)}</div>
+      <div class="ahi-bars">${AHI.map(([name,color],i)=>{
+        const h=counts[i]?Math.max(1.5,counts[i]/max*100):0;
+        return `<div class="ahi-bar-col" title="${esc(name)}: ${fmt(counts[i])}"><div class="ahi-bar-value">${fmt(counts[i])}</div><div class="ahi-bar-track"><div class="ahi-bar-fill" style="height:${h}%;background:${Theme.c(color)}"></div></div><div class="ahi-bar-label">${name.split(" - ")[0]}</div></div>`;
+      }).join("")}</div>
+      <div class="ahi-legend">${AHI.map(([name,color])=>`<span><i style="background:${Theme.c(color)}"></i>${name.replace(/^\d+\s-\s/,"")}</span>`).join("")}</div>
+    </div>`;
+  }).join("")||'<div class="empty-chart">Tidak ada data untuk filter ini</div>';
+}
+
+// ---------- Grafik 2: Umur aset (kolom STATUS USIA, cadangan kolom USIA) ----------
+function ageGroup(r){
+  const s=norm(r["STATUS USIA"]);
+  if(s==="sangat tua")return 2;
+  if(s==="tua")return 1;
+  if(s==="muda")return 0;
+  const y=Number(String(r["USIA"]??"").match(/\d+/)?.[0]);
+  if(!Number.isFinite(y)||String(r["USIA"]??"").trim()==="")return 3;
+  return y<10?0:y<=20?1:2;
+}
+function renderAges(rows){
+  const by=rowsByType(rows),cls=["young","old","veryold","unknown"],names=["Muda","Tua","Sangat Tua","Tidak diisi"];
+  document.getElementById("ageBars").innerHTML=TYPES.filter(t=>by.get(t).length).map(t=>{
+    const a=by.get(t),n=a.length,c=[0,0,0,0];
+    a.forEach(r=>c[ageGroup(r)]++);
+    const segs=c.map((v,i)=>v?`<div class="seg ${cls[i]}" style="width:${v/n*100}%" title="${names[i]}: ${fmt(v)} aset (${(v/n*100).toFixed(1)}%)">${v/n>.07?(v/n*100).toFixed(0)+"%":""}</div>`:"").join("");
+    return `<div class="age-row"><div class="age-name" title="${esc(t)}">${esc(t)}</div><div class="bar">${segs}</div><div class="age-total">${fmt(n)} aset</div></div>`;
+  }).join("")||'<div class="empty-chart">Tidak ada data untuk filter ini</div>';
+}
+
+// ---------- Grafik 3: Kategori pemicu AHI (Poor & Critical) ----------
+// Nama baku kategori pemicu (sama dengan halaman AHI Power Inspect).
+const TRIGGER_MASTER=["Thermovisi Bushing HV","Tan Delta dan Kapasitansi Bushing Trafo","Pengujian DGA Minyak Maintank","Pemeriksaan level minyak bushing","Pengujian Karakteristik Minyak Maintank","Tegangan Antar Muka","Tan Delta Belitan 3P","Tahanan Isolasi Belitan dan Index Polarisasi Trafo Tenaga","Tahanan Isolasi Core Yoke","Kapasitansi Belitan Trafo Tenaga","Keasaman","Inspeksi Level Minyak Trafo","Pengujian Karakteristik Minyak OLTC","Pengujian Winding Resistance Trafo","Pengujian Karakteristik Minyak Tubular","Pengujian DGA Minyak Tubular","Pengujian Tan Delta dan Kapasitansi CT","Thermovisi Body Aset","Tahanan Isolasi Primer","Inspeksi Level Minyak","Pengujian Tan Delta dan Kapasitansi CVT/PT","Pengujian Tan Delta dan Kapasitansi","Pengujian Kapasitansi CVT/PT","Pengujian Tahanan Isolasi","Pengujian Closing Time","Pengujian Opening Time","Pengujian Tahanan Kontak","Kondisi Fisik Isolator","Kondisi Media Peredam Busur Api","Pengujian Gas SF6 - Purity","Pengujian Gas SF6 - SO2","Pengujian Gas SF6 - Dew Point","Keserempakan Opening dan Closing Time","Thermovisi kontak finger /pisau","Pengujian Tahanan Kontak Pisau","Tahanan Isolasi Primary Unit","Pengukuran Arus Bocor","Kondisi Fisik LA","Pengujian Tahanan Elemen NGR","Thermovisi Fasa N","Uji Tahanan Isolasi"]
+  .sort((a,b)=>b.length-a.length).map(m=>({master:m,n:norm(m)}));
+// "A (1.2, 4 - Poor), B (3 phasa) - S (5, 4 - Poor)" → pisah di koma di luar kurung yang diikuti
+// spasi lalu huruf. Koma di nomor serial ("CT - 55743,01 - R", "55746.06, - R") tidak memisah.
+function splitTriggers(s){
+  s=String(s??"");
+  const out=[];let depth=0,cur="";
+  for(let i=0;i<s.length;i++){
+    const ch=s[i];
+    if(ch==="(")depth++;else if(ch===")")depth=Math.max(0,depth-1);
+    if(ch===","&&depth===0&&/^\s+[A-Za-z]/.test(s.slice(i+1,i+4))){out.push(cur);cur=""}else cur+=ch;
+  }
+  out.push(cur);
+  return out.map(x=>x.trim()).filter(x=>x&&x!=="-");
+}
+function triggerName(item){
+  const s=item.replace(/\s*\([^()]*\)\s*$/,"").replace(/\s+/g," ").trim();
+  const ns=norm(s);
+  for(const {master,n} of TRIGGER_MASTER)if(ns===n||ns.startsWith(n+" ")||ns.startsWith(n+"("))return master;
+  // Kategori baru: buang kode serial / fasa di belakang " - ".
+  return s.split(/\s+-\s+/)[0].trim();
+}
+function triggerItemLevel(item,assetLevel){
+  if(/5\s*-\s*critical/i.test(item))return 5;
+  if(/4\s*-\s*poor/i.test(item))return 4;
+  return assetLevel>=4?assetLevel:0;
+}
+const TRIGGER_COLORS=["#0877d1","#20a46b","#f2b400","#f07800","#e53935","#7b61a8","#00a6a6","#795548","#5b8def","#d14d72","#2e9d5b","#8c6b43"];
+function triggerDonut(map,title,cls){
+  const items=[...map.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"id"));
+  const total=items.reduce((s,x)=>s+x[1],0);
+  const head=`<div class="trigger-level-head"><span class="trigger-level-title">${title}</span><span class="trigger-level-total">${fmt(total)} pemicu</span></div>`;
+  if(!items.length)return `<div class="trigger-level-card ${cls}">${head}<div class="trigger-empty">Tidak ada pemicu ${title}</div></div>`;
+  let deg=0;
+  const slices=items.map((it,i)=>{const next=deg+it[1]/total*360,seg=`${TRIGGER_COLORS[i%TRIGGER_COLORS.length]} ${deg.toFixed(2)}deg ${next.toFixed(2)}deg`;deg=next;return seg}).join(",");
+  return `<div class="trigger-level-card ${cls}">${head}
+    <div class="trigger-mini-body"><div class="trigger-donut" style="background:conic-gradient(${slices})"><div class="trigger-center"><b>${fmt(total)}</b><span>PEMICU</span></div></div></div>
+    <div class="trigger-legend">${items.map((it,i)=>`<div class="trigger-item" title="${esc(it[0])}: ${fmt(it[1])}"><i class="trigger-dot" style="background:${TRIGGER_COLORS[i%TRIGGER_COLORS.length]}"></i><span class="trigger-label">${esc(it[0])}</span><span class="trigger-value">${fmt(it[1])}</span><span class="trigger-pct">${(it[1]/total*100).toFixed(1)}%</span></div>`).join("")}</div>
+  </div>`;
+}
+function triggerCounts(rows,month){
+  const res=new Map();
+  rows.forEach(r=>{
+    const lvl=ahiNumberForMonth(r,month);
+    if(lvl<4)return;
+    const t=r.__type??typeOf(r);
+    if(!res.has(t))res.set(t,{4:new Map(),5:new Map(),assets:0});
+    const g=res.get(t);g.assets++;
+    const seen=new Set();
+    for(const item of splitTriggers(getMonthValue(r,month,"param"))){
+      const l=triggerItemLevel(item,lvl),name=triggerName(item);
+      if(!l||!name||seen.has(l+"|"+name))continue;
+      seen.add(l+"|"+name);
+      g[l].set(name,(g[l].get(name)||0)+1);
+    }
+  });
+  return res;
+}
+function renderTriggers(rows){
+  const res=triggerCounts(rows,period);
+  document.getElementById("triggerCharts").innerHTML=TYPES.filter(t=>res.has(t)).map(t=>{
+    const g=res.get(t);
+    return `<article class="trigger-asset-card">
+      <div class="trigger-asset-head"><div class="trigger-asset-title">${esc(t)}</div><div class="trigger-total">${fmt(g.assets)} aset Poor/Critical</div></div>
+      <div class="trigger-levels">${triggerDonut(g[4],"4 - Poor","poor-card")}${triggerDonut(g[5],"5 - Critical","critical-card")}</div>
+    </article>`;
+  }).join("")||'<div class="empty-chart">Tidak ada aset Poor/Critical untuk filter ini</div>';
+}
+
+// ---------- Pilihan grafik ----------
+const VIEWS=["trend","ahi","age","trigger"];
+let activeView=VIEWS.includes(new URLSearchParams(location.search).get("grafik"))?new URLSearchParams(location.search).get("grafik"):"trend";
+function syncViewTabs(){
+  document.querySelectorAll(".subtab-btn[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===activeView));
+  document.querySelectorAll(".view[data-view]").forEach(s=>s.hidden=s.dataset.view!==activeView);
+  document.querySelectorAll(".view-period").forEach(s=>s.textContent=period+" 2026");
+}
+function renderActiveView(){
+  syncViewTabs();
+  if(activeView==="trend"){renderCharts();return}
+  const rows=filteredRows();
+  if(activeView==="ahi")renderAhiBars(rows);
+  else if(activeView==="age")renderAges(rows);
+  else renderTriggers(rows);
+}
+document.querySelectorAll(".subtab-btn[data-view]").forEach(b=>b.onclick=()=>{
+  activeView=b.dataset.view;
+  const u=new URL(location.href);u.searchParams.set("grafik",activeView);history.replaceState(null,"",u);
+  renderActiveView();
+});
+syncViewTabs(); // tombol & panel langsung sesuai ?grafik= sebelum data selesai dimuat
 function renderKpis(){
   const rows=filteredRows();
   const cats=[0,0,0,0,0];
@@ -577,7 +883,7 @@ function renderTable(){
   });
 }
 function render(){
-  renderKpis();renderCharts();renderTable();
+  renderKpis();renderActiveView();renderTable();
 }
 function apply(){
   currentPage=1;filtered=filteredRows();render();
@@ -590,35 +896,33 @@ document.getElementById("exportBtn").addEventListener("click",()=>{
 });
 async function load(){
   const status=document.getElementById("status");
-  status.className="status info";status.textContent=`Memuat data ${CURRENT_MONTH}...`;
+  status.className="status info";status.textContent="Memuat data dari Google Sheet (REKAP MTU)...";
+  document.getElementById("sideDate").textContent=SOURCE_LABEL;
   try{
-    // Load the current month first. The exact GitHub raw path is the primary source.
-    const cur=await fetchMonth(CURRENT_MONTH);
-    if(!cur)throw new Error(`${MONTH_FILES[CURRENT_MONTH]} tidak dapat diambil dari GitHub.`);
-    LIVE[CURRENT_MONTH]=cur;raw=cur.rows;
-    period=CURRENT_MONTH;
-    document.getElementById("lastDate").textContent=CURRENT_DATE_LABEL;
-    document.getElementById("sideDate").textContent=CURRENT_DATE_LABEL;
+    const {rows,fromCache}=await fetchSheet();
+    // Setiap bulan yang kolom AHI FINAL-nya sudah terisi dianggap data live.
+    const months=MONTHS.filter(m=>rows.some(r=>ahiNumberForMonth(r,m)>0));
+    if(!months.length)throw new Error("Belum ada kolom AHI FINAL yang terisi");
+    months.forEach(m=>{LIVE[m]={rows}});
+    CURRENT_MONTH=months[months.length-1];
+    raw=rows;period=CURRENT_MONTH;
+    document.getElementById("lastDate").textContent=CURRENT_MONTH+" 2026";
     buildFilters();
     apply();
-    status.className="status ok";status.textContent=`CSV ${CURRENT_MONTH.toUpperCase()} berhasil dimuat • ${fmt(raw.length)} baris${cur.fromCache?" (dari cache sesi)":""}`;
-    // Historical months load in the background. Missing files are simply ignored.
-    Promise.all(HISTORY_MONTHS.map(async m=>{
-      try{const d=await fetchMonth(m);if(d)LIVE[m]=d;}catch(e){}
-    })).then(()=>{renderCharts();if(period!==CURRENT_MONTH&&LIVE[period])apply()});
+    status.className="status ok";status.textContent=`Google Sheet REKAP MTU berhasil dimuat • ${fmt(raw.length)} aset • bulan tersedia: ${months.join(", ")}${fromCache?" (dari cache)":""}`;
   }catch(e){
     console.error(e);
     status.className="status error";
-    status.textContent=`Gagal memuat CSV ${CURRENT_MONTH}. Cek koneksi atau pastikan file ${MONTH_FILES[CURRENT_MONTH]} ada di data/evaluasi.`;
-    document.getElementById("lastDate").textContent="CSV belum terbaca";
-    document.getElementById("sideDate").textContent="CSV belum terbaca";
-    // Still show the permanent Jan–Jul mock trend so the page is never blank.
+    status.textContent=`Gagal memuat Google Sheet REKAP MTU (${e.message||e}). Cek koneksi, atau pastikan sheet masih dibagikan "Siapa saja yang memiliki link".`;
+    document.getElementById("lastDate").textContent="Sheet belum terbaca";
+    document.getElementById("sideDate").textContent="Sheet belum terbaca";
+    // Tetap tampilkan trend historis Jan–Mei agar halaman tidak kosong.
     raw=[];
     buildFilters();apply();
   }
 }
-window.addEventListener("resize",()=>{clearTimeout(window.__rt);window.__rt=setTimeout(renderCharts,120)});
-window.addEventListener("themechange",()=>renderCharts());
+window.addEventListener("resize",()=>{clearTimeout(window.__rt);window.__rt=setTimeout(()=>{if(activeView==="trend")renderCharts()},120)});
+window.addEventListener("themechange",()=>renderActiveView());
 
 const $=id=>document.getElementById(id);
 const AI_KEY_STORAGE='trendAiGroqKey';
@@ -678,8 +982,7 @@ $("aiClearBtn").onclick=()=>{
 };
 function aiBuildSummary(){
  const f=getFilters();
- const filterLabels={teg:'Kelompok Tegangan',unit:'Unit Induk',upt:'UPT',ultg:'ULTG',gi:'GI',bay:'Bay',phasa:'Phasa',type:'Jenis Aset',ahi:'Kategori AHI'};
- const activeFilters=Object.entries(filterLabels).map(([k,label])=>({label,value:f[k]})).filter(x=>x.value);
+ const activeFilters=FILTERS.map(d=>({label:d.label,value:[...f[d.id]].map(v=>filterValueLabel(d.id,v)).join(', ')})).filter(x=>x.value);
  const total=filtered.length;
  const kpi=AHI.map(([n])=>({kategori:n,jumlah:filtered.filter(r=>ahiNumberForMonth(r,period)===Number(n.charAt(0))).length}));
  const perJenisAset=TYPES.map(t=>{
@@ -748,7 +1051,7 @@ async function generateInsight(){
 }
 $("aiGenerateBtn").onclick=generateInsight;
 
-load();
+Loader.track(load(),"Memuat data AHI Evaluasi…","Google Sheet REKAP MTU");
 </script>
 </body>
 </html>

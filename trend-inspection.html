@@ -64,6 +64,12 @@
 .subtab-btn{border:1px solid #d2ddea;background:#fff;color:#3a4f68;border-radius:20px;padding:8px 15px;font-size:11px;font-weight:700;cursor:pointer}
 .subtab-btn:hover{border-color:#9ec9ee;background:#f5faff}
 .subtab-btn.active{background:#0877d1;color:#fff;border-color:#0877d1}
+.cmp-toggle{margin-left:auto;display:flex;align-items:center;gap:6px;border:1px solid #d2ddea;background:#fff;color:#3a4f68;border-radius:20px;padding:7px 13px;font-size:11px;font-weight:700;cursor:pointer;user-select:none}
+.cmp-toggle input{margin:0;cursor:pointer}
+.cmp-toggle.on{border-color:#0877d1;color:#0873d1;background:#eaf3ff}
+html[data-theme="dark"] .cmp-toggle{background:var(--surface);color:var(--text-2);border-color:var(--border)}
+html[data-theme="dark"] .cmp-toggle.on{border-color:#0877d1;color:#7fb8f0}
+.chart-grid.compare .chart-box{height:300px}
 .chart-empty-note{padding:34px 10px;text-align:center;color:#8a99aa;font-size:10.5px;line-height:1.6}
 .trend-summary{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:10px 0}
 .trend-summary-box{background:#fff;border:1px solid #dce6f0;border-radius:9px;padding:10px}
@@ -102,10 +108,10 @@
     <a class="sub active-sub" href="trend-inspection.html" data-tab-link="pmt">PMT</a>
     <a class="sub has-children" href="#" id="trafoToggle" aria-expanded="false" aria-controls="trafoMenu">TRAFO<span class="caret">▸</span></a>
     <div class="subsub-group" id="trafoMenu" hidden>
-      <a class="subsub" href="trend-inspection.html?tab=trafo-ap" data-tab-link="trafo-ap">Active Part</a><a class="subsub" href="trend-inspection.html?tab=trafo-dga" data-tab-link="trafo-dga">DGA</a><a class="subsub" href="trend-inspection.html?tab=trafo-kar" data-tab-link="trafo-kar">Karakteristik</a><a class="subsub">Furan</a>
+      <a class="subsub" href="trend-inspection.html?tab=trafo-ap" data-tab-link="trafo-ap">Active Part</a><a class="subsub" href="trend-inspection.html?tab=trafo-dga" data-tab-link="trafo-dga">DGA</a><a class="subsub" href="trend-inspection.html?tab=trafo-kar" data-tab-link="trafo-kar">Karakteristik</a><a class="subsub" href="trend-inspection.html?tab=trafo-furan" data-tab-link="trafo-furan">Furan</a>
     </div>
     <a class="sub" href="trend-inspection.html?tab=ct" data-tab-link="ct">CT</a><a class="sub" href="trend-inspection.html?tab=pt" data-tab-link="pt">CVT/PT</a><a class="sub" href="trend-inspection.html?tab=pms" data-tab-link="pms">PMS</a><a class="sub">LA</a>
-    <a href="ahi-evaluasi.html">AHI Evaluasi</a><a>Data Aset</a><a>Laporan</a>
+    <a href="ahi-evaluasi.html">AHI Evaluasi</a><a>Data Aset</a><a href="laporan-gangguan.html">Laporan</a>
   </nav>
   <div class="side-date"><small>Sumber Data</small><b id="sourceLabel">Google Sheet • NORM AHI PMT</b></div>
 </aside>
@@ -158,6 +164,7 @@
  <button class="subtab-btn" data-subtab="condition" type="button">Radar Kondisi AHI</button>
  <button class="subtab-btn" data-subtab="improveChart" type="button">Grafik Membaik</button>
  <button class="subtab-btn" data-subtab="worsenChart" type="button">Grafik Memburuk</button>
+ <label class="cmp-toggle" id="cmpToggle" title="Satu garis per Bay (dan per fasa/sub-parameter), bukan rata-rata gabungan. Pilih Bay yang ingin dibandingkan lewat filter GI / Bay."><input type="checkbox" id="cmpBay">Bandingkan per Bay</label>
 </div>
 <section class="chart-grid" id="charts"><div class="loading" style="grid-column:1/-1">Memuat data...</div></section>
 <section class="detail">
@@ -1142,6 +1149,26 @@ Aturan:
 3. Jangan mengarang batas kategori AHI; bila menyebut batas, sebut sebagai acuan umum IEEE C57.104
    dan nyatakan perlu verifikasi dengan standar PLN.
 4. Jangan mengubah satuan (ppm).`;
+const AI_SYSTEM_PROMPT_TRAFO_FURAN=`Anda adalah AI Assistant yang bertindak sebagai EXPERT ASSESSMENT KONDISI
+TRANSFORMATOR DAYA (Power Transformer) gardu induk PLN, khusus ANALISIS FURAN minyak isolasi
+(indikator penuaan isolasi kertas / selulosa).
+
+Data berisi hasil uji per tanggal pengujian:
+- Senyawa furan (ppb): 5H2F (5-hydroxymethyl-2-furfural), 2FOL (2-furfurol), 2ACF (2-acetylfuran),
+  5M2F (5-methyl-2-furfural), dan 2FAL (2-furfural). NAIK = degradasi kertas meningkat.
+  2FAL adalah indikator utama penuaan kertas.
+- DP (Degree of Polymerization) hasil estimasi dari 2FAL: TURUN = kertas makin rapuh.
+- %EPRL (Estimated Percentage of Remaining Life): TURUN = sisa umur isolasi berkurang; nilai negatif
+  berarti estimasi umur isolasi sudah terlampaui.
+- Kolom Kesimpulan & Rekomendasi berasal dari laboratorium penguji.
+
+Aturan:
+1. Utamakan arah & laju perubahan antar tanggal uji, bukan nilai sesaat.
+2. Kenaikan furan bisa turun sementara setelah filter/reklamasi minyak (lihat Alasan Pengujian/Keterangan) —
+   jangan langsung disimpulkan sebagai perbaikan isolasi kertas.
+3. Jangan mengarang batas kategori AHI; bila menyebut batas, sebut sebagai acuan umum IEC 61198 / IEEE C57.104
+   dan nyatakan perlu verifikasi dengan standar PLN.
+4. Jangan mengubah satuan.`;
 const AI_SYSTEM_PROMPT_PMS=`Anda adalah AI Assistant yang bertindak sebagai EXPERT ASSESSMENT KONDISI
 PERALATAN PMS (Pemisah / Disconnecting Switch) dan PERHITUNGAN ASSET HEALTH
 INDEX (AHI).
@@ -1311,6 +1338,22 @@ const TABS={
   chartSpecs:[['karBDV','Tegangan Tembus','kV',[{key:'bdv',label:'Tegangan Tembus'}],[]],['karAir','Kadar Air','ppm',[{key:'air',label:'Kadar Air'}],[]],['karWarna','Warna','Skala ASTM',[{key:'warna',label:'Warna'}],[]],['karAsam','Kadar Asam','mg KOH/g',[{key:'asam',label:'Kadar Asam'}],[]],['karIFT','Tegangan Antarmuka','mN/m',[{key:'ift',label:'Tegangan Antarmuka'}],[]]],
   detailCols:[['NO. REGISTRASI','noReg'],['TGL. PENGUJIAN','date'],['UNIT','unit'],['UPT','upt'],['ULTG','ultg'],['GI','gi'],['BAY','bay'],['MERK','merk'],['SERIAL NO.','serial'],['PHASA','phasa'],['TEGANGAN','tegangan'],['JENIS SAMPEL','sample'],['ALASAN PENGUJIAN','alasan'],
    ['TEGANGAN TEMBUS (kV)','bdv'],['KADAR AIR (ppm)','air'],['WARNA','warna'],['KADAR ASAM (mg KOH/g)','asam'],['TEGANGAN ANTARMUKA (mN/m)','ift'],['SUHU SAMPEL','suhu'],['KETERANGAN PENGUJIAN','ket']]
+ },
+ 'trafo-furan':{key:'trafo-furan',label:'TRAFO – Furan',evaluasiTypeMatch:'Power Transformer',aiSystemPrompt:AI_SYSTEM_PROMPT_TRAFO_FURAN,sheetCsv:'https://docs.google.com/spreadsheets/d/1vzzwvsrkg1wfKp7O0jzyPSDn0J0E4f_BLnDU6Qwfweo/export?format=csv&gid=856162067',sourceLabel:'Google Sheet • FURAN',docTitle:'Trend Inspection TRAFO Furan — DASHBOARD AHI UIT JBB',subtitle:'Trend Inspection – TRAFO – Furan',detailTitle:'Detail Pengujian TRAFO – Furan',exportFile:'Trend_Inspection_TRAFO_Furan_Filtered.csv',
+  columns:{unit:['unit','unit induk'],upt:['upt'],ultg:['ultg'],gi:['gi','gardu induk'],bay:['bay'],merk:['merk','merek'],serial:['serial no.','serial no','nomor seri'],phasa:['phasa'],tegangan:['teg','tegangan'],date:['tgl. pengujian','tanggal pengujian'],sample:['jenis sampel','sample','sampel'],noReg:['no. registrasi'],alasan:['alasan pengujian'],
+   f5h2f:['5h2f'],f2fol:['2fol'],f2acf:['2acf'],f5m2f:['5m2f'],f2fal:['2fal'],dp:['dp'],eprl:['%eprl','eprl'],kesimpulan:['kesimpulan'],rekomendasi:['rekomendasi'],ket:['keterangan']},
+  filterIds:['unit','upt','ultg','gi','bay','merk','serial','phasa','tegangan','sample'],
+  dateMode:'day',
+  seriesBy:'sample',
+  seriesOrder:TRAFO_SAMPLE_ORDER,
+  seriesColors:TRAFO_SAMPLE_COLORS,
+  unitKey:trafoUnitKey,
+  assetKey:trafoSampleKey,
+  phaseChartIds:[],
+  categoryOf:{},
+  chartSpecs:[['fur2FAL','2FAL (2-Furfural)','ppb',[{key:'f2fal',label:'2FAL'}],[]],['fur5H2F','5H2F (5-Hydroxymethyl-2-Furfural)','ppb',[{key:'f5h2f',label:'5H2F'}],[]],['fur2FOL','2FOL (2-Furfurol)','ppb',[{key:'f2fol',label:'2FOL'}],[]],['fur2ACF','2ACF (2-Acetylfuran)','ppb',[{key:'f2acf',label:'2ACF'}],[]],['fur5M2F','5M2F (5-Methyl-2-Furfural)','ppb',[{key:'f5m2f',label:'5M2F'}],[]],['furDP','DP (Degree of Polymerization)','DP',[{key:'dp',label:'DP'}],[]],['furEPRL','%EPRL (Estimated Percentage of Remaining Life)','%',[{key:'eprl',label:'%EPRL'}],[]]],
+  detailCols:[['NO. REGISTRASI','noReg'],['TGL. PENGUJIAN','date'],['UNIT','unit'],['UPT','upt'],['ULTG','ultg'],['GI','gi'],['BAY','bay'],['MERK','merk'],['SERIAL NO.','serial'],['PHASA','phasa'],['TEGANGAN','tegangan'],['JENIS SAMPEL','sample'],['ALASAN PENGUJIAN','alasan'],
+   ['5H2F (ppb)','f5h2f'],['2FOL (ppb)','f2fol'],['2ACF (ppb)','f2acf'],['5M2F (ppb)','f5m2f'],['2FAL (ppb)','f2fal'],['DP','dp'],['%EPRL','eprl'],['KESIMPULAN','kesimpulan'],['REKOMENDASI','rekomendasi'],['KETERANGAN','ket']]
  }
 };
 const TAB=TABS[new URLSearchParams(location.search).get('tab')]||TABS.pmt;
@@ -1479,9 +1522,9 @@ function aiBuildCategorySummary(categories,viewLabel){
 }
 function aiBuildTrendSummary(){
  const activeFilters=aiActiveFilters();
- const chartsSummary=TAB.chartSpecs.map((spec,i)=>{
-  const c=charts[i];if(!c)return null;
+ const chartsSummary=TAB.chartSpecs.map(spec=>{
   const [id,title,unit]=spec;
+  const c=charts.find(x=>x.canvas&&x.canvas.id===id);if(!c)return null;
   const labels=c.data.labels;
   const series=c.data.datasets.map(ds=>{
    const vals=ds.data.filter(v=>v!==null&&v!==undefined);
@@ -1520,7 +1563,7 @@ function aiBuildTrendSummary(){
   }
   return {title,unit,years:DAY_MODE?{dari:labels[0],sampai:labels[labels.length-1],jumlahTanggalUji:labels.length}:labels,series,breach,voltageBreakdown,perKv};
  }).filter(Boolean);
- return {viewMode:'Grafik Trending Pengujian',tab:TAB.label,totalRecords:filtered.length,yearRange:periodRangeText(),activeFilters,charts:chartsSummary};
+ return {viewMode:'Grafik Trending Pengujian',tab:TAB.label,modeGaris:compareMode?'Perbandingan per Bay (label series = Bay – fasa/sub-parameter)':'Rata-rata gabungan semua aset terfilter',totalRecords:filtered.length,yearRange:periodRangeText(),activeFilters,charts:chartsSummary};
 }
 async function generateInsight(){
  const status=aiKeyStatus();
@@ -1621,6 +1664,8 @@ const BAD_DIRECTION={irAB:'down',irAG:'down',irBG:'down',contact:'up',closing:'u
  dgaH2:'up',dgaCH4:'up',dgaC2H6:'up',dgaC2H4:'up',dgaC2H2:'up',dgaCO:'up',dgaCO2:'up',dgaTDCG:'up',
  // TRAFO Karakteristik minyak
  karBDV:'down',karAir:'up',karWarna:'up',karAsam:'up',karIFT:'down',
+ // TRAFO Furan: senyawa furan naik = degradasi kertas; DP & %EPRL turun = sisa umur isolasi berkurang.
+ fur2FAL:'up',fur5H2F:'up',fur2FOL:'up',fur2ACF:'up',fur5M2F:'up',furDP:'down',furEPRL:'down',
  // PMS
  pmsIR:'down',pmsContact:'up'};
 // Batas nilai wajar per parameter, untuk mengecualikan outlier kesalahan input data (bukan hasil ukur nyata)
@@ -1820,34 +1865,44 @@ function evalTypeOf(r){
  if(s.includes("capacitor")||s.includes("kapasitor"))return "Capacitor";
  return r["Jenis Aset"]||r["Jenis Asset"]||"";
 }
-const EVAL_BASE_RAW="https://raw.githubusercontent.com/hargiuitjbb16/dashboardahiuitjbb/refs/heads/main/data/evaluasi/";
-const EVAL_FILE="AHI_EVAL_SEPTEMBER.csv";
+// Total aset per jenis diambil dari sumber yang sama dengan AHI Evaluasi & Laporan:
+// Google Sheet "LAPORAN AHI PERALATAN GARDU INDUK 2026", tab REKAP MTU.
+const EVAL_SHEET_ID="1wpEHgGrKX2c_jnoeistUhKnyIyYyzr-sQsLIMtUqmaE",EVAL_SHEET_GID="859654717";
+const EVAL_SHEET_CSV=`https://docs.google.com/spreadsheets/d/${EVAL_SHEET_ID}/export?format=csv&gid=${EVAL_SHEET_GID}`;
+const EVAL_MONTHS=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+// Cache IndexedDB bersama (dashboardCsvCache) dengan kunci yang sama seperti AHI Evaluasi & Laporan,
+// jadi sheet ±12 MB cukup diunduh sekali untuk ketiga halaman.
+const EVAL_CACHE_DB='dashboardCsvCache',EVAL_CACHE_STORE='csvCache',EVAL_CACHE_KEY='evaluasi-sheet-'+EVAL_SHEET_ID+'-'+EVAL_SHEET_GID;
+function evalCacheDb(){return new Promise((res,rej)=>{if(!window.indexedDB){rej(Error('no indexedDB'));return}const q=indexedDB.open(EVAL_CACHE_DB,1);q.onupgradeneeded=()=>q.result.createObjectStore(EVAL_CACHE_STORE);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function evalCacheGet(){try{const db=await evalCacheDb();return await new Promise(res=>{const q=db.transaction(EVAL_CACHE_STORE,'readonly').objectStore(EVAL_CACHE_STORE).get(EVAL_CACHE_KEY);q.onsuccess=()=>{const r=q.result;res(r&&(Date.now()-r.cachedAt)<=TAB_CACHE_TTL_MS?r.text:null)};q.onerror=()=>res(null)})}catch(e){return null}}
+async function evalCacheSet(text){try{const db=await evalCacheDb();db.transaction(EVAL_CACHE_STORE,'readwrite').objectStore(EVAL_CACHE_STORE).put({text,cachedAt:Date.now()},EVAL_CACHE_KEY)}catch(e){}}
+let evalMonthLabel='';
 async function fetchEvaluasiTotalCount(typeMatch){
- const cacheKey='evaluasi-total-'+EVAL_FILE;
- let text=await getCachedCsv(cacheKey);
+ let text=await evalCacheGet(),fromCache=!!text;
  if(!text){
-  const urls=[EVAL_BASE_RAW+EVAL_FILE,'data/evaluasi/'+EVAL_FILE,'./data/evaluasi/'+EVAL_FILE];
-  for(const u of urls){
-   try{
-    const r=await fetch(u,{cache:'no-store'});
-    if(!r.ok)continue;
-    const t=await r.text();
-    if(t&&t.trim()){text=t;break}
-   }catch(e){}
-  }
-  if(text)setCachedCsv(cacheKey,text);
+  const r=await fetch(EVAL_SHEET_CSV,{cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  text=await r.text();
  }
- if(!text)return null;
- const rows=parseCSV(text);
+ const rows=parseCSV(text).filter(r=>String(r['Jenis Aset']??'').trim());
+ if(!rows.length)return null;
+ if(!fromCache)evalCacheSet(text);
+ // Bulan terbaru yang kolom AHI FINAL-nya sudah terisi (hanya untuk label).
+ const hs=Object.keys(rows[0]);
+ for(const m of [...EVAL_MONTHS].reverse()){
+  const col=hs.find(h=>norm(h)===('ahi final '+m).toLowerCase());
+  if(col&&rows.some(r=>/(?:^|\D)[1-5](?:\D|$)/.test(String(r[col]??'')))){evalMonthLabel=m+' 2026';break}
+ }
  return rows.filter(r=>evalTypeOf(r)===typeMatch).length;
 }
-let evalTotalCount=null,evalTotalFetching=false;
+let evalTotalCount=null,evalTotalFetching=false,evalTotalFailed=false;
 function ensureEvalTotalCount(){
- if(evalTotalCount!==null||evalTotalFetching)return;
+ // Gagal sekali → tidak diulang di setiap render (sheet ±12 MB).
+ if(evalTotalCount!==null||evalTotalFetching||evalTotalFailed)return;
  const totalType=TAB.evaluasiTypeMatch;
  if(!totalType)return;
  evalTotalFetching=true;
- fetchEvaluasiTotalCount(totalType).then(n=>{evalTotalCount=n;evalTotalFetching=false;renderTrendSummary()}).catch(e=>{console.error('evaluasi total fetch error:',e);evalTotalFetching=false});
+ fetchEvaluasiTotalCount(totalType).then(n=>{evalTotalCount=n;evalTotalFetching=false;if(n==null)evalTotalFailed=true;renderTrendSummary()}).catch(e=>{console.error('evaluasi total fetch error:',e);evalTotalFetching=false;evalTotalFailed=true;renderTrendSummary()});
 }
 function trendSummaryBox(cls,label,num,denom){
  const pct=denom?((num/denom)*100).toFixed(1).replace('.',',')+'%':'—';
@@ -1869,7 +1924,7 @@ function renderTrendSummary(){
  const totalLabel='Total Aset '+TAB.label;
  const totalDisplay=evalTotalCount!=null?evalTotalCount.toLocaleString('id-ID'):(evalTotalFetching?'…':'—');
  box.innerHTML=
-  `<div class="trend-summary-box total"><small>${totalLabel}</small><div class="num">${totalDisplay}</div><div class="pct">${evalTotalCount!=null?'100%':'dari AHI Evaluasi'}</div></div>`+
+  `<div class="trend-summary-box total"><small>${totalLabel}</small><div class="num">${totalDisplay}</div><div class="pct" title="Sumber: Google Sheet REKAP MTU (AHI Evaluasi)">${evalTotalCount!=null?'100% • AHI Evaluasi'+(evalMonthLabel?' '+evalMonthLabel:''):'dari AHI Evaluasi'}</div></div>`+
   trendSummaryBox('good','Membaik Signifikan (≥50%)',improve50,denom)+
   trendSummaryBox('good','Membaik (≥10%)',improve10,denom)+
   trendSummaryBox('bad','Memburuk Signifikan (≥50%)',worsen50,denom)+
@@ -1932,12 +1987,61 @@ function apply(){
  page=1;render();
  if(aiHasResult)aiRenderPlaceholder('Filter diperbarui. Klik "Generate Insight" untuk analisis terbaru sesuai filter saat ini.')
 }
+// Mode "Bandingkan per Bay": satu garis per Bay (GI+Bay) × sub-seri (fasa R/S/T, sampel, atau sub-parameter).
+// Warna = Bay, gaya garis/titik = sub-seri. Dibatasi CMP_MAX_UNITS bay agar grafik tetap terbaca.
+let compareMode=false;
+const CMP_MAX_UNITS=10;
+const CMP_COLORS=['#1688f0','#e53935','#20a46b','#f29a00','#7b61a8','#00a6a6','#d14d72','#8c6b43','#64748b','#b8a000'];
+const CMP_DASHES=[[],[6,3],[2,3],[10,3,2,3],[1,2],[12,4]];
+const CMP_POINTS=['circle','rect','triangle','rectRot','star','crossRot','cross'];
+function cmpUnitKey(r){return TAB.unitKey?TAB.unitKey(r):norm(val(r,'gi'))+'|'+norm(val(r,'bay'))}
+function cmpUnitList(){
+ const m=new Map();
+ filtered.forEach(r=>{const k=cmpUnitKey(r);if(!m.has(k))m.set(k,{key:k,gi:val(r,'gi'),bay:val(r,'bay')})});
+ const units=[...m.values()];
+ const multiGi=new Set(units.map(u=>norm(u.gi))).size>1;
+ units.forEach(u=>u.label=multiGi?`${u.bay||'-'} (${u.gi||'-'})`:(u.bay||'-'));
+ return units.sort((a,b)=>a.label.localeCompare(b.label,'id'));
+}
+function chartSubSeries(id,keys,phaseFilter){
+ if(TAB.seriesBy){const groups=[...new Set(filtered.map(r=>val(r,TAB.seriesBy)).filter(Boolean))].sort(seriesOrder);return groups.map(g=>({label:g,key:keys[0].key,match:r=>val(r,TAB.seriesBy)===g}))}
+ if(TAB.phaseChartIds.includes(id))return['R','S','T'].map(ph=>({label:ph,key:keys[0].key,match:r=>norm(val(r,'phasa'))===ph.toLowerCase()}));
+ return keys.map(k=>({label:k.label,key:k.key,match:r=>!phaseFilter||norm(val(r,'phasa'))===phaseFilter}));
+}
+function buildCompareDatasets(id,keys,phaseFilter,labels){
+ const units=cmpUnitList();
+ if(units.length>CMP_MAX_UNITS)return{error:`Mode perbandingan maksimal ${CMP_MAX_UNITS} bay (saat ini ${units.length.toLocaleString('id-ID')} bay).<br>Pilih bay yang ingin dibandingkan lewat filter <b>GI</b> / <b>Bay</b>.`};
+ const subs=chartSubSeries(id,keys,phaseFilter),periods=new Set(labels),acc=new Map();
+ filtered.forEach(r=>{
+  const p=periodKey(r);if(!periods.has(p))return;
+  const u=cmpUnitKey(r);
+  subs.forEach((s,si)=>{
+   if(!s.match(r))return;
+   const v=num(val(r,s.key));if(v==null||v===-1000||!isSane(id,v))return;
+   const k=u+'\u0001'+si+'\u0001'+p,a=acc.get(k);if(a){a.s+=v;a.n++}else acc.set(k,{s:v,n:1});
+  });
+ });
+ const datasets=[];
+ units.forEach((u,ui)=>{
+  const c=CMP_COLORS[ui%CMP_COLORS.length];
+  subs.forEach((s,si)=>{
+   const data=labels.map(p=>{const a=acc.get(u.key+'\u0001'+si+'\u0001'+p);return a?a.s/a.n:null});
+   if(data.every(v=>v==null))return;
+   datasets.push({label:subs.length>1?`${u.label} – ${s.label}`:u.label,data,borderColor:c,backgroundColor:c,borderDash:CMP_DASHES[si%CMP_DASHES.length],pointStyle:CMP_POINTS[si%CMP_POINTS.length],pointRadius:DAY_MODE?2.5:3.5,borderWidth:2,tension:.25,spanGaps:true});
+  });
+ });
+ return{datasets};
+}
 function makeChart(id,title,unit,keys,colors,phaseFilter){
 let el=$(id);
 let labels=chartPeriods();
 const phaseCharts=TAB.phaseChartIds;
 let datasets;
-if(TAB.seriesBy){
+if(compareMode){
+ const res=buildCompareDatasets(id,keys,phaseFilter,labels);
+ if(res.error){setChartEmpty(id,res.error);return}
+ datasets=res.datasets;
+}else if(TAB.seriesBy){
  // Satu garis per nilai kolom TAB.seriesBy (mis. "Sample" pada DGA), rata-rata per periode.
  const acc=new Map();
  filtered.forEach(r=>{
@@ -1974,7 +2078,7 @@ if(TAB.seriesBy){
  }));
 }
 let ctx=$(id).getContext('2d');
-charts.push(new Chart(ctx,{type:'line',data:{labels:labels.map(periodLabel),datasets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:7,font:{size:9}}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y==null?'-':c.parsed.y.toLocaleString('en-US',{maximumFractionDigits:3})}`}}},scales:{x:{grid:{color:Theme.grid()},ticks:{font:{size:9}}},y:{
+charts.push(new Chart(ctx,{type:'line',data:{labels:labels.map(periodLabel),datasets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:true,position:'bottom',labels:compareMode?{usePointStyle:true,boxHeight:6,font:{size:8.5}}:{boxWidth:7,font:{size:9}}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y==null?'-':c.parsed.y.toLocaleString('en-US',{maximumFractionDigits:3})}`}}},scales:{x:{grid:{color:Theme.grid()},ticks:{font:{size:9}}},y:{
  // suggestedMin/Max (bukan min/max): rentang default tetap sama, tapi sumbu melebar otomatis bila ada nilai
  // di luar rentang — nilai ekstrem (justru kondisi terburuk) tidak boleh terpotong dari grafik.
  suggestedMin:id==='purity'?96.5:(id==='tanDelta'?0:(id==='deviasiKapasitansi'?-10:undefined)),
@@ -1984,13 +2088,17 @@ charts.push(new Chart(ctx,{type:'line',data:{labels:labels.map(periodLabel),data
  grid:{color:Theme.grid()},
  ticks:{font:{size:9},callback:v=>Number(v).toLocaleString('en-US')}
 }}}}));
-$(id).parentElement.parentElement.querySelector('.chart-years').textContent=labels.length?`${periodCountText(labels.length)}`:'Tidak ada data'
+$(id).parentElement.parentElement.querySelector('.chart-years').textContent=labels.length?`${periodCountText(labels.length)}${compareMode?` • ${new Set(datasets.map(d=>d.borderColor)).size} bay`:''}`:'Tidak ada data'
 }function seriesOrder(a,b){const o=TAB.seriesOrder||[],ia=o.indexOf(a),ib=o.indexOf(b);return(ia<0?99:ia)-(ib<0?99:ib)||String(a).localeCompare(String(b),'id')}
 function seriesColor(g,i){const pal=['#e53935','#f2b400','#1688f0','#7b61a8','#00a6a6','#8c6b43','#64748b','#d14d72'];return(TAB.seriesColors||{})[g]||pal[i%pal.length]}
 function chartCard(id,title,unit,keys,colors){return `<div class="chart-card"><div class="chart-head"><div><div class="chart-title">${title}</div><div class="chart-unit">${unit}</div></div><div class="chart-years">5 tahun</div></div><div class="chart-box"><canvas id="${id}"></canvas></div></div>`}
 let subTab='trend';
 function renderCharts(){
  charts.forEach(c=>c.destroy());charts=[];
+ const cmpOn=compareMode&&subTab==='trend';
+ $('charts').classList.toggle('compare',cmpOn);
+ $('cmpToggle').style.display=subTab==='trend'?'':'none';
+ $('cmpToggle').classList.toggle('on',compareMode);
  if(subTab==='condition')renderConditionCharts();
  else if(subTab==='improveChart')renderImproveCharts();
  else if(subTab==='worsenChart')renderWorsenCharts();
@@ -2115,7 +2223,7 @@ async function setCachedCsv(key,text){
   db.transaction(TAB_CACHE_STORE,'readwrite').objectStore(TAB_CACHE_STORE).put({text,cachedAt:Date.now()},key);
  }catch(e){}
 }
-async function fetchSheetCsv(){let r=await fetch(SHEET_CSV+'&_update='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return await r.text()}
+async function fetchSheetCsv(){return await Loader.fetchText(SHEET_CSV+'&_update='+Date.now(),{cache:'no-store'})}
 // Cache dipakai supaya halaman cepat tampil, lalu Google Sheet tetap dicek di background;
 // kalau isinya berubah, data & tampilan diperbarui otomatis (filter yang dipilih tetap dipertahankan).
 function revalidateInBackground(cachedText){
@@ -2132,9 +2240,10 @@ if(!manual){t=await getCachedCsv(TAB.key);if(t)fromCache=true;}
 if(!t){t=await fetchSheetCsv();setCachedCsv(TAB.key,t);}
 raw=parseCSV(t);if(!raw.length)throw Error('CSV kosong');resolveCols();populateAll();$('status').className='status ok';$('status').textContent=`Data ${TAB.label} berhasil dimuat • ${raw.length.toLocaleString('id-ID')} baris ${fromCache?'(dari cache sesi, mengecek pembaruan...)':'dari Google Sheet NORM AHI '+TAB.label}`;apply();if(fromCache)revalidateInBackground(t);if(manual){$('updateBtn').disabled=false;$('updateBtn').textContent='↻ Update Data'}}catch(e){console.error(e);if(manual){$('updateBtn').disabled=false;$('updateBtn').textContent='↻ Update Data'}$('status').className='status error';$('status').textContent='Google Sheet belum dapat dibaca. Pastikan spreadsheet dapat diakses publik atau dipublikasikan sebagai CSV.';$('charts').innerHTML='<div class="empty" style="grid-column:1/-1">Data belum tersedia.</div>';}}
 function populateAll(){refreshFilters();updateYears();}
-FILTER_IDS.forEach(msSetup);FILTER_IDS.forEach(id=>$(id).addEventListener('change',()=>{refreshFilters(id);apply()}));['fromYear','toYear','fromDate','toDate','ahiCondition','deviationFilter'].forEach(id=>$(id).addEventListener('change',apply));$('search').addEventListener('input',()=>{page=1;detailRows()});$('prev').onclick=()=>{if(page>1){page--;detailRows()}};$('next').onclick=()=>{page++;detailRows()};$('resetBtn').onclick=()=>{FILTER_IDS.forEach(id=>{[...$(id).options].forEach(o=>o.selected=false);msRender(id)});['ahiCondition','deviationFilter','fromDate','toDate'].forEach(id=>$(id).value='');updateYears();apply()};$('exportBtn').onclick=exportCSV;$('updateBtn').onclick=()=>load(true);
+FILTER_IDS.forEach(msSetup);FILTER_IDS.forEach(id=>$(id).addEventListener('change',()=>{refreshFilters(id);apply()}));['fromYear','toYear','fromDate','toDate','ahiCondition','deviationFilter'].forEach(id=>$(id).addEventListener('change',apply));$('search').addEventListener('input',()=>{page=1;detailRows()});$('prev').onclick=()=>{if(page>1){page--;detailRows()}};$('next').onclick=()=>{page++;detailRows()};$('resetBtn').onclick=()=>{FILTER_IDS.forEach(id=>{[...$(id).options].forEach(o=>o.selected=false);msRender(id)});['ahiCondition','deviationFilter','fromDate','toDate'].forEach(id=>$(id).value='');updateYears();apply()};$('exportBtn').onclick=exportCSV;$('updateBtn').onclick=()=>Loader.track(load(true),`Mengambil data terbaru ${TAB.label}…`,'Google Sheet NORM AHI '+TAB.label);
 document.querySelectorAll('.subtab-btn').forEach(b=>{b.onclick=()=>{subTab=b.dataset.subtab;document.querySelectorAll('.subtab-btn').forEach(x=>x.classList.toggle('active',x===b));renderCharts();if(aiHasResult)aiRenderPlaceholder('Tampilan grafik berubah ke "'+b.textContent.trim()+'". Klik "Generate Insight" untuk analisis sesuai tampilan ini.')}});
+$('cmpBay').addEventListener('change',e=>{compareMode=e.target.checked;if(raw.length)renderCharts();if(aiHasResult)aiRenderPlaceholder('Mode garis grafik berubah. Klik "Generate Insight" untuk analisis sesuai tampilan ini.')});
 window.addEventListener('themechange',()=>{if(raw.length)renderCharts()});
-load();
+Loader.track(load(),`Memuat data Trend Inspection ${TAB.label}…`,'Google Sheet NORM AHI '+TAB.label);
 </script>
 </body></html>

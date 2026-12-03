@@ -55,3 +55,79 @@
 
   window.Theme={isDark,c,grid,apply};
 })();
+
+// ===== Loading petir bersama untuk semua halaman =====
+// Loader.track(promise, judul, keterangan) → tampilkan overlay selama promise berjalan.
+// Muncul hanya bila pemuatan > 180 ms (data dari cache tidak berkedip), dan tampil minimal 450 ms.
+// Loader.fetchText(url, opsi) → fetch + teks "Mengunduh x MB" selama data besar diunduh.
+(function(){
+  const BOLT="M13 2 3 14h9l-1 8 10-12h-9l1-8z";
+  let el=null,timer=null,depth=0,shownAt=0;
+  function mount(){
+    if(el||!document.body)return el;
+    el=document.createElement("div");
+    el.className="bolt-loader";el.hidden=true;
+    el.setAttribute("role","status");el.setAttribute("aria-live","polite");
+    el.innerHTML=`<div class="bolt-card">
+      <div class="bolt-stage" aria-hidden="true">
+        <span class="bolt-ring"></span><span class="bolt-ring r2"></span>
+        <svg class="bolt-svg" viewBox="0 0 24 24"><path class="bolt-fill" d="${BOLT}"/><path class="bolt-stroke" d="${BOLT}" pathLength="100"/></svg>
+        <span class="bolt-spark k1"></span><span class="bolt-spark k2"></span><span class="bolt-spark k3"></span>
+      </div>
+      <div class="bolt-text">Memuat data…</div>
+      <div class="bolt-sub"></div>
+      <div class="bolt-bar" aria-hidden="true"><i></i></div>
+    </div>`;
+    document.body.appendChild(el);
+    return el;
+  }
+  function set(text,sub){
+    const e=mount();if(!e)return;
+    if(text!=null)e.querySelector(".bolt-text").textContent=text;
+    if(sub!==undefined)e.querySelector(".bolt-sub").textContent=sub||"";
+  }
+  function show(text,sub){
+    depth++;set(text,sub===undefined?"":sub);
+    const e=mount();if(!e||!e.hidden||timer)return;
+    timer=setTimeout(()=>{
+      timer=null;if(!depth)return;
+      e.hidden=false;shownAt=Date.now();
+      requestAnimationFrame(()=>e.classList.add("on"));
+    },180);
+  }
+  function hide(){
+    depth=Math.max(0,depth-1);if(depth)return;
+    if(timer){clearTimeout(timer);timer=null}
+    if(!el||el.hidden)return;
+    setTimeout(()=>{
+      if(depth)return;
+      el.classList.remove("on");
+      setTimeout(()=>{if(!depth)el.hidden=true},260);
+    },Math.max(0,450-(Date.now()-shownAt)));
+  }
+  async function track(p,text,sub){show(text,sub);try{return await p}finally{hide()}}
+  // Beri browser satu frame untuk menggambar teks sebelum proses berat (parsing) berjalan.
+  const frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+  async function step(sub){set(null,sub);await frame()}
+  const mb=n=>(n/1048576).toLocaleString("id-ID",{minimumFractionDigits:1,maximumFractionDigits:1});
+  async function fetchText(url,opts){
+    const r=await fetch(url,opts);
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    let text;
+    if(!r.body||!r.body.getReader||!window.TextDecoder){text=await r.text()}
+    else{
+      const total=+r.headers.get("content-length")||0,reader=r.body.getReader(),dec=new TextDecoder("utf-8");
+      let got=0,last=0;const parts=[];
+      for(;;){
+        const {done,value}=await reader.read();
+        if(done)break;
+        parts.push(dec.decode(value,{stream:true}));got+=value.length;
+        if(Date.now()-last>120){last=Date.now();set(null,`Mengunduh ${mb(got)}${total?" / "+mb(total):""} MB`)}
+      }
+      parts.push(dec.decode());text=parts.join("");
+    }
+    await step("Mengolah data…");
+    return text;
+  }
+  window.Loader={show,hide,set,track,step,fetchText};
+})();

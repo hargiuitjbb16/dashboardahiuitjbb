@@ -234,7 +234,7 @@ main{margin-left:205px;width:calc(100% - 205px);padding:14px 18px}
 <aside class="sidebar">
   <div class="logo"><img src="pln-logo.webp" alt="PLN"><img src="danantara.png" alt="Danantara"></div>
   <nav class="nav">
-    <a>Dashboard</a><a class="active">AHI Power Inspect</a><a href="trend-inspection.html" class="trend-link">Trend Inspection</a><a href="ahi-evaluasi.html">AHI Evaluasi</a><a>Data Aset</a><a>Laporan</a>
+    <a>Dashboard</a><a class="active">AHI Power Inspect</a><a href="trend-inspection.html" class="trend-link">Trend Inspection</a><a href="ahi-evaluasi.html">AHI Evaluasi</a><a>Data Aset</a><a href="laporan-gangguan.html">Laporan</a>
   </nav>
   <div class="side-date"><small>Data Terakhir (Upload CSV)</small><b id="sideDate">Memuat...</b></div>
 </aside>
@@ -955,7 +955,7 @@ async function generateInsight(){
 }
 $("aiGenerateBtn").onclick=generateInsight;
 
-load();
+Loader.track(load(),"Memuat data AHI Power Inspect…","Monitoring-AHI.csv");
 </script>
 </body>
 </html>
