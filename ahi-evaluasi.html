@@ -239,6 +239,7 @@ th{background:#eef4f9;color:#29415e;font-weight:800;position:sticky;top:0;z-inde
   <div class="brand"><h1>DASHBOARD AHI UIT JBB</h1><p>AHI Evaluasi – Tahun 2026</p></div>
   <div class="actions">
     <div class="date">Data Terakhir (Google Sheet)<b id="lastDate">Memuat...</b></div>
+    <button class="btn" id="updateBtn" type="button" title="Ambil data terbaru langsung dari Google Sheet (lewati cache)">↻ Update Data</button>
     <button class="btn" id="exportBtn">⇩ Export CSV</button>
   </div>
 </header>
@@ -450,9 +451,10 @@ function sheetRows(text){
   rows.forEach(r=>{r.__type=typeOf(r);tegOf(r)});
   return rows;
 }
-async function fetchSheet(){
+async function fetchSheet(force=false){
   const cacheKey="evaluasi-sheet-"+SHEET_ID+"-"+SHEET_GID;
-  const cached=await getCachedCsv(cacheKey);
+  // force (tombol Update Data) → lewati cache, ambil langsung dari Google Sheet.
+  const cached=force?null:await getCachedCsv(cacheKey);
   if(cached){const rows=sheetRows(cached);if(rows.length)return {rows,fromCache:true}}
   const text=await Loader.fetchText(SHEET_CSV,{cache:"no-store"});
   const rows=sheetRows(text);
@@ -894,32 +896,43 @@ document.getElementById("exportBtn").addEventListener("click",()=>{
   const rows=filteredRows();const out=detailCols.join(";")+"\n"+rows.map(r=>detailCols.map(c=>`"${String(field(r,c)).replaceAll('"','""')}"`).join(";")).join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+out],{type:"text/csv"}));a.download=`AHI_Evaluasi_${period}_2026.csv`;a.click();
 });
-async function load(){
+async function load(force=false){
   const status=document.getElementById("status");
-  status.className="status info";status.textContent="Memuat data dari Google Sheet (REKAP MTU)...";
+  status.className="status info";status.textContent=force?"Mengambil data terbaru dari Google Sheet (REKAP MTU)...":"Memuat data dari Google Sheet (REKAP MTU)...";
   document.getElementById("sideDate").textContent=SOURCE_LABEL;
+  // Update Data: simpan filter & periode yang sedang dipilih agar tidak ter-reset.
+  const keep=force&&MS.teg?{sel:Object.fromEntries(FILTERS.map(d=>[d.id,[...MS[d.id].sel]])),period}:null;
+  const btn=document.getElementById("updateBtn");
+  if(btn){btn.disabled=true;btn.textContent="↻ Mengambil...";}
   try{
-    const {rows,fromCache}=await fetchSheet();
+    const {rows,fromCache}=await fetchSheet(force);
     // Setiap bulan yang kolom AHI FINAL-nya sudah terisi dianggap data live.
+    MONTH_COL_CACHE.clear();
     const months=MONTHS.filter(m=>rows.some(r=>ahiNumberForMonth(r,m)>0));
     if(!months.length)throw new Error("Belum ada kolom AHI FINAL yang terisi");
+    MONTHS.forEach(m=>{delete LIVE[m]});
     months.forEach(m=>{LIVE[m]={rows}});
     CURRENT_MONTH=months[months.length-1];
-    raw=rows;period=CURRENT_MONTH;
+    raw=rows;period=keep&&months.includes(keep.period)?keep.period:CURRENT_MONTH;
     document.getElementById("lastDate").textContent=CURRENT_MONTH+" 2026";
     buildFilters();
+    if(keep){FILTERS.forEach(d=>keep.sel[d.id].forEach(v=>MS[d.id].sel.add(v)));refreshCascading()}
     apply();
-    status.className="status ok";status.textContent=`Google Sheet REKAP MTU berhasil dimuat • ${fmt(raw.length)} aset • bulan tersedia: ${months.join(", ")}${fromCache?" (dari cache)":""}`;
+    const when=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+    status.className="status ok";status.textContent=`Google Sheet REKAP MTU ${force?"diperbarui pukul "+when:"berhasil dimuat"} • ${fmt(raw.length)} aset • bulan tersedia: ${months.join(", ")}${fromCache?" (dari cache — klik Update Data untuk data terbaru)":""}`;
   }catch(e){
     console.error(e);
     status.className="status error";
     status.textContent=`Gagal memuat Google Sheet REKAP MTU (${e.message||e}). Cek koneksi, atau pastikan sheet masih dibagikan "Siapa saja yang memiliki link".`;
+    // Update Data gagal tapi data lama masih ada → tampilan dibiarkan apa adanya.
+    if(force&&raw.length){if(btn){btn.disabled=false;btn.textContent="↻ Update Data"}return}
     document.getElementById("lastDate").textContent="Sheet belum terbaca";
     document.getElementById("sideDate").textContent="Sheet belum terbaca";
     // Tetap tampilkan trend historis Jan–Mei agar halaman tidak kosong.
     raw=[];
     buildFilters();apply();
   }
+  if(btn){btn.disabled=false;btn.textContent="↻ Update Data";}
 }
 window.addEventListener("resize",()=>{clearTimeout(window.__rt);window.__rt=setTimeout(()=>{if(activeView==="trend")renderCharts()},120)});
 window.addEventListener("themechange",()=>renderActiveView());
@@ -1051,6 +1064,7 @@ async function generateInsight(){
 }
 $("aiGenerateBtn").onclick=generateInsight;
 
+document.getElementById("updateBtn").onclick=()=>Loader.track(load(true),"Mengambil data terbaru…","Google Sheet REKAP MTU");
 Loader.track(load(),"Memuat data AHI Evaluasi…","Google Sheet REKAP MTU");
 </script>
 </body>

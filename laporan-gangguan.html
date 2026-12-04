@@ -230,6 +230,7 @@ html[data-theme="dark"] .dlg-body td{border-color:var(--border-soft);color:var(-
   <div class="brand"><h1>DASHBOARD AHI UIT JBB</h1><p>Laporan Gangguan – Kondisi Peralatan per Bay</p></div>
   <div class="actions">
     <div class="date">Data AHI<b id="lastDate">Memuat...</b></div>
+    <button class="btn" id="updateBtn" type="button" title="Ambil data terbaru langsung dari Google Sheet (lewati cache)">↻ Update Data</button>
     <button class="btn" id="printBtn" type="button" disabled>⎙ Cetak Laporan</button>
   </div>
 </header>
@@ -348,10 +349,11 @@ const BAYINFO_COL={gi:2,bay:3,har:11,laptek:12,pelanggan:13,sld:14};
 const WA_FIELDS=["har","laptek","pelanggan","sld"];
 let BAYINFO=new Map(),bayInfoPromise=null;
 const bayInfoKey=(gi,bay)=>norm(gi)+SEP+norm(bay);
-function loadBayInfo(){
+function loadBayInfo(force=false){
+ if(force)bayInfoPromise=null;
  return bayInfoPromise||(bayInfoPromise=(async()=>{
   const key="evaluasi-perbay-"+SHEET_ID+"-"+BAYINFO_GID;
-  let text=await getCachedCsv(key),fromCache=!!text;
+  let text=force?null:await getCachedCsv(key),fromCache=!!text;
   if(!text){
    const r=await fetch(BAYINFO_CSV,{cache:"no-store"});
    if(!r.ok)throw new Error("HTTP "+r.status);
@@ -386,10 +388,12 @@ function waValue(rep,f){
 
 // Sheet diunduh sekali per kunjungan; kunci cache sama dengan AHI Evaluasi sehingga saling berbagi.
 let sheetPromise=null;
-function loadSheet(){
+function loadSheet(force=false){
+ if(force)sheetPromise=null;
  return sheetPromise||(sheetPromise=(async()=>{
   const key="evaluasi-sheet-"+SHEET_ID+"-"+SHEET_GID;
-  let text=await getCachedCsv(key),fromCache=!!text;
+  // force (tombol Update Data) → lewati cache, ambil langsung dari Google Sheet.
+  let text=force?null:await getCachedCsv(key),fromCache=!!text;
   if(!text){
    text=await Loader.fetchText(SHEET_CSV,{cache:"no-store"});
   }
@@ -690,19 +694,21 @@ function openDetail(b,i){
  $("dlg").showModal();
 }
 
-async function loadPeriod(month,{fallback=false}={}){
+async function loadPeriod(month,{fallback=false,force=false}={}){
  const st=$("status");
- st.className="status info";st.textContent="Memuat data AHI dari Google Sheet (REKAP MTU)…";
+ st.className="status info";st.textContent=force?"Mengambil data terbaru dari Google Sheet (REKAP MTU)…":"Memuat data AHI dari Google Sheet (REKAP MTU)…";
  let d;
- try{d=await loadSheet()}
+ try{d=await loadSheet(force)}
  catch(e){
   console.error(e);
   st.className="status error";st.textContent=`Gagal memuat Google Sheet REKAP MTU (${e.message||e}). Cek koneksi, atau pastikan sheet masih dibagikan "Siapa saja yang memiliki link".`;
-  $("lastDate").textContent="Sheet belum terbaca";
+  if(!rows.length)$("lastDate").textContent="Sheet belum terbaca";
   return false;
  }
  if(!MONTHS_AVAILABLE.length){st.className="status error";st.textContent="Belum ada kolom AHI FINAL yang terisi di sheet.";return false}
- // Isi pilihan Periode hanya dengan bulan yang sudah ada datanya.
+ // Isi pilihan Periode hanya dengan bulan yang sudah ada datanya (dibangun ulang saat Update Data,
+ // supaya bulan baru seperti Desember langsung muncul).
+ if(force)$("period").dataset.ready="";
  if($("period").dataset.ready!=="1"){
   $("period").innerHTML=MONTHS_AVAILABLE.map(m=>`<option value="${m}">${m} 2026</option>`).join("");
   $("period").dataset.ready="1";
@@ -715,7 +721,8 @@ async function loadPeriod(month,{fallback=false}={}){
  }
  rows=d.rows;period=m;$("period").value=m;resolveCols(m);
  $("lastDate").textContent=m+" 2026";$("sideDate").textContent="AHI Evaluasi "+m+" 2026";
- st.className="status ok";st.textContent=`Data AHI ${m} 2026 dimuat dari Google Sheet REKAP MTU • ${rows.length.toLocaleString("id-ID")} aset${d.fromCache?" (dari cache)":""}${month&&m!==month?` — data ${month} belum tersedia`:""}`;
+ const when=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+ st.className="status ok";st.textContent=`Data AHI ${m} 2026 ${force?"diperbarui pukul "+when+" dari":"dimuat dari"} Google Sheet REKAP MTU • ${rows.length.toLocaleString("id-ID")} aset${d.fromCache?" (dari cache — klik Update Data untuk data terbaru)":""}${month&&m!==month?` — data ${month} belum tersedia`:""}`;
  refreshFilters();render();return true;
 }
 function init(){
@@ -753,6 +760,15 @@ function init(){
  $("tgl").addEventListener("change",render);
  $("ket").addEventListener("input",()=>{clearTimeout(window.__kt);window.__kt=setTimeout(render,250)});
  $("printBtn").onclick=()=>window.print();
+ // Update Data: ambil ulang REKAP MTU & AHI PER BAY tanpa cache; bay yang sedang tampil dipertahankan.
+ $("updateBtn").onclick=()=>{
+  const b=$("updateBtn");b.disabled=true;b.textContent="↻ Mengambil...";
+  const job=Promise.all([
+   loadPeriod(period,{fallback:true,force:true}),
+   loadBayInfo(true).then(()=>{bayInfoNote="";waSig="";updateWa()}).catch(e=>console.error(e))
+  ]).finally(()=>{b.disabled=false;b.textContent="↻ Update Data"});
+  Loader.track(job,"Mengambil data terbaru…","Google Sheet REKAP MTU & AHI PER BAY");
+ };
  $("dlgClose").onclick=()=>$("dlg").close();
  $("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
  $("report").addEventListener("click",e=>{const b=e.target.closest(".inspect");if(b)openDetail(+b.dataset.b,+b.dataset.i)});
