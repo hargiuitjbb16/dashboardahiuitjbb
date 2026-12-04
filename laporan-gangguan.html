@@ -132,6 +132,15 @@ html[data-theme="dark"] .filter-actions{border-color:var(--border)}
 .badge.p{border-radius:5px;background:#e8660c;color:#fff}
 .eq-trig{font-size:12px;color:var(--ink-2);line-height:1.5;flex:1}
 .eq-trig.has{color:#8a2a12;font-weight:600}
+.eq-trig .tp{margin-top:4px;font-weight:500}
+.eq-trig .tp-ph{font-weight:700;margin-right:6px;white-space:nowrap}
+.eq-trig .tp .badge{margin-right:4px;font-size:10px;padding:1px 6px}
+.eq-plan{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#fdf6e6;font-size:12px;line-height:1.45}
+.eq-plan dt{color:#7a6326;font-weight:600;white-space:nowrap}
+.eq-plan dd{margin:0;color:#3d3212;overflow-wrap:anywhere}
+.eq-plan .ph{grid-column:1/-1;font-weight:700;color:#5a4710;font-size:11px;letter-spacing:.3px;text-transform:uppercase;margin-top:4px}
+.eq-plan .ph:first-child{margin-top:0}
+.prog-gap{flex:1}
 .eq-foot{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
 .prog{flex:1;min-width:0;border-radius:20px;padding:7px 12px;font-size:11px;background:#eef3f8;color:#5b6f86;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .prog.on{background:#fdf1d8;color:#4a3a10}
@@ -198,6 +207,10 @@ html[data-theme="dark"] .age{background:var(--surface-2);border-color:var(--bord
 html[data-theme="dark"] .age.old{background:#2e1517;border-color:#5c2427;color:#ff8a80}
 html[data-theme="dark"] .age.mid{background:#2b2213;border-color:#5a4422;color:#f2c46b}
 html[data-theme="dark"] .eq-trig.has{color:#ffb199}
+html[data-theme="dark"] .eq-plan{background:#2b2615}
+html[data-theme="dark"] .eq-plan dt{color:#e0c27a}
+html[data-theme="dark"] .eq-plan dd{color:#f2e6c4}
+html[data-theme="dark"] .eq-plan .ph{color:#f2d68b}
 html[data-theme="dark"] .prog{background:var(--surface-2);color:var(--muted)}
 html[data-theme="dark"] .prog.on{background:#2b2615;color:#f2d68b}
 html[data-theme="dark"] .inspect{border-color:var(--border);color:var(--text-2)}
@@ -297,6 +310,7 @@ let rows=[],period="",COLS={},reports=[],waVals={},applied=[];
 function norm(v){return String(v??"").normalize("NFKC").replace(/^﻿/,"").replace(/ /g," ").trim().replace(/\s+/g," ").toLowerCase()}
 function esc(v){return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
 function clean(v){const s=String(v??"").trim();return(s===""||s==="-"||s==="—")?"":s}
+function oneLine(s){return String(s).split(/\r?\n/).map(x=>x.trim().replace(/,$/,"")).filter(Boolean).join(", ")}
 function typeOf(r){
  const s=norm(r["Jenis Aset"]||r["Jenis Asset"]);
  if(s.includes("circuit")&&s.includes("incoming"))return "Circuit Breaker Incoming";
@@ -490,9 +504,9 @@ function buildCards(list){
   const serials=[...new Set(items.map(r=>clean(r["Serial Id"])).filter(Boolean))];
   const trig=[...new Set(items.filter(r=>r.__ahi===worst).map(r=>clean(r[COLS.param])).filter(Boolean))];
   const pri=[...new Set(items.map(r=>clean(r["P0/P1"])).filter(Boolean))];
-  const plan=[...new Set(items.map(r=>clean(r["Rencana"])).filter(Boolean))];
-  const tinjut=[...new Set(items.map(r=>clean(r["Dropdown Tinjut"])).filter(Boolean))];
-  const target=[...new Set(items.map(r=>clean(r["Target Tanggal Penyelesaian"])).filter(Boolean))];
+  // Isian banyak baris di sheet (mis. "Usulan Pengujian DGA,\nFilter Minyak") digabung jadi satu baris.
+  const col=c=>[...new Set(items.map(r=>oneLine(clean(r[c]))).filter(Boolean))];
+  const plan=col("Rencana"),tinjut=col("Dropdown Tinjut"),target=col("Target Tanggal Penyelesaian");
   return{type,items,worst,maxAge,minYear:years.length?Math.min(...years):null,status,merks,serials,trig,pri,plan,tinjut,target};
  });
 }
@@ -520,6 +534,31 @@ function specHtml(c){
  const rows=specRows(c);
  return`<table class="eq-spec"><thead><tr><th>Merk / Type</th><th>Tahun Buat</th></tr></thead><tbody>${rows.map(s=>`<tr><td>${s.mt?esc(s.mt):'<span class="na">Tidak tercatat</span>'}${s.n>1?` <span class="cnt">×${s.n}</span>`:""}</td><td>${s.y||'<span class="na">–</span>'}</td></tr>`).join("")}</tbody></table>`;
 }
+// Tindak lanjut per kartu (kolom Dropdown Tinjut, Rencana, Target Tanggal Penyelesaian).
+// Hasil: [{ph, rows:[[label,nilai],...]}]. Bila semua fasa sama → satu grup tanpa label fasa;
+// bila berbeda → dipisah per fasa (fasa dengan isian sama digabung, mis. "R, S"; fasa tanpa isian tidak ditulis).
+const PLAN_COLS=[["Tindak Lanjut","Dropdown Tinjut"],["Rencana","Rencana"],["Target","Target Tanggal Penyelesaian"]];
+// Label fasa per aset; fasa ganda diberi nomor (R, R2, …) sama dengan label di phaseAges.
+function phaseLabels(items){const seen={};return new Map(items.map(r=>{let ph=clean(r["Phasa"])||"-";seen[ph]=(seen[ph]||0)+1;if(seen[ph]>1)ph+=seen[ph];return[r,ph]}))}
+const phSort=(a,b)=>a.localeCompare(b,"id",{numeric:true});
+// Kelompokkan aset menurut nilai valOf(r) (string; "" = kosong). Fasa dengan nilai sama digabung.
+// Bila seluruh aset bernilai sama → satu grup tanpa label fasa (ph:"").
+function phaseGroups(items,valOf){
+ const lbl=phaseLabels(items),m=new Map();
+ items.forEach(r=>{const k=valOf(r);if(!m.has(k))m.set(k,{key:k,items:[],phs:[]});const g=m.get(k);g.items.push(r);g.phs.push(lbl.get(r))});
+ const groups=[...m.values()],filled=groups.filter(g=>g.key);
+ if(groups.length===1)return filled.map(g=>({...g,ph:""}));
+ return filled.map(g=>({...g,ph:g.phs.sort(phSort).join(", ")})).sort((a,b)=>phSort(a.ph,b.ph));
+}
+function planItems(c){
+ const rowsOf=r=>PLAN_COLS.map(([l,col])=>[l,oneLine(clean(r[col]))]).filter(x=>x[1]);
+ return phaseGroups(c.items,r=>{const x=rowsOf(r);return x.length?JSON.stringify(x):""}).map(g=>({ph:g.ph,rows:JSON.parse(g.key)}));
+}
+// Pemicu per fasa: [{ph, ahi, text}] — ph "" bila semua aset sama.
+function triggerGroups(items,fmt){
+ return phaseGroups(items,r=>fmt(r)).map(g=>({ph:g.ph,ahi:Math.max(0,...g.items.map(r=>r.__ahi||0)),text:g.key}))
+  .sort((a,b)=>b.ahi-a.ahi||phSort(a.ph,b.ph));
+}
 function cardHtml(c,i,b){
  const [name,icon]=TYPE_META[c.type]||[c.type.toUpperCase(),"box"];
  const k=c.worst?CAT[c.worst].k:"";
@@ -528,12 +567,14 @@ function cardHtml(c,i,b){
  const age=c.maxAge!=null?`<span class="age ${ageCls}" title="Status usia: ${esc(c.status||"-")}">${c.items.length>1?"Maks ":""}${c.maxAge} th${c.minYear&&c.items.length===1?" · "+c.minYear:""}</span>`:"";
  const score=c.worst?`<span class="n">${c.worst}</span><span class="badge b${c.worst}">${CAT[c.worst].n}</span>`:`<span class="n" style="color:var(--nodata)">–</span><span class="badge b0">Tanpa Data</span>`;
  const pri=c.pri.map(p=>`<span class="badge p">${esc(p)}</span>`).join(" ");
- const trig=c.trig.length?`<div class="eq-trig has">Pemicu: ${esc(c.trig.join("; "))}</div>`:`<div class="eq-trig">Tidak ada parameter pemicu tercatat</div>`;
- let prog=`<span class="prog">Pemeliharaan rutin</span>`;
- if(c.plan.length||c.tinjut.length){
-  const txt=c.plan.length?"Program: "+c.plan.join("; "):"Tindak Lanjut: "+c.tinjut.join("; ");
-  prog=`<span class="prog on" title="${esc(txt+(c.target.length?" • Target: "+c.target.join("; "):""))}">${esc(txt)}</span>`;
- }
+ // Pemicu per fasa bila tiap fasa berbeda; label fasa + nilai AHI fasa tersebut.
+ const tg=triggerGroups(c.items,r=>clean(r[COLS.param]));
+ const trig=!tg.length?`<div class="eq-trig">Tidak ada parameter pemicu tercatat</div>`
+  :tg.length===1&&!tg[0].ph?`<div class="eq-trig has">Pemicu: ${esc(tg[0].text)}</div>`
+  :`<div class="eq-trig has">Pemicu:${tg.map(g=>`<div class="tp"><span class="tp-ph">Fasa ${esc(g.ph||"-")}</span>${g.ahi?`<span class="badge b${g.ahi}">${g.ahi}</span>`:""} ${esc(g.text)}</div>`).join("")}</div>`;
+ const planRows=planItems(c);
+ const prog=planRows.length?`<span class="prog-gap"></span>`:`<span class="prog">Pemeliharaan rutin</span>`;
+ const plan=planRows.length?`<dl class="eq-plan">${planRows.map(g=>(g.ph?`<div class="ph">Fasa ${esc(g.ph)}</div>`:"")+g.rows.map(([l,v])=>`<dt>${l}</dt><dd>${esc(v)}</dd>`).join("")).join("")}</dl>`:"";
  return`<article class="eq ${k?"c-"+k:""} ${c.worst>=3?"warn":""}">
   <div class="eq-top"><div class="eq-icon">${svg(icon)}</div>
    <div class="eq-id"><div class="eq-name">${esc(name)}</div><div class="eq-sub"><span class="txt" title="${esc(sub)}">${esc(sub)}</span>${age}</div>${phaseAges(c)}</div>
@@ -541,6 +582,7 @@ function cardHtml(c,i,b){
   ${specHtml(c)}
   <div class="eq-score">${score} ${pri}</div>
   ${trig}
+  ${plan}
   <div class="eq-foot">${prog}<button class="inspect" type="button" data-b="${b}" data-i="${i}">${svg("box")}Lihat detail</button></div>
  </article>`;
 }
@@ -651,13 +693,24 @@ function waBayBlock(rep){
  const lines=[...rep.cards].sort((a,b)=>rank(a.type)-rank(b.type)).map(c=>{
   let label=WA_LABEL[c.type]||c.type.toUpperCase();
   if(c.type.startsWith("Circuit Breaker")){const kv=[...new Set(c.items.map(r=>clean(r["Teg Operasi"])).filter(Boolean))];if(kv.length)label+=" "+kv.join("/")+"kV"}
-  if(!c.worst)return`▪️ ${label} : -`;
-  const base=`▪️ ${label} : ${c.worst} (${CAT[c.worst].n})`;
-  // Pemicu hanya disebut untuk Poor (4) & Critical (5).
-  if(c.worst<4)return base;
-  // Ambil pemicu dari SEMUA aset Poor/Critical di kartu ini (mis. CB per fasa R/S/T), bukan hanya fasa terburuk.
-  const trig=triggerNames(c.items.filter(r=>r.__ahi>=4).map(r=>clean(r[COLS.param])).filter(Boolean));
-  return`${base} (${trig.length?trig.join(", "):"pemicu tidak tercatat"})`;
+  // Tindak Lanjut / Rencana / Target ditulis di bawah baris peralatan bila terisi di sheet.
+  // Beda fasa → ditulis per fasa:  "    • Fasa R, S :" lalu baris-barisnya menjorok.
+  const plan=planItems(c).flatMap(g=>g.ph?[`    • Fasa ${g.ph} :`,...g.rows.map(([l,v])=>`       - ${l} : ${v}`)]:g.rows.map(([l,v])=>`    - ${l} : ${v}`));
+  let head,trigLines=[];
+  if(!c.worst)head=`▪️ ${label} : -`;
+  else{
+   head=`▪️ ${label} : ${c.worst} (${CAT[c.worst].n})`;
+   // Pemicu hanya disebut untuk Poor (4) & Critical (5).
+   // Ambil pemicu dari SEMUA aset Poor/Critical di kartu ini (mis. CB per fasa R/S/T), bukan hanya fasa terburuk.
+   if(c.worst>=4){
+    const tg=triggerGroups(c.items,r=>r.__ahi>=4?triggerNames([clean(r[COLS.param])]).join(", "):"");
+    if(!tg.length)head+=" (pemicu tidak tercatat)";
+    else if(tg.length===1&&!tg[0].ph)head+=` (${tg[0].text})`;
+    // Beda fasa → pemicu ditulis per fasa beserta nilai AHI fasa tersebut.
+    else trigLines=tg.map(g=>`    ⚠️ Fasa ${g.ph} : ${g.ahi} (${CAT[g.ahi].n}) - ${g.text}`);
+   }
+  }
+  return[head,...trigLines,...plan].join("\n");
  });
  const v=f=>String(waValue(rep,f)||"").trim();
  // Isian banyak baris (mis. daftar pelanggan) ditulis di baris baru setelah label.
