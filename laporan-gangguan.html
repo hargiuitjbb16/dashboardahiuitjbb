@@ -139,8 +139,33 @@ html[data-theme="dark"] .filter-actions{border-color:var(--border)}
 .eq-plan dt{color:#7a6326;font-weight:600;white-space:nowrap}
 .eq-plan dd{margin:0;color:#3d3212;overflow-wrap:anywhere}
 .eq-plan .ph{grid-column:1/-1;font-weight:700;color:#5a4710;font-size:11px;letter-spacing:.3px;text-transform:uppercase;margin-top:4px}
-.eq-plan .ph:first-child{margin-top:0}
+.eq-plan .pg{display:contents}
+.eq-plan .pg:first-child>.ph{margin-top:0}
 .prog-gap{flex:1}
+/* Pelanggan terdampak */
+.cust{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:14px 18px;break-inside:avoid}
+.cust-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.cust-head h2{margin:0;font-size:16px;display:flex;align-items:center;gap:7px}
+.cust-head h2 svg{width:16px;height:16px;color:#0873d1}
+.cust-sum{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--ink-2)}
+.cust-sum b{font-size:15px;color:var(--ink)}
+.cust-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.cust-col{border:1px solid var(--line);border-top:3px solid #125d98;border-radius:9px;padding:8px 12px 6px;background:color-mix(in srgb,#125d98 3%,var(--card))}
+.cust-col.alt{border-top-color:#ffcb05;background:color-mix(in srgb,#ffcb05 5%,var(--card))}
+.cust-title{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#24415f;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.cust-title span{background:#125d98;color:#fff;border-radius:10px;padding:1px 8px;font-size:10.5px}
+.cust-col.alt .cust-title span{background:#c99400}
+.cust ol{margin:0;padding:0;list-style:none;counter-reset:c}
+.cust li{counter-increment:c;display:flex;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:12px;line-height:1.35}
+.cust li:last-child{border-bottom:0}
+.cust li::before{content:counter(c)".";flex:0 0 20px;color:var(--ink-2);font-size:11px;text-align:right;font-variant-numeric:tabular-nums}
+.cust-name{flex:1;min-width:0;color:var(--ink);overflow-wrap:anywhere}
+.tag{flex:0 0 auto;display:inline-block;border-radius:5px;padding:1px 7px;font-size:9.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;border:1px solid transparent}
+.tag.vvip{background:#fdecea;color:#b42318;border-color:#f5c2bd}
+.tag.vip{background:#fff4dc;color:#8a5a00;border-color:#f2d9a0}
+.tag.prio{background:#e8f1fb;color:#125d98;border-color:#c5dbf1}
+.tag.oth{background:#eef2f6;color:#526b84;border-color:#dce6f0}
+.cust-none{font-size:12px;color:var(--ink-2);font-style:italic}
 .eq-foot{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
 .prog{flex:1;min-width:0;border-radius:20px;padding:7px 12px;font-size:11px;background:#eef3f8;color:#5b6f86;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .prog.on{background:#fdf1d8;color:#4a3a10}
@@ -182,6 +207,20 @@ dialog::backdrop{background:rgba(15,30,50,.45)}
 
 @media(max-width:1150px){.eq-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.sidebar{position:relative;width:100%;height:auto}.side-date{position:static;margin-top:10px}main{margin-left:0;width:100%;padding:10px 16px}.app{display:block}.header{flex-direction:column}.filters{grid-template-columns:1fr 1fr}.eq-grid,.kpis{grid-template-columns:1fr}.hero-right{text-align:left}}
+/* Cetak: A4 portrait, huruf minimal 11 pt, tiap bay mulai di halaman baru (bisa bersambung).
+   Kelas html.printing dipasang saat cetak (lihat fitPrint). */
+@page{size:A4 portrait;margin:8mm}
+/* Pembungkus tabel: di layar tidak berpengaruh; saat cetak thead/tfoot jadi ruang pita bingkai di tiap halaman. */
+.pwrap,.pwrap>tbody,.pwrap>tbody>tr,.pwrap>tbody>tr>td{display:block;width:100%;padding:0;border:0}
+.pwrap>thead,.pwrap>tfoot{display:none}
+html.printing .pwrap{display:table;width:100%;table-layout:fixed;border-collapse:collapse}
+html.printing .pwrap>thead{display:table-header-group}
+html.printing .pwrap>tfoot{display:table-footer-group}
+html.printing .pwrap>tbody{display:table-row-group}
+html.printing .pwrap>tbody>tr,html.printing .pwrap>thead>tr,html.printing .pwrap>tfoot>tr{display:table-row}
+html.printing .pwrap>tbody>tr>td,html.printing .pwrap>thead>tr>td,html.printing .pwrap>tfoot>tr>td{display:table-cell;padding:0}
+html.printing .pw-top{height:56px}
+html.printing .pw-bot{height:32px}
 @media print{
  .sidebar,.filters,.actions,.status,.inspect,.theme-toggle{display:none!important}
  main{margin:0;width:100%;padding:0}
@@ -190,6 +229,91 @@ dialog::backdrop{background:rgba(15,30,50,.45)}
  .eq,.kpi{break-inside:avoid}
  .bay-report+.bay-report{break-before:page;border-top:0;margin-top:0}
 }
+html.printing .sidebar,html.printing .filters,html.printing .actions,html.printing .status,html.printing .inspect,html.printing .theme-toggle,html.printing .wa{display:none!important}
+html.printing .app{display:block}
+html.printing main{margin:0 0 0 16px!important;width:701px!important;max-width:none!important;padding:0!important}
+/* Saat benar-benar dicetak, lebar mengikuti kertas/area cetak printer (701px hanya untuk pengukuran di fitPrint),
+   supaya sisi kanan tidak terpotong bila area cetak lebih sempit. */
+@media print{html.printing main{width:auto!important;margin:0 16px!important}html.printing .bay-report{overflow:hidden}}
+/* Bingkai halaman ala PLN — position:fixed diulang di setiap halaman cetak. */
+.print-frame{display:none}
+html.printing .print-frame{display:block;position:fixed;inset:0;pointer-events:none;z-index:50;border:1.6px solid #125d98;border-radius:8px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px #ffcb05}
+.pf-top{position:absolute;left:0;right:0;top:0;height:42px;display:flex;align-items:center;gap:10px;padding:0 14px;background:linear-gradient(90deg,#0b4a80,#125d98 60%,#1a74bd);border-radius:6px 6px 0 0;color:#fff}
+.pf-top img{height:22px;background:#fff;border-radius:4px;padding:2px 5px}
+.pf-top .pf-t{flex:1;text-align:center;line-height:1.2}
+.pf-top b{display:block;font-size:11pt;letter-spacing:.6px}
+.pf-top small{display:block;font-size:8pt;letter-spacing:.4px;opacity:.92}
+.pf-stripe{position:absolute;left:0;right:0;height:4px;background:linear-gradient(90deg,#125d98 0 62%,#ffcb05 62% 86%,#e4202b 86% 100%)}
+.pf-stripe.t{top:42px}.pf-stripe.b{bottom:22px}
+.pf-bot{position:absolute;left:14px;right:14px;bottom:3px;height:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:8pt;color:#47607a;white-space:nowrap}
+.pf-bot b{color:#125d98}
+/* Kartu disusun rapat: fitPrint membagi kartu ke 3 kolom (.mrow/.mcol), tiap kartu masuk ke kolom terpendek.
+   Sengaja tidak memakai CSS column-count, karena saat dicetak bisa loncat halaman / kolom tidak rata. */
+html.printing .eq-grid{display:block!important}
+html.printing .mrow{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
+html.printing .mcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:8px}
+html.printing .eq{break-inside:avoid}
+/* Kartu dengan tindak lanjut beberapa fasa: selebar halaman, info di kiri-kanan, rencana per fasa berdampingan. */
+html.printing .eq.wide{margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"top spec" "score spec" "trig spec" "plan plan";column-gap:14px;align-content:start}
+html.printing .eq.wide>.eq-top{grid-area:top}
+html.printing .eq.wide>.eq-spec{grid-area:spec;margin-top:0;align-self:start}
+html.printing .eq.wide>.eq-score{grid-area:score}
+html.printing .eq.wide>.eq-trig{grid-area:trig}
+html.printing .eq.wide>.eq-plan{grid-area:plan;grid-template-columns:repeat(var(--pgn,3),minmax(0,1fr));gap:4px 14px}
+html.printing .eq.wide .eq-plan .pg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-content:start}
+html.printing .eq.wide .eq-plan .ph{margin-top:0}
+/* Daftar pelanggan: lebar kolom sebanding jumlah pelanggan (diatur di fitPrint). */
+html.printing .cust ol{display:grid;grid-auto-flow:column;grid-template-columns:repeat(var(--oc,1),minmax(0,1fr));grid-template-rows:repeat(var(--or,1),auto);column-gap:14px}
+html.printing .kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
+html.printing .eq-foot{display:none}
+html.printing .cust-empty{display:none}
+html.printing .cust-grid{grid-template-columns:var(--cg,repeat(2,minmax(0,1fr)));gap:8px}
+html.printing .cust li{padding:2px 0;break-inside:avoid}
+html.printing .cust{padding:10px 14px;break-inside:auto}
+html.printing .cust-head{break-after:avoid}
+html.printing .bay-report.newpage{break-before:page}
+html.printing .hero,html.printing .sec-head{break-after:avoid}
+html.printing .eq,html.printing .kpi,html.printing .multi-sum tr{break-inside:avoid}
+html.printing .eq.tall{break-inside:auto}
+html.printing .eq.tall .eq-top,html.printing .eq.tall .eq-spec,html.printing .eq.tall .eq-score,html.printing .eq-trig .tp,html.printing .eq-plan dt,html.printing .eq-plan dd,html.printing .eq-plan .ph{break-inside:avoid}
+html.printing .eq-plan{break-inside:auto}
+html.printing .eq-plan .ph,html.printing .eq-plan dt{break-after:avoid}
+html.printing .multi-sum th,html.printing .multi-sum td{white-space:normal}
+/* Ukuran huruf cetak: minimal 11 pt; judul & angka besar lebih besar. */
+html.printing main *,html.printing .cust li::before{font-size:8pt!important}
+html.printing .brand h1{font-size:14pt!important}
+html.printing .hero-bay{font-size:14pt!important;margin:3px 0 6px}
+html.printing .sec-head h2,html.printing .cust-head h2{font-size:10pt!important}
+html.printing .eq-name{font-size:9pt!important}
+html.printing .kpi-num{font-size:15pt!important}
+html.printing .eq-score .n{font-size:16pt!important}
+html.printing .cust-sum b{font-size:10pt!important}
+/* Ringkasan multi bay tidak ikut dicetak. */
+html.printing .multi-sum{display:none!important}
+html.printing .hero{padding:10px 14px}
+html.printing .kpis{margin:8px 0}
+html.printing .kpi{padding:8px 10px}
+html.printing .kpi-main{margin:6px 0 4px}
+html.printing .sec-head{margin:10px 0 6px}
+html.printing .eq{padding:9px 10px 8px}
+html.printing .eq-top{gap:7px}
+html.printing .eq-score{margin:7px 0 6px}
+html.printing .eq-icon{width:24px;height:24px;flex-basis:24px}
+html.printing .eq-icon svg{width:13px;height:13px}
+html.printing .eq-spec{margin-top:7px}
+html.printing .eq-spec td{padding:2px 0}
+html.printing .eq-spec td:last-child,html.printing .eq-spec th:last-child{width:58px}
+html.printing .eq-plan{padding:6px 8px;margin-top:7px}
+html.printing .cust{margin-top:10px;padding:8px 12px}
+html.printing .cust li::before{flex-basis:20px}
+/* Huruf cetak seragam: satu keluarga (Segoe UI), tanpa Consolas & tanpa tebal 800 (di Windows jadi Segoe UI Black). */
+html.printing body,html.printing body *{font-family:"Segoe UI",Arial,sans-serif!important}
+html.printing .eq-name,html.printing .badge,html.printing .pill,html.printing .kpi-num,html.printing .hero-bay,html.printing .eq-score .n,html.printing .eq-spec th,html.printing .filter label,html.printing .phase-ages b{font-weight:700!important}
+html.printing .hero-bay{letter-spacing:0;font-size:26px}
+html.printing .kpi-num,html.printing .eq-score .n,html.printing .age,html.printing .phase-ages,html.printing .eq-spec td,html.printing .multi-sum td{font-variant-numeric:tabular-nums}
+html.printing .badge{letter-spacing:.4px}
+html.printing .header{margin-bottom:8px;padding-bottom:8px}
+html.printing .bay-report.newpage{border-top:0;margin-top:0;padding-top:0}
 </style>
 <link rel="stylesheet" href="theme.css">
 <style>
@@ -211,6 +335,12 @@ html[data-theme="dark"] .eq-plan{background:#2b2615}
 html[data-theme="dark"] .eq-plan dt{color:#e0c27a}
 html[data-theme="dark"] .eq-plan dd{color:#f2e6c4}
 html[data-theme="dark"] .eq-plan .ph{color:#f2d68b}
+html[data-theme="dark"] .cust-title{color:var(--text-2)}
+html[data-theme="dark"] .cust-head h2 svg{color:var(--accent)}
+html[data-theme="dark"] .tag.vvip{background:#3a1a1c;color:#ff8a80;border-color:#5c2427}
+html[data-theme="dark"] .tag.vip{background:#33290f;color:#f2c46b;border-color:#5a4422}
+html[data-theme="dark"] .tag.prio{background:#14283f;color:#8cc4ff;border-color:#24466b}
+html[data-theme="dark"] .tag.oth{background:var(--surface-2);color:var(--muted);border-color:var(--border)}
 html[data-theme="dark"] .prog{background:var(--surface-2);color:var(--muted)}
 html[data-theme="dark"] .prog.on{background:#2b2615;color:#f2d68b}
 html[data-theme="dark"] .inspect{border-color:var(--border);color:var(--text-2)}
@@ -239,6 +369,8 @@ html[data-theme="dark"] .dlg-body td{border-color:var(--border-soft);color:var(-
   <div class="side-date"><small>Sumber Data</small><b id="sideDate">AHI Evaluasi</b></div>
 </aside>
 <main>
+<!-- Saat dicetak: thead/tfoot diulang di setiap halaman sebagai ruang kosong untuk pita atas/bawah bingkai PLN. -->
+<table class="pwrap"><thead><tr><td><div class="pw-top"></div></td></tr></thead><tfoot><tr><td><div class="pw-bot"></div></td></tr></tfoot><tbody><tr><td>
 <header class="header">
   <div class="brand"><h1>DASHBOARD AHI UIT JBB</h1><p>Laporan Gangguan – Kondisi Peralatan per Bay</p></div>
   <div class="actions">
@@ -271,7 +403,14 @@ html[data-theme="dark"] .dlg-body td{border-color:var(--border-soft);color:var(-
     </div>
   </div>
 </section>
+</td></tr></tbody></table>
 </main>
+</div>
+<div class="print-frame" aria-hidden="true">
+  <div class="pf-top"><img src="pln-logo.webp" alt=""><div class="pf-t"><b>PT PLN (PERSERO)</b><small>UNIT INDUK TRANSMISI JAWA BAGIAN BARAT</small></div><img src="danantara.png" alt=""></div>
+  <div class="pf-stripe t"></div>
+  <div class="pf-stripe b"></div>
+  <div class="pf-bot"><span><b>Laporan Gangguan</b> · Dashboard AHI UIT JBB</span><span id="pfDate"></span></div>
 </div>
 <dialog id="dlg"><div class="dlg-head"><div><h3 id="dlgTitle"></h3><small id="dlgSub"></small></div><button class="x" type="button" id="dlgClose" aria-label="Tutup">×</button></div><div class="dlg-body" id="dlgBody"></div></dialog>
 
@@ -574,7 +713,7 @@ function cardHtml(c,i,b){
   :`<div class="eq-trig has">Pemicu:${tg.map(g=>`<div class="tp"><span class="tp-ph">Fasa ${esc(g.ph||"-")}</span>${g.ahi?`<span class="badge b${g.ahi}">${g.ahi}</span>`:""} ${esc(g.text)}</div>`).join("")}</div>`;
  const planRows=planItems(c);
  const prog=planRows.length?`<span class="prog-gap"></span>`:`<span class="prog">Pemeliharaan rutin</span>`;
- const plan=planRows.length?`<dl class="eq-plan">${planRows.map(g=>(g.ph?`<div class="ph">Fasa ${esc(g.ph)}</div>`:"")+g.rows.map(([l,v])=>`<dt>${l}</dt><dd>${esc(v)}</dd>`).join("")).join("")}</dl>`:"";
+ const plan=planRows.length?`<dl class="eq-plan">${planRows.map(g=>`<div class="pg">${g.ph?`<div class="ph">Fasa ${esc(g.ph)}</div>`:""}${g.rows.map(([l,v])=>`<dt>${l}</dt><dd>${esc(v)}</dd>`).join("")}</div>`).join("")}</dl>`:"";
  return`<article class="eq ${k?"c-"+k:""} ${c.worst>=3?"warn":""}">
   <div class="eq-top"><div class="eq-icon">${svg(icon)}</div>
    <div class="eq-id"><div class="eq-name">${esc(name)}</div><div class="eq-sub"><span class="txt" title="${esc(sub)}">${esc(sub)}</span>${age}</div>${phaseAges(c)}</div>
@@ -620,8 +759,44 @@ function bayReportHtml(rep,bi){
  ${kpiHtml(cards,list)}
  <div class="sec-head"><h2>Kondisi Peralatan</h2><div class="legend">${[5,4,3,2,1].map(k=>`<span><i style="background:var(--${CAT[k].k==="good"?"good-bg":CAT[k].k})"></i>${CAT[k].n}</span>`).join("")}<span><i style="background:var(--nodata)"></i>Tanpa Data</span></div></div>
  <section class="eq-grid">${cards.map((c,i)=>cardHtml(c,i,bi)).join("")}</section>
+ <div class="cust-wrap" data-b="${bi}">${custHtml(rep)}</div>
  </div>`;
 }
+
+// ---------- Daftar pelanggan (tab AHI PER BAY kolom N, atau isian manual di panel WA) ----------
+// Format sumber:  "PASOKAN UTAMA (9):" lalu baris "- Nama [VVIP]". Baris tanpa "-" setelah item yang belum
+// bertag = lanjutan nama item tsb. (mis. satu pelanggan ditulis 3 baris).
+function parsePelanggan(text){
+ const groups=[];let cur=null;
+ const splitTag=s=>{const m=s.match(/^(.*?)\s*\[([^\]]+)\]\s*$/);return m?{name:m[1].trim(),tag:m[2].trim().toUpperCase()}:{name:s.trim(),tag:""}};
+ String(text||"").split(/\r?\n/).map(l=>l.trim()).filter(Boolean).forEach(l=>{
+  const isItem=/^[-•*]\s*/.test(l);
+  const h=!isItem&&l.match(/^(.+?)\s*(?:\(\s*\d+\s*\))?\s*:\s*$/);
+  if(h){cur={title:h[1].trim(),items:[]};groups.push(cur);return}
+  if(!cur){cur={title:"",items:[]};groups.push(cur)}
+  const body=l.replace(/^[-•*]\s*/,""),last=cur.items[cur.items.length-1];
+  if(!isItem&&last&&!last.tag){const x=splitTag(body);last.name+=" / "+x.name;last.tag=x.tag}
+  else cur.items.push(splitTag(body));
+ });
+ return groups.filter(g=>g.items.length);
+}
+const TAG_CLS={VVIP:"vvip",VIP:"vip",PRIORITAS:"prio"};
+function custHtml(rep){
+ const text=String(waValue(rep,"pelanggan")||"").trim();
+ if(!text){
+  const msg=BAYINFO.size?"Belum ada daftar pelanggan untuk bay ini di tab AHI PER BAY.":"Memuat daftar pelanggan…";
+  return`<section class="cust cust-empty"><div class="cust-head"><h2>${svg("zap")}Pelanggan Terdampak</h2></div><div class="cust-none">${msg}</div></section>`;
+ }
+ const groups=parsePelanggan(text),all=groups.flatMap(g=>g.items);
+ const n=t=>all.filter(i=>i.tag===t).length;
+ const sum=[["VVIP","vvip"],["VIP","vip"],["PRIORITAS","prio"]].filter(([t])=>n(t)).map(([t,c])=>`<span class="tag ${c}">${n(t)} ${t==="PRIORITAS"?"Prioritas":t}</span>`).join("");
+ const title=t=>t?titleCase(t):"Pelanggan";
+ return`<section class="cust"><div class="cust-head"><h2>${svg("zap")}Pelanggan Terdampak</h2><div class="cust-sum"><b>${all.length}</b> pelanggan ${sum}</div></div>
+  <div class="cust-grid">${groups.map(g=>`<div class="cust-col${/cadangan/i.test(g.title)?" alt":""}"><div class="cust-title">${esc(title(g.title))}<span>${g.items.length}</span></div>
+   <ol>${g.items.map(i=>`<li><span class="cust-name">${esc(i.name)}</span>${i.tag?`<span class="tag ${TAG_CLS[i.tag]||"oth"}">${esc(i.tag==="PRIORITAS"?"Prioritas":i.tag)}</span>`:""}</li>`).join("")}</ol></div>`).join("")}</div>
+ </section>`;
+}
+function refreshCust(){document.querySelectorAll(".cust-wrap").forEach(el=>{const rep=reports[+el.dataset.b];if(rep)el.innerHTML=custHtml(rep)})}
 // Tandai tombol "Tampilkan" bila pilihan bay di filter belum sama dengan yang sedang ditampilkan.
 function updateHint(){
  const sel=msValues("bay"),same=sel.length===applied.length&&sel.every(k=>applied.includes(k));
@@ -738,6 +913,69 @@ async function copyWa(){
  try{await navigator.clipboard.writeText(t)}catch(e){$("waText").select();document.execCommand("copy")}
  b.textContent="✓ Tersalin";setTimeout(()=>b.textContent="📋 Salin Teks",1500);
 }
+// ---------- Cetak ----------
+// Target: 1 bay = 1 halaman A4 portrait (huruf dasar 8 pt, lihat CSS html.printing). Bay pertama ikut di
+// halaman judul; bay berikutnya mulai di halaman baru. Kartu disusun rapat, bay yang masih kelebihan diperkecil.
+function fitPrint(){
+ const root=document.documentElement;
+ if(root.classList.contains("printing"))return;
+ root.classList.add("printing");
+ // Cetak selalu tema terang (hemat tinta); tema semula dikembalikan di unfitPrint.
+ root.dataset.themeBeforePrint=root.getAttribute("data-theme")||"";
+ root.setAttribute("data-theme","light");
+ document.querySelectorAll(".bay-report").forEach((el,i)=>el.classList.toggle("newpage",i>0));
+ // Kartu dibagi ke 3 kolom (tiap kartu ke kolom terpendek). Kartu rencana beberapa fasa yang tinggi dijadikan
+ // selebar halaman (rencana per fasa berdampingan), lalu kartu disusun ulang di sekitarnya.
+ const contentH=e=>{const top=e.getBoundingClientRect().top;return Math.max(...[...e.children].map(c=>c.getBoundingClientRect().bottom))-top};
+ const grids=[...document.querySelectorAll(".eq-grid")];
+ grids.forEach(g=>{g._cards=[...g.querySelectorAll(":scope>.eq")];packCards(g)});
+ document.querySelectorAll(".eq").forEach(e=>{
+  const n=e.querySelectorAll(".eq-plan .pg").length;
+  if(n>=2&&contentH(e)>300){e.classList.add("wide");e.style.setProperty("--pgn",Math.min(n,3))}
+ });
+ grids.forEach(packCards);
+ // Kartu yang tetap sangat tinggi boleh bersambung ke halaman berikut, supaya tidak ada ruang kosong besar.
+ document.querySelectorAll(".eq").forEach(e=>e.classList.toggle("tall",contentH(e)>600));
+ // Pelanggan: 3 kolom isi dibagi antar kelompok (utama/cadangan) sebanding jumlah pelanggannya.
+ document.querySelectorAll(".cust-grid").forEach(g=>{
+  const cols=[...g.querySelectorAll(".cust-col")],cnt=cols.map(c=>c.querySelectorAll("li").length),tot=cnt.reduce((a,b)=>a+b,0);
+  const slots=tot>16?3:(tot>6?2:1),alloc=cnt.map(()=>1);
+  for(let s=alloc.length;s<slots;s++){let k=0;cnt.forEach((c,j)=>{if(c/alloc[j]>cnt[k]/alloc[k])k=j});alloc[k]++}
+  g.style.setProperty("--cg",alloc.map(a=>`minmax(0,${a}fr)`).join(" "));
+  cols.forEach((c,j)=>{const ol=c.querySelector("ol");if(!ol)return;ol.style.setProperty("--oc",alloc[j]);ol.style.setProperty("--or",Math.ceil(cnt[j]/alloc[j]))});
+ });
+ // Bay yang masih lebih tinggi dari 1 halaman diperkecil seperlunya (paling kecil 80%).
+ // Tinggi isi A4 = 297mm - margin 2×8mm - pita atas/bawah bingkai (lihat .pw-top/.pw-bot).
+ const pageH=(297-16)/25.4*96-56-32-6,cell=document.querySelector(".pwrap>tbody td");
+ document.querySelectorAll(".bay-report").forEach((el,i)=>{
+  const r=el.getBoundingClientRect(),avail=pageH-(i===0&&cell?r.top-cell.getBoundingClientRect().top:0);
+  if(r.height>avail)el.style.zoom=Math.max(.8,avail/r.height).toFixed(3);
+ });
+ $("pfDate").textContent="Dicetak "+new Date().toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});
+}
+function unfitPrint(){
+ const root=document.documentElement;
+ if(!root.classList.contains("printing"))return;
+ root.classList.remove("printing");
+ const t=root.dataset.themeBeforePrint;delete root.dataset.themeBeforePrint;
+ if(t)root.setAttribute("data-theme",t);else root.removeAttribute("data-theme");
+ document.querySelectorAll(".bay-report").forEach(el=>{el.classList.remove("newpage");el.style.zoom=""});
+ document.querySelectorAll(".eq.tall,.eq.wide").forEach(e=>{e.classList.remove("tall","wide");e.style.removeProperty("--pgn")});
+ document.querySelectorAll(".cust-grid").forEach(g=>g.style.removeProperty("--cg"));
+ document.querySelectorAll(".cust ol").forEach(o=>{o.style.removeProperty("--oc");o.style.removeProperty("--or")});
+ // Kembalikan kartu ke grid semula (urutan asli), buang kolom bantu cetak.
+ document.querySelectorAll(".eq-grid").forEach(g=>{if(g._cards){g.replaceChildren(...g._cards);delete g._cards}});
+}
+// Susun kartu cetak: kartu biasa ke kolom terpendek dari 3 kolom (.mrow > .mcol), kartu .wide selebar baris.
+function packCards(g){
+ const cards=g._cards||[];let cols=null;
+ g.replaceChildren();
+ cards.forEach(c=>{
+  if(c.classList.contains("wide")){g.append(c);cols=null;return}
+  if(!cols){const row=document.createElement("div");row.className="mrow";cols=[0,1,2].map(()=>row.appendChild(Object.assign(document.createElement("div"),{className:"mcol"})));g.append(row)}
+  cols.reduce((a,b)=>b.offsetHeight<a.offsetHeight?b:a).append(c);
+ });
+}
 function openDetail(b,i){
  const rep=reports[b],c=rep?.cards[i];if(!c)return;
  const cols=[["Phasa",r=>r["Phasa"]],["Merek",r=>r["Merek"]||r["Merk"]],["Tipe",r=>r["Tipe"]],["Serial Id",r=>r["Serial Id"]],["Tahun Buat",r=>validYear(r)??"-"],["Usia",r=>validAge(r)??"-"],["Status Usia",r=>r["STATUS USIA"]],["AHI Final",r=>r.__ahi?`<span class="badge b${r.__ahi}">${r.__ahi} - ${CAT[r.__ahi].n}</span>`:"—",1],["Parameter Pemicu",r=>clean(r[COLS.param])||"—",0,1],["P0/P1",r=>r["P0/P1"]],["Tindak Lanjut",r=>r["Dropdown Tinjut"],0,1],["Rencana",r=>r["Rencana"],0,1],["Target",r=>r["Target Tanggal Penyelesaian"]],["Techidentno",r=>r["Techidentno"]]];
@@ -803,9 +1041,10 @@ function init(){
   if(inp.value===fromSheet)delete o[f];else o[f]=inp.value;
   if(!Object.keys(o).length)delete waVals[rep.key];
   $("waText").value=waText();syncUrl();
+  if(f==="pelanggan")refreshCust();
  });
  // Info per bay (Tgl HAR, Laptek, Pelanggan, SLD) dimuat terpisah; laporan AHI tidak menunggu ini.
- loadBayInfo().then(m=>{bayInfoNote="";waSig="";updateWa()})
+ loadBayInfo().then(m=>{bayInfoNote="";waSig="";updateWa();refreshCust()})
   .catch(e=>{console.error(e);bayInfoNote="Tab AHI PER BAY gagal dimuat — Tgl HAR / Laptek / Pelanggan / SLD diisi manual.";waSig="";updateWa()});
  $("waCopy").onclick=copyWa;
  $("waSend").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent($("waText").value),"_blank","noopener");
@@ -813,12 +1052,15 @@ function init(){
  $("tgl").addEventListener("change",render);
  $("ket").addEventListener("input",()=>{clearTimeout(window.__kt);window.__kt=setTimeout(render,250)});
  $("printBtn").onclick=()=>window.print();
+ // Berlaku juga untuk Ctrl+P.
+ window.addEventListener("beforeprint",fitPrint);
+ window.addEventListener("afterprint",unfitPrint);
  // Update Data: ambil ulang REKAP MTU & AHI PER BAY tanpa cache; bay yang sedang tampil dipertahankan.
  $("updateBtn").onclick=()=>{
   const b=$("updateBtn");b.disabled=true;b.textContent="↻ Mengambil...";
   const job=Promise.all([
    loadPeriod(period,{fallback:true,force:true}),
-   loadBayInfo(true).then(()=>{bayInfoNote="";waSig="";updateWa()}).catch(e=>console.error(e))
+   loadBayInfo(true).then(()=>{bayInfoNote="";waSig="";updateWa();refreshCust()}).catch(e=>console.error(e))
   ]).finally(()=>{b.disabled=false;b.textContent="↻ Update Data"});
   Loader.track(job,"Mengambil data terbaru…","Google Sheet REKAP MTU & AHI PER BAY");
  };
