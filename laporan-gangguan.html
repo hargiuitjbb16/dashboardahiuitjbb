@@ -247,6 +247,13 @@ html.printing .print-frame{display:block;position:fixed;inset:0;pointer-events:n
 .pf-stripe.t{top:42px}.pf-stripe.b{bottom:22px}
 .pf-bot{position:absolute;left:14px;right:14px;bottom:3px;height:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:8pt;color:#47607a;white-space:nowrap}
 .pf-bot b{color:#125d98}
+/* Simpan gambar JPEG (html.printing.pngmode): body jadi satu "halaman" selebar A4 dengan margin 8mm, bingkai ikut di dalamnya. */
+html.pngmode body{width:794px!important;min-height:1123px;margin:0!important;padding:30px!important;box-sizing:border-box;position:relative;background:#fff!important}
+html.pngmode .print-frame{position:absolute;inset:30px}
+html.pngmode main{margin:0 16px!important;width:auto!important}
+html.pngmode .app{min-height:0}
+html.pngmode .bay-report.png-hide{display:none!important}
+html.pngmode .bay-report.png-join.newpage{margin-top:16px!important;padding-top:14px!important;border-top:2px dashed #b9c9da!important}
 /* Kartu disusun rapat: fitPrint membagi kartu ke 3 kolom (.mrow/.mcol), tiap kartu masuk ke kolom terpendek.
    Sengaja tidak memakai CSS column-count, karena saat dicetak bisa loncat halaman / kolom tidak rata. */
 html.printing .eq-grid{display:block!important}
@@ -377,6 +384,7 @@ html[data-theme="dark"] .dlg-body td{border-color:var(--border-soft);color:var(-
     <div class="date">Data AHI<b id="lastDate">Memuat...</b></div>
     <button class="btn" id="updateBtn" type="button" title="Ambil data terbaru langsung dari Google Sheet (lewati cache)">↻ Update Data</button>
     <button class="btn" id="printBtn" type="button" disabled>⎙ Cetak Laporan</button>
+    <button class="btn" id="pngBtn" type="button" disabled title="Simpan laporan sebagai gambar JPEG (2 bay = 1 gambar, selain itu satu file per bay)">🖼 Simpan JPEG</button>
   </div>
 </header>
 <div id="status" class="status"></div>
@@ -399,7 +407,7 @@ html[data-theme="dark"] .dlg-body td{border-color:var(--border-soft);color:var(-
       <div id="waFields"></div>
       <button class="wa-btn copy" type="button" id="waCopy">📋 Salin Teks</button>
       <button class="wa-btn send" type="button" id="waSend">Kirim ke WhatsApp</button>
-      <div class="wa-note">"Kirim ke WhatsApp" membuka WhatsApp (web/aplikasi). Pilih grupnya di sana, lalu kirim.</div>
+      <div class="wa-note">"Kirim ke WhatsApp" mengirim teks + gambar laporan: pilih <b>WhatsApp</b> di menu Bagikan, lalu pilih grupnya. Teks juga otomatis tersalin — bila keterangan gambar kosong, tinggal tempel (Ctrl+V).</div>
     </div>
   </div>
 </section>
@@ -822,7 +830,7 @@ function render(){
  updateHint();
  reports=applied.map(k=>{const[gi,bay]=k.split(SEP),list=rows.filter(r=>bayKey(r)===k);return{key:k,gi,bay,list,cards:buildCards(list)}});
  syncUrl();
- $("printBtn").disabled=!reports.length;
+ $("printBtn").disabled=$("pngBtn").disabled=!reports.length;
  $("waPanel").hidden=!reports.length;
  if(!reports.length){$("report").innerHTML=`<div class="empty">Pilih <b>Gardu Induk</b> dan satu atau beberapa <b>Bay</b> yang mengalami gangguan, lalu klik <b>Tampilkan</b> untuk melihat kondisi AHI seluruh peralatan di bay tersebut.</div>`;updateWa();return}
  const tgl=$("tgl").value,ket=$("ket").value.trim();
@@ -966,6 +974,106 @@ function unfitPrint(){
  // Kembalikan kartu ke grid semula (urutan asli), buang kolom bantu cetak.
  document.querySelectorAll(".eq-grid").forEach(g=>{if(g._cards){g.replaceChildren(...g._cards);delete g._cards}});
 }
+// ---------- Simpan gambar (JPEG) ----------
+// Tata letak sama dengan cetak (fitPrint), lalu tiap bay digambar sebagai halaman selebar A4 (794px, 2× tajam)
+// lengkap dengan bingkai PLN. Pustaka html-to-image dimuat dari CDN saat tombol pertama kali diklik.
+let h2iLoad=null;
+function loadHtmlToImage(){
+ if(window.htmlToImage)return Promise.resolve(window.htmlToImage);
+ return h2iLoad??=new Promise((ok,fail)=>{
+  const s=document.createElement("script");
+  s.src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js";
+  s.onload=()=>window.htmlToImage?ok(window.htmlToImage):fail(new Error("pustaka gambar tidak tersedia"));
+  s.onerror=()=>{h2iLoad=null;s.remove();fail(new Error("pustaka gambar gagal dimuat (cek koneksi internet)"))};
+  document.head.append(s);
+ });
+}
+function pngFileName(...reps){
+ const tgl=$("tgl").value||new Date().toISOString().slice(0,10);
+ const what=reps.length===1?`${reps[0].gi} ${reps[0].bay}`:`${reps.length} Bay ${reps.map(r=>r.bay).join(" + ")}`;
+ return`Laporan Gangguan ${what} ${tgl}`.replace(/[\\/:*?"<>|#]+/g,"-").replace(/\s+/g," ").trim()+".jpg";
+}
+// Gambar laporan → [{name,url(dataURL)}]. Dipakai tombol Simpan JPEG dan Kirim ke WhatsApp.
+async function renderPngs(){
+ const root=document.documentElement,out=[];
+ const lib=await loadHtmlToImage();
+ try{
+  fitPrint();root.classList.add("pngmode");
+  const bays=[...document.querySelectorAll(".bay-report")];
+  // Tepat 2 bay → digabung jadi 1 gambar (judul & bingkai sekali, bay disusun atas-bawah, tanpa diperkecil).
+  const groups=bays.length===2?[[0,1]]:bays.map((_,i)=>[i]);
+  if(groups[0].length>1)bays.forEach(b=>{b.style.zoom="";b.classList.add("png-join")});
+  for(const [gi,grp] of groups.entries()){
+   bays.forEach((b,j)=>b.classList.toggle("png-hide",!grp.includes(j)));
+   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+   const body=document.body;
+   const opt={pixelRatio:2,quality:0.92,backgroundColor:"#ffffff",skipFonts:true,width:body.offsetWidth,height:body.scrollHeight,filter:n=>n.tagName!=="DIALOG"};
+   // Percobaan pertama kadang gagal saat gambar (logo) belum siap di salinan; ulangi hingga 3×.
+   let url;for(let t=0;;t++){try{url=await lib.toJpeg(body,opt);break}catch(e){if(t>=2)throw e;await new Promise(r=>setTimeout(r,400))}}
+   out.push({name:pngFileName(...grp.map(i=>reports[i]||{gi:"",bay:"bay-"+(i+1)})),url});
+  }
+ }finally{
+  document.querySelectorAll(".png-hide,.png-join").forEach(b=>b.classList.remove("png-hide","png-join"));
+  root.classList.remove("pngmode");unfitPrint();
+ }
+ return out;
+}
+async function downloadPngs(imgs){
+ for(const [i,x] of imgs.entries()){
+  const a=document.createElement("a");a.href=x.url;a.download=x.name;a.click();
+  if(i<imgs.length-1)await new Promise(r=>setTimeout(r,500));
+ }
+}
+async function savePng(){
+ const btn=$("pngBtn"),label=btn.textContent;
+ btn.disabled=true;btn.textContent="Membuat JPEG…";
+ try{await downloadPngs(await renderPngs())}
+ catch(e){alert("Gagal membuat gambar: "+(e?.message||e))}
+ finally{btn.disabled=!reports.length;btn.textContent=label}
+}
+// ---------- Kirim ke WhatsApp: teks + gambar ----------
+// Pakai menu Bagikan bawaan (HP Android/iPhone, Windows) → pilih WhatsApp: gambar terlampir, teks jadi keterangan.
+// Bagikan harus dipicu klik langsung; bila pembuatan gambar terlalu lama, gambar disimpan dulu dan tombol
+// berubah jadi "Klik lagi untuk kirim". Bila browser tidak mendukung berbagi file (mis. Firefox di PC):
+// gambar diunduh, teks disalin, dan WhatsApp dibuka dengan teksnya — gambar dilampirkan manual.
+let waShare=null; // {key, files, imgs}
+const WA_SEND_LABEL="Kirim ke WhatsApp";
+function waShareKey(){return $("waText").value+"|"+reports.map(r=>r.gi+"/"+r.bay).join(";")+"|"+$("tgl").value+"|"+$("ket").value}
+function resetWaSend(){const b=$("waSend");if(b&&!b.disabled)b.textContent=WA_SEND_LABEL}
+async function sendWa(){
+ const btn=$("waSend"),text=$("waText").value;
+ try{await navigator.clipboard.writeText(text)}catch(e){}
+ if(waShare&&waShare.key===waShareKey())return shareWaFiles(waShare);
+ btn.disabled=true;btn.textContent="Menyiapkan gambar…";
+ try{
+  const imgs=await renderPngs();
+  const files=await Promise.all(imgs.map(async x=>new File([await (await fetch(x.url)).blob()],x.name,{type:"image/jpeg"})));
+  waShare={key:waShareKey(),files,imgs};
+ }catch(e){
+  btn.disabled=false;btn.textContent=WA_SEND_LABEL;
+  if(confirm("Gambar gagal dibuat ("+(e?.message||e)+").\nKirim teks saja ke WhatsApp?"))openWaText(text);
+  return;
+ }
+ btn.disabled=false;
+ return shareWaFiles(waShare);
+}
+async function shareWaFiles(s){
+ const btn=$("waSend"),text=$("waText").value,data={files:s.files,text};
+ if(navigator.canShare&&navigator.canShare(data)){
+  try{await navigator.share(data);waShare=null;btn.textContent=WA_SEND_LABEL}
+  catch(e){
+   if(e.name==="NotAllowedError"){btn.textContent="📤 Gambar siap — klik lagi untuk kirim";return}
+   if(e.name!=="AbortError")alert("Gagal membagikan: "+e.message);
+   btn.textContent=WA_SEND_LABEL;
+  }
+  return;
+ }
+ // Browser tanpa dukungan berbagi file.
+ await downloadPngs(s.imgs);waShare=null;btn.textContent=WA_SEND_LABEL;
+ alert(`Browser ini tidak bisa melampirkan gambar langsung ke WhatsApp.\n\n• ${s.imgs.length} gambar sudah diunduh.\n• Teks laporan sudah disalin.\n\nWhatsApp akan dibuka dengan teksnya — lampirkan gambar dari folder Unduhan.`);
+ openWaText(text);
+}
+function openWaText(text){window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener")}
 // Susun kartu cetak: kartu biasa ke kolom terpendek dari 3 kolom (.mrow > .mcol), kartu .wide selebar baris.
 function packCards(g){
  const cards=g._cards||[];let cols=null;
@@ -1047,11 +1155,13 @@ function init(){
  loadBayInfo().then(m=>{bayInfoNote="";waSig="";updateWa();refreshCust()})
   .catch(e=>{console.error(e);bayInfoNote="Tab AHI PER BAY gagal dimuat — Tgl HAR / Laptek / Pelanggan / SLD diisi manual.";waSig="";updateWa()});
  $("waCopy").onclick=copyWa;
- $("waSend").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent($("waText").value),"_blank","noopener");
+ $("waSend").onclick=sendWa;
+ $("waText").addEventListener("input",resetWaSend);
  $("period").addEventListener("change",e=>Loader.track(loadPeriod(e.target.value),"Memuat data AHI "+e.target.value+"…"));
  $("tgl").addEventListener("change",render);
  $("ket").addEventListener("input",()=>{clearTimeout(window.__kt);window.__kt=setTimeout(render,250)});
  $("printBtn").onclick=()=>window.print();
+ $("pngBtn").onclick=savePng;
  // Berlaku juga untuk Ctrl+P.
  window.addEventListener("beforeprint",fitPrint);
  window.addEventListener("afterprint",unfitPrint);
