@@ -846,7 +846,7 @@ const WA_LABEL={"Power Transformer":"TRAFO","Neutral Grounding Resistance":"NGR"
 function titleCase(s){return String(s).toLowerCase().replace(/\b([a-z])/g,m=>m.toUpperCase()).replace(/\b(Gi|Gis|Gitet|Gistet)\b/g,m=>m.toUpperCase())}
 // "GI 150KV PASAR KEMIS" → "GI Pasar Kemis"
 function shortGi(gi){return titleCase(String(gi).replace(/\b\d+\s*KV\b/ig,"").replace(/\s+/g," ").trim())}
-// Teks per bay: "Bay …", daftar "🟢 LABEL : nilai (kategori)", lalu isian HAR, LAPTEK, pelanggan, SLD.
+// Teks per bay: "Bay …", daftar "🟢 LABEL : nilai (kategori)", lalu isian HAR, LAPTEK, SLD, pelanggan.
 // Pemicu & tindak lanjut sengaja tidak ditulis (ada di gambar laporan).
 function waBayBlock(rep){
  const rank=t=>{const i=WA_ORDER.indexOf(t);return i<0?99:i};
@@ -862,7 +862,7 @@ function waBayBlock(rep){
  // Isian banyak baris (mis. daftar pelanggan) ditulis di baris baru setelah label.
  const field=(label,f)=>{const s=v(f);return s.includes("\n")?`${label} :\n${s}`:`${label} : ${s}`};
  // Tiap sub bagian dipisah satu baris kosong.
- return[`Bay ${rep.bay} ${shortGi(rep.gi)}`,"",...lines,"",field("🧑🏻‍🔧 TGL HAR TERAKHIR","har"),"",field("📝 LAPTEK","laptek"),"",field("👤 DAFTAR PELANGGAN","pelanggan"),"",field("DAFTAR SLD","sld")].join("\n");
+ return[`Bay ${rep.bay} ${shortGi(rep.gi)}`,"",...lines,"",field("🧑🏻‍🔧 TGL HAR TERAKHIR","har"),"",field("📝 LAPTEK","laptek"),"",field("SLD","sld"),"",field("👤 DAFTAR PELANGGAN","pelanggan")].join("\n");
 }
 function waText(){return"📊 KONDISI PERALATAN (AHI TERAKHIR)\n"+reports.map(waBayBlock).join("\n\n")}
 // Isian Tgl HAR & Laptek per bay; hanya dibangun ulang saat daftar bay berubah supaya isian yang sedang diketik tidak hilang.
