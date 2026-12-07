@@ -407,7 +407,7 @@ html[data-theme="dark"] .dlg-body td{border-color:var(--border-soft);color:var(-
       <div id="waFields"></div>
       <button class="wa-btn copy" type="button" id="waCopy">📋 Salin Teks</button>
       <button class="wa-btn send" type="button" id="waSend">Kirim ke WhatsApp</button>
-      <div class="wa-note">"Kirim ke WhatsApp" mengirim teks + gambar laporan: pilih <b>WhatsApp</b> di menu Bagikan, lalu pilih grupnya. Teks juga otomatis tersalin — bila keterangan gambar kosong, tinggal tempel (Ctrl+V).</div>
+      <div class="wa-note">"Kirim ke WhatsApp" mengirim teks + gambar laporan: pilih <b>WhatsApp</b> di menu Bagikan, lalu pilih grupnya. Teks juga otomatis tersalin — bila keterangan gambar kosong, tinggal tempel (Ctrl+V).<br>Supaya gambar tetap tajam, aktifkan <b>HD</b> di WhatsApp sebelum kirim (tombol "HD" di atas pratinjau gambar).</div>
     </div>
   </div>
 </section>
@@ -846,59 +846,23 @@ const WA_LABEL={"Power Transformer":"TRAFO","Neutral Grounding Resistance":"NGR"
 function titleCase(s){return String(s).toLowerCase().replace(/\b([a-z])/g,m=>m.toUpperCase()).replace(/\b(Gi|Gis|Gitet|Gistet)\b/g,m=>m.toUpperCase())}
 // "GI 150KV PASAR KEMIS" → "GI Pasar Kemis"
 function shortGi(gi){return titleCase(String(gi).replace(/\b\d+\s*KV\b/ig,"").replace(/\s+/g," ").trim())}
-// "Pengujian Tahanan Kontak (105.43, 5 - Critical), Tahanan Isolasi (370.0, 4 - Poor)"
-//   → ["Tahanan Kontak 105.43","Tahanan Isolasi 370.0"]  (terparah dulu; nilai dari aset terburuk bila ada beberapa fasa)
-// Kurung bisa bertingkat, mis. "Tahanan Isolasi (3 phasa) (707.0, 5 - Critical)" atau
-// "Kondisi Fisik Isolator (Pecah/Robek (>=2), 5 - Critical)", jadi dipecah dengan menghitung kedalaman kurung.
-function splitTop(s,sep){const out=[];let d=0,cur="";for(const ch of s){if(ch==="(")d++;else if(ch===")")d=Math.max(0,d-1);if(ch===sep&&d===0){out.push(cur);cur=""}else cur+=ch}out.push(cur);return out}
-function parseTriggers(cell){
- return splitTop(String(cell||""),",").map(p=>p.trim()).filter(Boolean).map(p=>{
-  if(!p.endsWith(")"))return{name:p,val:"",cat:0};
-  let d=0,i=p.length-1;
-  for(;i>=0;i--){if(p[i]===")")d++;else if(p[i]==="("&&--d===0)break}
-  if(i<=0)return{name:p,val:"",cat:0};
-  const name=p.slice(0,i).trim(),parts=splitTop(p.slice(i+1,-1),",");
-  const cm=parts.length>1?parts[parts.length-1].match(/^\s*([1-5])\s*-/):null;
-  if(!cm)return{name:parts.join(",").trim()?p:name,val:"",cat:0}; // "Tahanan Kontak ()" → nama saja
-  return{name,val:parts.slice(0,-1).join(",").trim(),cat:+cm[1]};
- });
-}
-function triggerNames(cells){
- const found=new Map();
- cells.forEach(cell=>parseTriggers(cell).forEach(t=>{
-  const n=t.name.replace(/^Pengujian\s+/i,""),prev=found.get(n);
-  if(!prev||t.cat>prev.cat||(t.cat===prev.cat&&!prev.val&&t.val))found.set(n,{cat:t.cat,val:t.val});
- }));
- return[...found.entries()].sort((a,b)=>b[1].cat-a[1].cat).map(([n,v])=>v.val?`${n} ${v.val}`:n);
-}
+// Teks per bay: "Bay …", daftar "🟢 LABEL : nilai (kategori)", lalu isian HAR, LAPTEK, pelanggan, SLD.
+// Pemicu & tindak lanjut sengaja tidak ditulis (ada di gambar laporan).
 function waBayBlock(rep){
  const rank=t=>{const i=WA_ORDER.indexOf(t);return i<0?99:i};
- const lines=[...rep.cards].sort((a,b)=>rank(a.type)-rank(b.type)).map(c=>{
+ const cards=[...rep.cards].sort((a,b)=>rank(a.type)-rank(b.type)).map(c=>{
   let label=WA_LABEL[c.type]||c.type.toUpperCase();
   if(c.type.startsWith("Circuit Breaker")){const kv=[...new Set(c.items.map(r=>clean(r["Teg Operasi"])).filter(Boolean))];if(kv.length)label+=" "+kv.join("/")+"kV"}
-  // Tindak Lanjut / Rencana / Target ditulis di bawah baris peralatan bila terisi di sheet.
-  // Beda fasa → ditulis per fasa:  "    • Fasa R, S :" lalu baris-barisnya menjorok.
-  const plan=planItems(c).flatMap(g=>g.ph?[`    • Fasa ${g.ph} :`,...g.rows.map(([l,v])=>`       - ${l} : ${v}`)]:g.rows.map(([l,v])=>`    - ${l} : ${v}`));
-  let head,trigLines=[];
-  if(!c.worst)head=`▪️ ${label} : -`;
-  else{
-   head=`▪️ ${label} : ${c.worst} (${CAT[c.worst].n})`;
-   // Pemicu hanya disebut untuk Poor (4) & Critical (5).
-   // Ambil pemicu dari SEMUA aset Poor/Critical di kartu ini (mis. CB per fasa R/S/T), bukan hanya fasa terburuk.
-   if(c.worst>=4){
-    const tg=triggerGroups(c.items,r=>r.__ahi>=4?triggerNames([clean(r[COLS.param])]).join(", "):"");
-    if(!tg.length)head+=" (pemicu tidak tercatat)";
-    else if(tg.length===1&&!tg[0].ph)head+=` (${tg[0].text})`;
-    // Beda fasa → pemicu ditulis per fasa beserta nilai AHI fasa tersebut.
-    else trigLines=tg.map(g=>`    ⚠️ Fasa ${g.ph} : ${g.ahi} (${CAT[g.ahi].n}) - ${g.text}`);
-   }
-  }
-  return[head,...trigLines,...plan].join("\n");
+  return{c,label};
  });
+ // Bullet warna sesuai kategori AHI: 1 Very Good & 2 Good 🟢, 3 Fair 🟠, 4 Poor 🔴, 5 Critical ⚫, tanpa data ⚪.
+ const dot={1:"🟢",2:"🟢",3:"🟠",4:"🔴",5:"⚫"};
+ const lines=cards.map(({c,label})=>c.worst?`${dot[c.worst]} ${label} : ${c.worst} (${CAT[c.worst].n})`:`⚪ ${label} : -`);
  const v=f=>String(waValue(rep,f)||"").trim();
  // Isian banyak baris (mis. daftar pelanggan) ditulis di baris baru setelah label.
  const field=(label,f)=>{const s=v(f);return s.includes("\n")?`${label} :\n${s}`:`${label} : ${s}`};
- return[`Bay ${rep.bay} ${shortGi(rep.gi)}`,"",...lines,"",field("TGL HAR TERAKHIR","har"),field("LAPTEK","laptek"),field("DAFTAR PELANGGAN","pelanggan"),field("DAFTAR SLD","sld")].join("\n");
+ // Tiap sub bagian dipisah satu baris kosong.
+ return[`Bay ${rep.bay} ${shortGi(rep.gi)}`,"",...lines,"",field("🧑🏻‍🔧 TGL HAR TERAKHIR","har"),"",field("📝 LAPTEK","laptek"),"",field("👤 DAFTAR PELANGGAN","pelanggan"),"",field("DAFTAR SLD","sld")].join("\n");
 }
 function waText(){return"📊 KONDISI PERALATAN (AHI TERAKHIR)\n"+reports.map(waBayBlock).join("\n\n")}
 // Isian Tgl HAR & Laptek per bay; hanya dibangun ulang saat daftar bay berubah supaya isian yang sedang diketik tidak hilang.
@@ -994,29 +958,49 @@ function pngFileName(...reps){
  return`Laporan Gangguan ${what} ${tgl}`.replace(/[\\/:*?"<>|#]+/g,"-").replace(/\s+/g," ").trim()+".jpg";
 }
 // Gambar laporan → [{name,url(dataURL)}]. Dipakai tombol Simpan JPEG dan Kirim ke WhatsApp.
-async function renderPngs(){
+// join=false → selalu satu gambar per bay (dipakai untuk WhatsApp: WA memperkecil gambar hingga sisi terpanjang
+// ±1600px, sehingga gambar gabungan yang panjang jadi buram; gambar per bay seukuran A4 tetap terbaca).
+async function renderPngs(join=true){
  const root=document.documentElement,out=[];
  const lib=await loadHtmlToImage();
+ const swapped=[];
  try{
   fitPrint();root.classList.add("pngmode");
+  await swapLogos(swapped);
   const bays=[...document.querySelectorAll(".bay-report")];
   // Tepat 2 bay → digabung jadi 1 gambar (judul & bingkai sekali, bay disusun atas-bawah, tanpa diperkecil).
-  const groups=bays.length===2?[[0,1]]:bays.map((_,i)=>[i]);
+  const groups=join&&bays.length===2?[[0,1]]:bays.map((_,i)=>[i]);
   if(groups[0].length>1)bays.forEach(b=>{b.style.zoom="";b.classList.add("png-join")});
   for(const [gi,grp] of groups.entries()){
    bays.forEach((b,j)=>b.classList.toggle("png-hide",!grp.includes(j)));
    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
    const body=document.body;
-   const opt={pixelRatio:2,quality:0.92,backgroundColor:"#ffffff",skipFonts:true,width:body.offsetWidth,height:body.scrollHeight,filter:n=>n.tagName!=="DIALOG"};
+   // Resolusi 3× (lebar 2382px) & kualitas JPEG 98% (±1–2 MB per gambar). Dibatasi ±14 juta piksel per gambar, karena browser HP
+   // (terutama iPhone) gagal menggambar kanvas di atas ±16,7 juta piksel — gambar gabungan 2 bay jadi sedikit lebih kecil.
+   const w=body.offsetWidth,h=body.scrollHeight,pr=Math.min(3,Math.sqrt(14e6/(w*h)));
+   const opt={pixelRatio:pr,quality:0.98,backgroundColor:"#ffffff",skipFonts:true,width:w,height:h,filter:n=>n.tagName!=="DIALOG"};
    // Percobaan pertama kadang gagal saat gambar (logo) belum siap di salinan; ulangi hingga 3×.
    let url;for(let t=0;;t++){try{url=await lib.toJpeg(body,opt);break}catch(e){if(t>=2)throw e;await new Promise(r=>setTimeout(r,400))}}
    out.push({name:pngFileName(...grp.map(i=>reports[i]||{gi:"",bay:"bay-"+(i+1)})),url});
   }
  }finally{
+  swapped.forEach(([img,src])=>img.setAttribute("src",src));
   document.querySelectorAll(".png-hide,.png-join").forEach(b=>b.classList.remove("png-hide","png-join"));
   root.classList.remove("pngmode");unfitPrint();
  }
  return out;
+}
+// Logo bingkai (pln-logo.webp 2048px) di browser HP sering belum siap saat digambar → kotak kosong.
+// Ganti sementara dengan salinan PNG kecil (4× ukuran tampil) yang sudah ter-decode; dikembalikan di renderPngs.
+async function swapLogos(swapped){
+ for(const img of document.querySelectorAll(".print-frame img")){
+  try{
+   if(!img.complete||!img.naturalWidth)await img.decode();
+   const h=Math.round((img.getBoundingClientRect().height||22)*4),w=Math.round(img.naturalWidth*h/img.naturalHeight);
+   const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);
+   swapped.push([img,img.getAttribute("src")]);img.src=c.toDataURL("image/png");await img.decode();
+  }catch(e){}
+ }
 }
 async function downloadPngs(imgs){
  for(const [i,x] of imgs.entries()){
@@ -1046,7 +1030,7 @@ async function sendWa(){
  if(waShare&&waShare.key===waShareKey())return shareWaFiles(waShare);
  btn.disabled=true;btn.textContent="Menyiapkan gambar…";
  try{
-  const imgs=await renderPngs();
+  const imgs=await renderPngs(false);
   const files=await Promise.all(imgs.map(async x=>new File([await (await fetch(x.url)).blob()],x.name,{type:"image/jpeg"})));
   waShare={key:waShareKey(),files,imgs};
  }catch(e){
