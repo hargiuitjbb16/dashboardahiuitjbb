@@ -180,8 +180,18 @@ html[data-theme="dark"] .filter-actions{border-color:var(--border)}
 .wa-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .wa-head h2{margin:0;font-size:15px}
 .wa-head small{color:var(--ink-2)}
+.dt-pair{display:flex;gap:6px}
+.dt-pair input{min-width:0;flex:1 1 auto}
+.dt-pair .jam24{flex:0 0 72px;text-align:center;font-variant-numeric:tabular-nums}
+.jam24.bad{border-color:#e5484d!important;background:#fff1f1}
+.wa-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.wa-tab{border:1px solid var(--line);background:var(--card);color:var(--ink-2);border-radius:8px;padding:7px 14px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.wa-tab.active{background:#25d366;border-color:#25d366;color:#0b3d1f}
 .wa-grid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;margin-top:12px}
 .wa-text{width:100%;min-height:250px;resize:vertical;border:1px solid #d2ddea;border-radius:8px;padding:10px 12px;font:12.5px/1.55 Consolas,Menlo,monospace;background:#f8fbf8;color:var(--ink)}
+/* Kotak teks setinggi kolom isian di kanan (sel grid meregang mengikuti kolom tertinggi). */
+.wa-main{display:flex;flex-direction:column;min-width:0}
+.wa-main .wa-text{flex:1 1 auto}
 .wa-side{display:flex;flex-direction:column;gap:8px}
 .wa-side .filter input{height:34px}
 .wa-side .filter textarea{width:100%;min-height:70px;resize:vertical;border:1px solid #d2ddea;border-radius:7px;padding:6px 8px;font:inherit;font-size:12px;line-height:1.4;background:#fff;color:var(--ink)}
@@ -401,13 +411,31 @@ html[data-theme="dark"] .dlg-body td{border-color:var(--border-soft);color:var(-
 <div id="report"><div class="empty">Memuat data AHI Evaluasi…</div></div>
 <section class="wa" id="waPanel" hidden>
   <div class="wa-head"><div><h2>Laporan WA Grup</h2><small>Teks otomatis dari kondisi AHI bay di atas. Bisa diedit sebelum disalin.</small></div></div>
+  <div class="wa-tabs" role="tablist">
+    <button class="wa-tab active" type="button" role="tab" data-tab="ahi">1. Kondisi AHI</button>
+    <button class="wa-tab" type="button" role="tab" data-tab="dekl">2. Deklarasi Gangguan</button>
+  </div>
   <div class="wa-grid">
-    <textarea class="wa-text" id="waText" spellcheck="false"></textarea>
+    <div class="wa-main">
+      <textarea class="wa-text" id="waText" spellcheck="false"></textarea>
+      <textarea class="wa-text" id="deklText" spellcheck="false" hidden></textarea>
+    </div>
     <div class="wa-side">
       <div id="waFields"></div>
+      <div id="deklFields" hidden>
+        <div class="filter"><label>Kepada (Yth.)</label><input type="text" data-d="kepada" placeholder="SRM Pemeliharaan UIT JBB" autocomplete="off"></div>
+        <div class="filter"><label>Tanggal &amp; Jam Gangguan (WIB)</label><div class="dt-pair"><input type="date" id="dkTgl" title="Terisi otomatis saat bay ditampilkan; bisa diubah"><input type="text" id="dkJam" class="jam24" inputmode="numeric" maxlength="5" placeholder="jj:mm" autocomplete="off" title="Format 24 jam (00:00–23:59), mis. 07:26 atau 19:05. Terisi otomatis saat bay ditampilkan; bisa diubah"></div></div>
+        <div class="filter"><label>Subsistem</label><input type="text" data-d="subsistem" placeholder="mis. SS PRIOK-BEKASI 2,4 - CAWANG 1" autocomplete="off"></div>
+        <div class="filter"><label>Indikasi</label><textarea data-d="indikasi" rows="2" placeholder="kosong = Uraian Gangguan, atau &quot;Masih Dalam Konfirmasi&quot;"></textarea></div>
+        <div class="filter"><label>Dampak</label><textarea data-d="dampak" rows="2" placeholder="Beban Padam Masih Dalam Konfirmasi"></textarea></div>
+        <div class="filter"><label>Penyebab</label><textarea data-d="penyebab" rows="2" placeholder="Masih Dalam Proses Investigasi"></textarea></div>
+        <div class="filter"><label>Penormalan</label><textarea data-d="penormalan" rows="2" placeholder="Masih Dalam Proses Investigasi"></textarea></div>
+        <div class="wa-note">Tanggal &amp; jam terisi otomatis saat bay ditampilkan (bisa diubah), lokasi dari bay yang ditampilkan, pelanggan VVIP/VIP dari daftar pelanggan bay. Isian kosong memakai teks standar (abu-abu).</div>
+      </div>
       <button class="wa-btn copy" type="button" id="waCopy">📋 Salin Teks</button>
       <button class="wa-btn send" type="button" id="waSend">Kirim ke WhatsApp</button>
-      <div class="wa-note">"Kirim ke WhatsApp" mengirim teks + gambar laporan: pilih <b>WhatsApp</b> di menu Bagikan, lalu pilih grupnya. Teks juga otomatis tersalin — bila keterangan gambar kosong, tinggal tempel (Ctrl+V).<br>Supaya gambar tetap tajam (terutama gambar gabungan 2 bay yang panjang), aktifkan <b>HD</b> di WhatsApp sebelum kirim (tombol "HD" di atas pratinjau gambar).</div>
+      <div class="wa-note" id="waNoteDekl" hidden>"Kirim ke WhatsApp" membuka WhatsApp dengan teks deklarasi — pilih grupnya, lalu kirim.</div>
+      <div class="wa-note" id="waNoteAhi">"Kirim ke WhatsApp" mengirim teks + gambar laporan: pilih <b>WhatsApp</b> di menu Bagikan, lalu pilih grupnya. Teks juga otomatis tersalin — bila keterangan gambar kosong, tinggal tempel (Ctrl+V).<br>Supaya gambar tetap tajam (terutama gambar gabungan 2 bay yang panjang), aktifkan <b>HD</b> di WhatsApp sebelum kirim (tombol "HD" di atas pratinjau gambar).</div>
     </div>
   </div>
 </section>
@@ -813,7 +841,7 @@ function updateHint(){
  $("filterHint").textContent=same?"":(sel.length?"Pilihan bay berubah — klik Tampilkan untuk memperbarui laporan.":"Belum ada bay yang dipilih.");
 }
 function clearFilters(){
- $("upt").value="";$("ultg").value="";$("tgl").value="";$("ket").value="";
+ $("upt").value="";$("ultg").value="";$("tgl").value="";$("ket").value="";$("dkTgl").value="";$("dkJam").value="";autoDtSig="";
  MS.gi.sel.clear();MS.bay.sel.clear();
  waVals={};applied=[];
  refreshFilters();render();
@@ -826,9 +854,29 @@ function multiSummaryHtml(){
  }).join("");
  return`<section class="multi-sum"><h2>Ringkasan ${reports.length} Bay</h2><table><thead><tr><th>Bay</th><th>Gardu Induk</th><th>Status AHI Bay</th><th>Critical</th><th>Poor</th><th>Fair</th><th>Peralatan</th></tr></thead><tbody>${body}</tbody></table></section>`;
 }
+// Tanggal/jam lokal perangkat (bukan UTC, supaya pagi hari WIB tidak jadi tanggal kemarin).
+const pad2=n=>String(n).padStart(2,"0");
+function todayLocal(){const d=new Date();return`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`}
+function nowHm(){const d=new Date();return`${pad2(d.getHours())}:${pad2(d.getMinutes())}`}
+// Jam 24 jam: "726", "0726", "7:26", "07.26" → "07:26"; tidak valid → "".
+function normJam(v){
+ const m=String(v||"").trim().match(/^(\d{1,2})[:.]?(\d{2})$/);if(!m)return"";
+ const h=+m[1],mi=+m[2];return h<24&&mi<60?`${pad2(h)}:${pad2(mi)}`:"";
+}
+// Tanggal & Jam Gangguan di panel Deklarasi otomatis diisi saat sekumpulan bay pertama kali ditampilkan dan isiannya
+// masih kosong (tanggal = Tanggal Gangguan di filter atas bila diisi, selain itu hari ini; jam = sekarang).
+// Tetap bisa diubah, dan tidak diisi ulang selama pilihan bay sama (mis. saat jam sengaja dikosongkan).
+let autoDtSig="";
+function autoFillDateTime(){
+ const sig=applied.join("\n");if(!applied.length||sig===autoDtSig)return;
+ autoDtSig=sig;
+ if(!$("dkTgl").value)$("dkTgl").value=$("tgl").value||todayLocal();
+ if(!$("dkJam").value)$("dkJam").value=nowHm();
+}
 function render(){
  updateHint();
  reports=applied.map(k=>{const[gi,bay]=k.split(SEP),list=rows.filter(r=>bayKey(r)===k);return{key:k,gi,bay,list,cards:buildCards(list)}});
+ if(reports.length)autoFillDateTime();
  syncUrl();
  $("printBtn").disabled=$("pngBtn").disabled=!reports.length;
  $("waPanel").hidden=!reports.length;
@@ -865,6 +913,46 @@ function waBayBlock(rep){
  return[`Bay ${rep.bay} ${shortGi(rep.gi)}`,"",...lines,"",field("🧑🏻‍🔧 TGL HAR TERAKHIR","har"),"",field("📝 LAPTEK","laptek"),"",field("SLD","sld"),"",field("👤 DAFTAR PELANGGAN","pelanggan")].join("\n");
 }
 function waText(){return"📊 KONDISI PERALATAN (AHI TERAKHIR)\n"+reports.map(waBayBlock).join("\n\n")}
+// ---------- Deklarasi Gangguan (tab 2 Laporan WA Grup) ----------
+// Isian disimpan di sessionStorage (bertahan selama tab browser terbuka). Isian kosong → teks standar DEKL_DEF.
+const DEKL_DEF={kepada:"SRM Pemeliharaan UIT JBB",subsistem:"-",indikasi:"Masih Dalam Konfirmasi",dampak:"Beban Padam Masih Dalam Konfirmasi",penyebab:"Masih Dalam Proses Investigasi",penormalan:"Masih Dalam Proses Investigasi"};
+let dekl={};try{dekl=JSON.parse(sessionStorage.getItem("lg-dekl")||"{}")||{}}catch(e){dekl={}}
+function deklVal(f){
+ const v=String(dekl[f]||"").trim();if(v)return v;
+ if(f==="indikasi"&&$("ket").value.trim())return $("ket").value.trim(); // Uraian Gangguan di atas
+ return DEKL_DEF[f]||"";
+}
+// "GIS 150KV NEW PULOGADUNG" → "GIS 150 kV New Pulogadung"
+function giLong(gi){const m=String(gi).trim().match(/^(\S+)\s+(\d+)\s*KV\b\s*(.*)$/i);return m?`${m[1].toUpperCase()} ${m[2]} kV ${titleCase(m[3])}`.trim():titleCase(gi)}
+function deklText(){
+ if(!reports.length)return"";
+ const byGi=new Map();reports.forEach(r=>{if(!byGi.has(r.gi))byGi.set(r.gi,[]);byGi.get(r.gi).push("Bay "+r.bay)});
+ const lokasi=[...byGi].map(([gi,b])=>`${giLong(gi)} ${b.join(" dan ")}`).join("; ");
+ const tgl=fmtDate($("dkTgl").value||$("tgl").value||todayLocal()),jam=normJam($("dkJam").value).replace(":",".");
+ // Pelanggan VVIP lalu VIP dari semua bay, tanpa dobel (mis. sama di pasokan utama & cadangan).
+ const seen=new Set(),vip=[];
+ reports.forEach(r=>parsePelanggan(waValue(r,"pelanggan")).forEach(g=>g.items.forEach(i=>{
+  const k=i.name.toLowerCase()+"|"+i.tag;
+  if((i.tag==="VVIP"||i.tag==="VIP")&&!seen.has(k)){seen.add(k);vip.push(i)}
+ })));
+ vip.sort((a,b)=>(a.tag==="VVIP"?0:1)-(b.tag==="VVIP"?0:1));
+ return[`Yth. ${deklVal("kepada")},`,"","Izin melaporkan gangguan sebagai berikut:","",
+  "Kejadian:",`${jam?`Pada pukul ${jam} WIB tanggal ${tgl}`:`Pada tanggal ${tgl}`}, terjadi gangguan pada ${lokasi}`,"",
+  `Subsistem : ${deklVal("subsistem")}`,"",
+  "Indikasi:",deklVal("indikasi"),"","Dampak:",deklVal("dampak"),"","Penyebab:",deklVal("penyebab"),"","Penormalan:",deklVal("penormalan"),"",
+  "Pelanggan VVIP/VIP:",...(vip.length?vip.map(i=>`- ${i.name} [${i.tag}]`):["- Tidak ada"]),"",
+  "Demikian kami sampaikan. Mohon maaf atas gangguan yang terjadi dan mohon arahan lebih lanjut.","","Terima kasih."].join("\n");
+}
+let waTab="ahi";
+const activeWaText=()=>$(waTab==="dekl"?"deklText":"waText");
+function setWaTab(t){
+ waTab=t;
+ document.querySelectorAll(".wa-tab").forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle("active",on);b.setAttribute("aria-selected",on)});
+ const ahi=t==="ahi";
+ $("waText").hidden=$("waFields").hidden=$("waNoteAhi").hidden=!ahi;
+ $("deklText").hidden=$("deklFields").hidden=$("waNoteDekl").hidden=ahi;
+ const b=$("waSend");if(!b.disabled)b.textContent=WA_SEND_LABEL;
+}
 // Isian Tgl HAR & Laptek per bay; hanya dibangun ulang saat daftar bay berubah supaya isian yang sedang diketik tidak hilang.
 let waSig="",bayInfoNote="Memuat Tgl HAR / Laptek / Pelanggan / SLD dari tab AHI PER BAY…";
 function updateWa(){
@@ -879,10 +967,11 @@ function updateWa(){
    (bayInfoNote?`<div class="wa-note">${esc(bayInfoNote)}</div>`:"");
  }
  $("waText").value=reports.length?waText():"";
+ $("deklText").value=deklText();
 }
 async function copyWa(){
- const t=$("waText").value,b=$("waCopy");
- try{await navigator.clipboard.writeText(t)}catch(e){$("waText").select();document.execCommand("copy")}
+ const ta=activeWaText(),t=ta.value,b=$("waCopy");
+ try{await navigator.clipboard.writeText(t)}catch(e){ta.select();document.execCommand("copy")}
  b.textContent="✓ Tersalin";setTimeout(()=>b.textContent="📋 Salin Teks",1500);
 }
 // ---------- Cetak ----------
@@ -953,7 +1042,7 @@ function loadHtmlToImage(){
  });
 }
 function pngFileName(...reps){
- const tgl=$("tgl").value||new Date().toISOString().slice(0,10);
+ const tgl=$("tgl").value||todayLocal();
  const what=reps.length===1?`${reps[0].gi} ${reps[0].bay}`:`${reps.length} Bay ${reps.map(r=>r.bay).join(" + ")}`;
  return`Laporan Gangguan ${what} ${tgl}`.replace(/[\\/:*?"<>|#]+/g,"-").replace(/\s+/g," ").trim()+".jpg";
 }
@@ -1025,6 +1114,8 @@ const WA_SEND_LABEL="Kirim ke WhatsApp";
 function waShareKey(){return $("waText").value+"|"+reports.map(r=>r.gi+"/"+r.bay).join(";")+"|"+$("tgl").value+"|"+$("ket").value}
 function resetWaSend(){const b=$("waSend");if(b&&!b.disabled)b.textContent=WA_SEND_LABEL}
 async function sendWa(){
+ // Tab Deklarasi: teks saja, langsung buka WhatsApp.
+ if(waTab==="dekl"){const t=$("deklText").value;try{await navigator.clipboard.writeText(t)}catch(e){}openWaText(t);return}
  const btn=$("waSend"),text=$("waText").value;
  try{await navigator.clipboard.writeText(text)}catch(e){}
  if(waShare&&waShare.key===waShareKey())return shareWaFiles(waShare);
@@ -1133,7 +1224,17 @@ function init(){
   if(inp.value===fromSheet)delete o[f];else o[f]=inp.value;
   if(!Object.keys(o).length)delete waVals[rep.key];
   $("waText").value=waText();syncUrl();
-  if(f==="pelanggan")refreshCust();
+  if(f==="pelanggan"){refreshCust();$("deklText").value=deklText()}
+ });
+ // Tab Laporan WA: Kondisi AHI / Deklarasi Gangguan.
+ document.querySelectorAll(".wa-tab").forEach(b=>b.onclick=()=>setWaTab(b.dataset.tab));
+ document.querySelectorAll("#deklFields [data-d]").forEach(inp=>{
+  inp.value=dekl[inp.dataset.d]||"";
+  inp.addEventListener("input",()=>{
+   const f=inp.dataset.d;if(inp.value.trim())dekl[f]=inp.value;else delete dekl[f];
+   try{sessionStorage.setItem("lg-dekl",JSON.stringify(dekl))}catch(e){}
+   $("deklText").value=deklText();
+  });
  });
  // Info per bay (Tgl HAR, Laptek, Pelanggan, SLD) dimuat terpisah; laporan AHI tidak menunggu ini.
  loadBayInfo().then(m=>{bayInfoNote="";waSig="";updateWa();refreshCust()})
@@ -1143,6 +1244,10 @@ function init(){
  $("waText").addEventListener("input",resetWaSend);
  $("period").addEventListener("change",e=>Loader.track(loadPeriod(e.target.value),"Memuat data AHI "+e.target.value+"…"));
  $("tgl").addEventListener("change",render);
+ ["dkTgl","dkJam"].forEach(id=>$(id).addEventListener("input",()=>$("deklText").value=deklText()));
+ // Jam: tandai merah bila tidak valid; saat selesai diketik dirapikan ke jj:mm.
+ $("dkJam").addEventListener("input",e=>{const v=e.target.value.trim();e.target.classList.toggle("bad",!!v&&!normJam(v))});
+ $("dkJam").addEventListener("blur",e=>{const n=normJam(e.target.value);if(n){e.target.value=n;e.target.classList.remove("bad")}});
  $("ket").addEventListener("input",()=>{clearTimeout(window.__kt);window.__kt=setTimeout(render,250)});
  $("printBtn").onclick=()=>window.print();
  $("pngBtn").onclick=savePng;
