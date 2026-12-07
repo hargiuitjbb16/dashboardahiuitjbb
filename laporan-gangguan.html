@@ -407,7 +407,7 @@ html[data-theme="dark"] .dlg-body td{border-color:var(--border-soft);color:var(-
       <div id="waFields"></div>
       <button class="wa-btn copy" type="button" id="waCopy">📋 Salin Teks</button>
       <button class="wa-btn send" type="button" id="waSend">Kirim ke WhatsApp</button>
-      <div class="wa-note">"Kirim ke WhatsApp" mengirim teks + gambar laporan: pilih <b>WhatsApp</b> di menu Bagikan, lalu pilih grupnya. Teks juga otomatis tersalin — bila keterangan gambar kosong, tinggal tempel (Ctrl+V).<br>Supaya gambar tetap tajam, aktifkan <b>HD</b> di WhatsApp sebelum kirim (tombol "HD" di atas pratinjau gambar).</div>
+      <div class="wa-note">"Kirim ke WhatsApp" mengirim teks + gambar laporan: pilih <b>WhatsApp</b> di menu Bagikan, lalu pilih grupnya. Teks juga otomatis tersalin — bila keterangan gambar kosong, tinggal tempel (Ctrl+V).<br>Supaya gambar tetap tajam (terutama gambar gabungan 2 bay yang panjang), aktifkan <b>HD</b> di WhatsApp sebelum kirim (tombol "HD" di atas pratinjau gambar).</div>
     </div>
   </div>
 </section>
@@ -958,8 +958,8 @@ function pngFileName(...reps){
  return`Laporan Gangguan ${what} ${tgl}`.replace(/[\\/:*?"<>|#]+/g,"-").replace(/\s+/g," ").trim()+".jpg";
 }
 // Gambar laporan → [{name,url(dataURL)}]. Dipakai tombol Simpan JPEG dan Kirim ke WhatsApp.
-// join=false → selalu satu gambar per bay (dipakai untuk WhatsApp: WA memperkecil gambar hingga sisi terpanjang
-// ±1600px, sehingga gambar gabungan yang panjang jadi buram; gambar per bay seukuran A4 tetap terbaca).
+// join=true (Simpan JPEG & Kirim WA): tepat 2 bay → 1 gambar. join=false → selalu satu gambar per bay.
+// Catatan: WA tanpa HD memperkecil gambar hingga sisi terpanjang ±1600px, jadi gambar gabungan perlu dikirim HD.
 async function renderPngs(join=true){
  const root=document.documentElement,out=[];
  const lib=await loadHtmlToImage();
@@ -1030,7 +1030,7 @@ async function sendWa(){
  if(waShare&&waShare.key===waShareKey())return shareWaFiles(waShare);
  btn.disabled=true;btn.textContent="Menyiapkan gambar…";
  try{
-  const imgs=await renderPngs(false);
+  const imgs=await renderPngs();
   const files=await Promise.all(imgs.map(async x=>new File([await (await fetch(x.url)).blob()],x.name,{type:"image/jpeg"})));
   waShare={key:waShareKey(),files,imgs};
  }catch(e){
