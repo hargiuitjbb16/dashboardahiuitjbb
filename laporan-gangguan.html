@@ -331,6 +331,8 @@ html.printing .kpi-num,html.printing .eq-score .n,html.printing .age,html.printi
 html.printing .badge{letter-spacing:.4px}
 html.printing .header{margin-bottom:8px;padding-bottom:8px}
 html.printing .bay-report.newpage{border-top:0;margin-top:0;padding-top:0}
+/* Bay (INC) satu halaman dengan bay TRF-nya: tanpa ganti halaman, dipisah garis putus-putus. */
+html.printing .bay-report.join{break-before:auto!important;margin-top:16px!important;padding-top:14px!important;border-top:2px dashed #b9c9da!important}
 </style>
 <link rel="stylesheet" href="theme.css">
 <style>
@@ -836,7 +838,7 @@ function bayReportHtml(rep,bi){
  ${kpiHtml(cards,list)}
  <div class="sec-head"><h2>Kondisi Peralatan</h2><div class="legend">${[5,4,3,2,1].map(k=>`<span><i style="background:var(--${CAT[k].k==="good"?"good-bg":CAT[k].k})"></i>${CAT[k].n}</span>`).join("")}<span><i style="background:var(--nodata)"></i>Tanpa Data</span></div></div>
  <section class="eq-grid">${cards.map((c,i)=>cardHtml(c,i,bi)).join("")}</section>
- <div class="cust-wrap" data-b="${bi}">${custHtml(rep)}</div>
+ ${reports[bi+1]?.joinPrev?"":`<div class="cust-wrap" data-b="${bi}">${custHtml(rep)}</div>`}
  </div>`;
 }
 
@@ -859,7 +861,7 @@ function parsePelanggan(text){
 }
 const TAG_CLS={VVIP:"vvip",VIP:"vip",PRIORITAS:"prio"};
 function custHtml(rep){
- const text=String(waValue(rep,"pelanggan")||"").trim();
+ const text=pelangganOf(rep);
  if(!text){
   const msg=BAYINFO.size?"Belum ada daftar pelanggan untuk bay ini di tab AHI PER BAY.":"Memuat daftar pelanggan…";
   return`<section class="cust cust-empty"><div class="cust-head"><h2>${svg("zap")}Pelanggan Terdampak</h2></div><div class="cust-none">${msg}</div></section>`;
@@ -872,6 +874,14 @@ function custHtml(rep){
   <div class="cust-grid">${groups.map(g=>`<div class="cust-col${/cadangan/i.test(g.title)?" alt":""}"><div class="cust-title">${esc(title(g.title))}<span>${g.items.length}</span></div>
    <ol>${g.items.map(i=>`<li><span class="cust-name">${esc(i.name)}</span>${i.tag?`<span class="tag ${TAG_CLS[i.tag]||"oth"}">${esc(i.tag==="PRIORITAS"?"Prioritas":i.tag)}</span>`:""}</li>`).join("")}</ol></div>`).join("")}</div>
  </section>`;
+}
+// TRF + (INC) satu halaman: pelanggannya sama, jadi daftar pelanggan ditulis sekali saja di bawah bay (INC)
+// (setelah kondisi peralatan kedua bay). Isi: pelanggan bay (INC), bila kosong pakai milik bay TRF-nya.
+function pelangganOf(rep){
+ const own=String(waValue(rep,"pelanggan")||"").trim();
+ if(own||!rep.joinPrev)return own;
+ const prev=reports[reports.indexOf(rep)-1];
+ return prev?String(waValue(prev,"pelanggan")||"").trim():"";
 }
 function refreshCust(){document.querySelectorAll(".cust-wrap").forEach(el=>{const rep=reports[+el.dataset.b];if(rep)el.innerHTML=custHtml(rep)})}
 // Tandai tombol "Tampilkan" bila pilihan bay di filter belum sama dengan yang sedang ditampilkan.
@@ -914,9 +924,26 @@ function autoFillDateTime(){
  if(!$("dkTgl").value)$("dkTgl").value=$("tgl").value||todayLocal();
  if(!$("dkJam").value)$("dkJam").value=nowHm();
 }
+// Bay TRF & sisi incoming-nya ("TRF#1 150/20KV" + "TRF#1 150/20KV (INC)") satu halaman cetak / satu gambar:
+// bay (INC) diletakkan tepat setelah bay TRF-nya dan ditandai joinPrev (tanpa ganti halaman).
+const incBase=bay=>{const m=String(bay).match(/^(.*?)\s*\(\s*INC\s*\)\s*$/i);return m?norm(m[1]).replace(/\s+/g,""):null};
+function joinIncBays(reps){
+ const base=r=>norm(r.bay).replace(/\s+/g,"");
+ const incOf=new Map();
+ reps.forEach(r=>{if(incBase(r.bay)!=null)return;const inc=reps.find(x=>x.gi===r.gi&&incBase(x.bay)===base(r)&&![...incOf.values()].includes(x));if(inc)incOf.set(r,inc)});
+ const paired=new Set(incOf.values()),out=[];
+ reps.forEach(r=>{
+  if(paired.has(r))return; // ditempatkan setelah bay TRF-nya
+  out.push(r);r.joinPrev=false;
+  const inc=incOf.get(r);if(inc){out.push(inc);inc.joinPrev=true}
+ });
+ return out;
+}
+// Kelompok halaman: [[indeks bay], …] — bay joinPrev ikut halaman bay sebelumnya.
+function pageGroups(){const g=[];reports.forEach((r,i)=>{if(i&&r.joinPrev)g[g.length-1].push(i);else g.push([i])});return g}
 function render(){
  updateHint();
- reports=applied.map(k=>{const[gi,bay]=k.split(SEP),list=rows.filter(r=>bayKey(r)===k);return{key:k,gi,bay,list,cards:buildCards(list)}});
+ reports=joinIncBays(applied.map(k=>{const[gi,bay]=k.split(SEP),list=rows.filter(r=>bayKey(r)===k);return{key:k,gi,bay,list,cards:buildCards(list)}}));
  if(reports.length)autoFillDateTime();
  syncUrl();
  $("printBtn").disabled=$("pngBtn").disabled=!reports.length;
@@ -947,12 +974,14 @@ function waBayBlock(rep){
  // Bullet warna sesuai kategori AHI: 1 Very Good & 2 Good 🟢, 3 Fair 🟠, 4 Poor 🔴, 5 Critical ⚫, tanpa data ⚪.
  const dot={1:"🟢",2:"🟢",3:"🟠",4:"🔴",5:"⚫"};
  const lines=cards.map(({c,label})=>c.worst?`${dot[c.worst]} ${label} : ${c.worst} (${CAT[c.worst].n})`:`⚪ ${label} : -`);
- const v=f=>String(waValue(rep,f)||"").trim();
+ const v=f=>f==="pelanggan"?pelangganOf(rep):String(waValue(rep,f)||"").trim();
+ // TRF yang diikuti bay (INC)-nya: daftar pelanggan ditulis sekali di blok (INC).
+ const skipCust=!!reports[reports.indexOf(rep)+1]?.joinPrev;
  // Isian banyak baris (mis. daftar pelanggan) ditulis di baris baru setelah label.
  // Judul & sub judul ditebalkan dengan format WhatsApp *teks* (emoji di luar tanda bintang).
  const field=(icon,label,f)=>{const s=v(f),head=`${icon?icon+" ":""}${waBold(label)}`;return s.includes("\n")?`${head} :\n${s}`:`${head} : ${s}`};
  // Tiap sub bagian dipisah satu baris kosong.
- return[waBold(`Bay ${rep.bay} ${shortGi(rep.gi)}`),"",...lines,"",field("🧑🏻‍🔧","TGL HAR TERAKHIR","har"),"",field("📝","LAPTEK","laptek"),"",field("","SLD","sld"),"",field("👤","DAFTAR PELANGGAN","pelanggan")].join("\n");
+ return[waBold(`Bay ${rep.bay} ${shortGi(rep.gi)}`),"",...lines,"",field("🧑🏻‍🔧","TGL HAR TERAKHIR","har"),"",field("📝","LAPTEK","laptek"),"",field("","SLD","sld"),...(skipCust?[]:["",field("👤","DAFTAR PELANGGAN","pelanggan")])].join("\n");
 }
 // Tebal di WhatsApp: *teks*. Spasi di tepi dibuang karena WhatsApp tidak menebalkan "* teks *".
 function waBold(s){s=String(s).trim();return s?`*${s}*`:""}
@@ -1029,7 +1058,7 @@ function fitPrint(){
  // Cetak selalu tema terang (hemat tinta); tema semula dikembalikan di unfitPrint.
  root.dataset.themeBeforePrint=root.getAttribute("data-theme")||"";
  root.setAttribute("data-theme","light");
- document.querySelectorAll(".bay-report").forEach((el,i)=>el.classList.toggle("newpage",i>0));
+ document.querySelectorAll(".bay-report").forEach((el,i)=>{const j=!!reports[i]?.joinPrev;el.classList.toggle("newpage",i>0&&!j);el.classList.toggle("join",i>0&&j)});
  // Kartu dibagi ke 3 kolom (tiap kartu ke kolom terpendek). Kartu rencana beberapa fasa yang tinggi dijadikan
  // selebar halaman (rencana per fasa berdampingan), lalu kartu disusun ulang di sekitarnya.
  const contentH=e=>{const top=e.getBoundingClientRect().top;return Math.max(...[...e.children].map(c=>c.getBoundingClientRect().bottom))-top};
@@ -1053,9 +1082,13 @@ function fitPrint(){
  // Bay yang masih lebih tinggi dari 1 halaman diperkecil seperlunya (paling kecil 80%).
  // Tinggi isi A4 = 297mm - margin 2×8mm - pita atas/bawah bingkai (lihat .pw-top/.pw-bot).
  const pageH=(297-16)/25.4*96-56-32-6,cell=document.querySelector(".pwrap>tbody td");
- document.querySelectorAll(".bay-report").forEach((el,i)=>{
-  const r=el.getBoundingClientRect(),avail=pageH-(i===0&&cell?r.top-cell.getBoundingClientRect().top:0);
-  if(r.height>avail)el.style.zoom=Math.max(.8,avail/r.height).toFixed(3);
+ // Satu halaman berisi TRF + (INC): keduanya diperkecil dengan faktor sama (paling kecil 60%).
+ const bayEls=[...document.querySelectorAll(".bay-report")];
+ pageGroups().forEach(grp=>{
+  const els=grp.map(i=>bayEls[i]).filter(Boolean);if(!els.length)return;
+  const top=els[0].getBoundingClientRect().top,h=els[els.length-1].getBoundingClientRect().bottom-top;
+  const avail=pageH-(grp[0]===0&&cell?top-cell.getBoundingClientRect().top:0);
+  if(h>avail){const z=Math.max(els.length>1?.6:.8,avail/h).toFixed(3);els.forEach(el=>el.style.zoom=z)}
  });
  $("pfDate").textContent="Dicetak "+new Date().toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});
 }
@@ -1065,7 +1098,7 @@ function unfitPrint(){
  root.classList.remove("printing");
  const t=root.dataset.themeBeforePrint;delete root.dataset.themeBeforePrint;
  if(t)root.setAttribute("data-theme",t);else root.removeAttribute("data-theme");
- document.querySelectorAll(".bay-report").forEach(el=>{el.classList.remove("newpage");el.style.zoom=""});
+ document.querySelectorAll(".bay-report").forEach(el=>{el.classList.remove("newpage","join");el.style.zoom=""});
  document.querySelectorAll(".eq.tall,.eq.wide").forEach(e=>{e.classList.remove("tall","wide");e.style.removeProperty("--pgn")});
  document.querySelectorAll(".cust-grid").forEach(g=>g.style.removeProperty("--cg"));
  document.querySelectorAll(".cust ol").forEach(o=>{o.style.removeProperty("--oc");o.style.removeProperty("--or")});
@@ -1103,8 +1136,9 @@ async function renderPngs(join=true){
   await swapLogos(swapped);
   const bays=[...document.querySelectorAll(".bay-report")];
   // Tepat 2 bay → digabung jadi 1 gambar (judul & bingkai sekali, bay disusun atas-bawah, tanpa diperkecil).
-  const groups=join&&bays.length===2?[[0,1]]:bays.map((_,i)=>[i]);
-  if(groups[0].length>1)bays.forEach(b=>{b.style.zoom="";b.classList.add("png-join")});
+  // TRF + (INC) selalu 1 gambar (juga saat join=false).
+  const groups=join&&bays.length===2?[[0,1]]:pageGroups();
+  groups.forEach(g=>{if(g.length>1)g.forEach(i=>{bays[i].style.zoom="";bays[i].classList.add("png-join")})});
   for(const [gi,grp] of groups.entries()){
    bays.forEach((b,j)=>b.classList.toggle("png-hide",!grp.includes(j)));
    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
