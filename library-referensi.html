@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sumber Data — DASHBOARD AHI UIT JBB</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8fc;color:#142b4a;font-family:Inter,Segoe UI,Arial,sans-serif;font-size:13px}
+.app{display:flex;min-height:100vh}
+.sidebar{width:205px;background:#fff;border-right:1px solid #e3eaf2;position:fixed;left:0;top:0;bottom:0;padding:10px 8px;z-index:20}
+.logo{height:57px;display:flex;align-items:center;gap:7px;border-bottom:1px solid #edf1f6;margin-bottom:7px;padding:4px 1px 10px;overflow:hidden}
+.logo img:first-child{width:70px;height:35px;object-fit:contain}
+.logo img:last-child{width:105px;height:34px;object-fit:contain}
+.nav a{display:block;padding:10px 12px;border-radius:8px;color:#24415f;text-decoration:none;margin:2px 0}
+.nav a:hover{background:#f2f7fc}
+.nav a.active{background:#e8f1fd;color:#0873d1;font-weight:700}
+.side-date{position:absolute;bottom:18px;left:8px;right:8px;border:1px solid #dfe7ef;background:#f8fafc;border-radius:8px;padding:10px}
+.side-date small{display:block;color:#65758a}
+.side-date b{display:block;margin-top:3px}
+main{margin-left:205px;width:calc(100% - 205px);padding:10px 18px 28px}
+.header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #dde6ef;padding-bottom:10px;gap:10px}
+.brand h1{margin:0;font-size:25px;letter-spacing:-.5px}
+.brand p{margin:4px 0 0;color:#60748c}
+.actions{display:flex;gap:8px;align-items:center}
+.btn{border:1px solid #0d77db;background:#fff;color:#066bc5;border-radius:8px;padding:9px 13px;cursor:pointer;font:inherit;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.btn.primary{background:#0877d1;color:#fff;border-color:#0877d1}
+.btn.sm{padding:5px 9px;font-size:11px;border-radius:7px}
+.btn:disabled{opacity:.55;cursor:wait}
+.toolbar{display:flex;gap:10px;align-items:center;margin:12px 0;flex-wrap:wrap}
+.search{flex:1;min-width:220px;height:34px;border:1px solid #d2ddea;border-radius:8px;padding:0 11px;font:inherit;background:#fff;color:#173452}
+.summary{font-size:11px;color:#60748c}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.kpi{background:#fff;border:1px solid #dce6f0;border-radius:9px;padding:10px}
+.kpi small{font-size:9px;color:#53677e;font-weight:700;text-transform:uppercase}
+.kpi .num{font-size:24px;font-weight:800;margin-top:2px}
+.group{background:#fff;border:1px solid #dce6f0;border-radius:10px;padding:12px;margin-bottom:12px}
+.group-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.group-title{font-size:15px;font-weight:800;color:#17324f}
+.group-title span{font-size:10px;font-weight:500;color:#8a99aa;margin-left:6px}
+.group-desc{font-size:11px;color:#60748c;margin:-4px 0 8px}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{background:#eef4fa;color:#24415f;text-align:left;padding:7px 8px;border-bottom:1px solid #dce6f0;white-space:nowrap;font-size:10px;text-transform:uppercase;letter-spacing:.2px}
+td{padding:8px;border-bottom:1px solid #edf1f5;vertical-align:top;color:#38516d}
+tr:last-child td{border-bottom:0}
+td.name b{display:block;color:#17324f}
+td.name small{color:#7a8ca1}
+.badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:9.5px;font-weight:800;white-space:nowrap}
+.badge.sheet{background:#e6f6ee;color:#14804e}
+.badge.csv{background:#eef2ff;color:#4153b5}
+.badge.doc{background:#fff4e5;color:#b25e00}
+.src{font-family:Consolas,monospace;font-size:10.5px;color:#4b6380;word-break:break-all}
+.links{display:flex;gap:5px;flex-wrap:wrap}
+.st{font-size:11px;font-weight:700;white-space:nowrap}
+.st.ok{color:#14804e}.st.err{color:#c62828}.st.wait{color:#8a99aa}
+.empty{padding:30px;text-align:center;color:#8a99aa;background:#fff;border:1px dashed #dce6f0;border-radius:10px}
+.note{font-size:11px;color:#60748c;margin-top:6px;line-height:1.5}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.sidebar{position:relative;width:100%;height:auto}.side-date{position:static;margin-top:10px}main{margin-left:0;width:100%;padding:10px 16px}.app{display:block}.header{flex-direction:column}}
+html[data-theme="dark"] .search{background:var(--surface-2);color:var(--text);border-color:var(--border)}
+html[data-theme="dark"] .kpi,html[data-theme="dark"] .group{background:var(--surface);border-color:var(--border)}
+html[data-theme="dark"] .kpi small,html[data-theme="dark"] .summary,html[data-theme="dark"] .group-desc,html[data-theme="dark"] .note,html[data-theme="dark"] td.name small{color:var(--muted)}
+html[data-theme="dark"] .group-title,html[data-theme="dark"] td.name b,html[data-theme="dark"] .kpi .num{color:var(--text)}
+html[data-theme="dark"] th{background:var(--surface-2);color:var(--text-2);border-color:var(--border)}
+html[data-theme="dark"] td{color:var(--text-2);border-color:var(--border-soft)}
+html[data-theme="dark"] .src{color:var(--muted)}
+html[data-theme="dark"] .empty{background:var(--surface);border-color:var(--border)}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo"><img src="pln-logo.webp" alt="PLN"><img src="danantara.png" alt="Danantara"></div>
+  <nav class="nav">
+    <a>Dashboard</a>
+    <a href="index.html">AHI Power Inspect</a>
+    <a href="trend-inspection.html">Trend Inspection</a>
+    <a href="ahi-evaluasi.html">AHI Evaluasi</a>
+    <a>Data Aset</a>
+    <a href="laporan-gangguan.html">Laporan</a>
+    <a class="active" href="library-referensi.html">Sumber Data</a>
+  </nav>
+  <div class="side-date"><small>Isi Halaman</small><b>Daftar sumber data</b></div>
+</aside>
+<main>
+<header class="header">
+  <div class="brand"><h1>DASHBOARD AHI UIT JBB</h1><p>Sumber Data – Referensi Data Setiap Halaman</p></div>
+  <div class="actions"><button class="btn primary" id="checkAll" type="button">⟳ Cek Semua Koneksi</button></div>
+</header>
+
+<section class="kpis" id="kpis"></section>
+<div class="toolbar">
+  <input class="search" id="search" type="search" placeholder="Cari halaman / peralatan / nama sheet / ID spreadsheet...">
+  <span class="summary" id="summary"></span>
+</div>
+<div id="groups"></div>
+<p class="note">"Cek Koneksi" mengunduh CSV yang sama dengan yang dibaca dashboard, lalu menghitung barisnya — kalau gagal, biasanya sheet belum dibagikan "Siapa saja yang memiliki link" atau gid/nama sheet berubah.
+Daftar ini disusun dari alamat data di kode tiap halaman; bila sumber data di halaman lain diganti, perbarui juga daftar <code>SOURCES</code> di file ini.</p>
+</main>
+</div>
+
+<script>
+// ===== Daftar sumber data per halaman =====
+// type: sheet (Google Sheet, dibaca sebagai CSV), csv (file CSV di repository), doc (dokumen acuan).
+// csv = alamat yang benar-benar dibaca dashboard; open = alamat untuk dibuka di browser.
+const gs=(id,gid)=>({csv:`https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`,open:`https://docs.google.com/spreadsheets/d/${id}/edit#gid=${gid}`,id});
+const gsName=(id,sheet)=>({csv:`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheet)}`,open:`https://docs.google.com/spreadsheets/d/${id}/edit`,id,sheet});
+const EVAL=gs("1wpEHgGrKX2c_jnoeistUhKnyIyYyzr-sQsLIMtUqmaE","859654717");
+const SOURCES=[
+ {page:"AHI Power Inspect",href:"index.html",desc:"Rekap AHI seluruh peralatan utama gardu induk (KPI, AHI per jenis peralatan, umur aset, pemicu AHI).",items:[
+  {name:"Monitoring AHI",use:"Data utama halaman (upload CSV ke folder data/ di repository)",type:"csv",csv:"data/Monitoring-AHI.csv",open:"data/Monitoring-AHI.csv"},
+  {name:"Monitoring AHI (cadangan GitHub)",use:"Dipakai otomatis bila file lokal gagal dibaca",type:"csv",csv:"https://raw.githubusercontent.com/hargiuitjbb16/dashboardahiuitjbb/refs/heads/main/data/Monitoring-AHI.csv",open:"https://raw.githubusercontent.com/hargiuitjbb16/dashboardahiuitjbb/refs/heads/main/data/Monitoring-AHI.csv"}
+ ]},
+ {page:"Trend Inspection",href:"trend-inspection.html",desc:"Trending hasil pengujian per peralatan — satu Google Sheet NORM AHI per tab.",items:[
+  {name:"NORM AHI PMT",use:"Tab PMT",type:"sheet",tab:"pmt",...gs("1P5kQZooTtNcgjEkMET-pqqmSkJQ9XWnnBxqIf3KAZXw","1202083824")},
+  {name:"TRAFO – Active Part",use:"Tab TRAFO › Active Part",type:"sheet",tab:"trafo-ap",...gs("1efh58Xg4EsMZPM4OfMgqvANURYWCzA36eAS-qjiNX4o","1974034425")},
+  {name:"TRAFO – DGA",use:"Tab TRAFO › DGA",type:"sheet",tab:"trafo-dga",...gs("1vzzwvsrkg1wfKp7O0jzyPSDn0J0E4f_BLnDU6Qwfweo","0")},
+  {name:"TRAFO – Karakteristik Minyak",use:"Tab TRAFO › Karakteristik",type:"sheet",tab:"trafo-kar",...gs("1vzzwvsrkg1wfKp7O0jzyPSDn0J0E4f_BLnDU6Qwfweo","1176522763")},
+  {name:"TRAFO – Furan",use:"Tab TRAFO › Furan",type:"sheet",tab:"trafo-furan",...gs("1vzzwvsrkg1wfKp7O0jzyPSDn0J0E4f_BLnDU6Qwfweo","856162067")},
+  {name:"NORM AHI CT",use:"Tab CT",type:"sheet",tab:"ct",...gs("1BFlYecP0qpbC14wadP_UGC7Y3lSBEjByN2oIwKhIOcw","790904160")},
+  {name:"NORM AHI CVT/PT",use:"Tab CVT/PT (sheet \"PT\")",type:"sheet",tab:"pt",...gsName("1bRAHSBiEj3pGEX6toISCD_kSH9rkSLPdQTxS3HWG5L0","PT")},
+  {name:"PMS",use:"Tab PMS (sheet \"PMS\")",type:"sheet",tab:"pms",...gsName("1faS4sfp9QTfHoghWaxz0nvk7fVbewM1TJ5JsVmdyKus","PMS")},
+  {name:"NORM AHI LA",use:"Tab LA (sheet \"LA\")",type:"sheet",tab:"la",...gs("1tyktWGJPo84c7cRHwm3oqpYDcgnivix___-h3Biyet0","1072738875")},
+  {name:"AHI Evaluasi",use:"Ringkasan AHI terakhir per jenis peralatan di semua tab",type:"sheet",...EVAL}
+ ]},
+ {page:"AHI Evaluasi",href:"ahi-evaluasi.html",desc:"Evaluasi AHI bulanan (AHI Final & parameter pemicu per bulan).",items:[
+  {name:"AHI Evaluasi",use:"Data utama halaman",type:"sheet",...EVAL}
+ ]},
+ {page:"Laporan Gangguan",href:"laporan-gangguan.html",desc:"Laporan kondisi peralatan per bay & teks laporan WA grup.",items:[
+  {name:"AHI Evaluasi",use:"Kondisi AHI peralatan per bay",type:"sheet",...EVAL},
+  {name:"AHI Evaluasi – Info per Bay",use:"Isian TGL HAR, LAPTEK, SLD, daftar pelanggan per bay",type:"sheet",...gs("1wpEHgGrKX2c_jnoeistUhKnyIyYyzr-sQsLIMtUqmaE","1036448998")}
+ ]},
+ {page:"Dokumen Acuan",desc:"Acuan batas kategori AHI yang dipakai untuk klasifikasi & AI Insight.",items:[
+  {name:"Dokumen Panduan Perhitungan Skor AHI 2024",use:"Batas kategori Critical/Poor/Fair/Good/Very Good per parameter (PMT, CT, CVT/PT, PMS, TRAFO, LA)",type:"doc"}
+ ]}
+];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TYPE_LABEL={sheet:"Google Sheet",csv:"File CSV",doc:"Dokumen"};
+const status=new Map(); // csv url → {state:'wait'|'ok'|'err', text}
+
+function allItems(){return SOURCES.flatMap(g=>g.items.map(it=>({...it,page:g.page})))}
+function uniqueCsv(){return[...new Set(allItems().map(i=>i.csv).filter(Boolean))]}
+
+function renderKpis(){
+ const items=allItems(),sheets=new Set(items.filter(i=>i.type==="sheet").map(i=>i.csv));
+ const files=new Set(items.filter(i=>i.id).map(i=>i.id));
+ const checked=[...status.values()].filter(s=>s.state!=="wait"),ok=checked.filter(s=>s.state==="ok").length;
+ const k=[["Halaman",SOURCES.filter(g=>g.href).length],["Sheet / Tab Data",sheets.size],["File Spreadsheet",files.size],["Koneksi OK",checked.length?`${ok}/${uniqueCsv().length}`:"–"]];
+ $("kpis").innerHTML=k.map(([l,n])=>`<div class="kpi"><small>${l}</small><div class="num">${n}</div></div>`).join("");
+}
+function stCell(it){
+ if(!it.csv)return'<span class="st wait">–</span>';
+ const s=status.get(it.csv);
+ if(!s)return`<button class="btn sm" type="button" data-check="${esc(it.csv)}">Cek</button>`;
+ return`<span class="st ${s.state}">${esc(s.text)}</span>`;
+}
+function render(){
+ const q=$("search").value.trim().toLowerCase();
+ let shown=0;
+ const html=SOURCES.map(g=>{
+  const rows=g.items.filter(it=>!q||[g.page,it.name,it.use,it.id,it.sheet,it.csv,TYPE_LABEL[it.type]].join(" ").toLowerCase().includes(q));
+  if(!rows.length)return"";
+  shown+=rows.length;
+  const pageLink=g.href?`<a class="btn sm" href="${g.href}">Buka Halaman ↗</a>`:"";
+  return`<section class="group"><div class="group-head"><div class="group-title">${esc(g.page)}<span>${rows.length} sumber</span></div>${pageLink}</div>
+  <div class="group-desc">${esc(g.desc)}</div>
+  <div class="table-wrap"><table><thead><tr><th>Sumber</th><th>Jenis</th><th>Dipakai untuk</th><th>Alamat data</th><th>Status</th><th>Tautan</th></tr></thead><tbody>
+  ${rows.map(it=>{
+   const tabLink=it.tab?`<a class="btn sm" href="trend-inspection.html?tab=${it.tab}">Tab</a>`:"";
+   const open=it.open?`<a class="btn sm" href="${esc(it.open)}" target="_blank" rel="noopener">${it.type==="sheet"?"Buka Sheet":"Buka"}</a>`:"";
+   const copy=it.csv?`<button class="btn sm" type="button" data-copy="${esc(it.csv)}">Salin URL</button>`:"";
+   const addr=it.id?`ID: ${esc(it.id)}<br>${it.sheet?`Sheet: ${esc(it.sheet)}`:`gid: ${esc(it.csv.split("gid=")[1])}`}`:(it.csv?esc(it.csv):"Dokumen PDF internal");
+   return`<tr><td class="name"><b>${esc(it.name)}</b></td><td><span class="badge ${it.type}">${TYPE_LABEL[it.type]}</span></td><td>${esc(it.use)}</td><td class="src">${addr}</td><td>${stCell(it)}</td><td><div class="links">${open}${tabLink}${copy}</div></td></tr>`;
+  }).join("")}
+  </tbody></table></div></section>`;
+ }).join("");
+ $("groups").innerHTML=html||'<div class="empty">Tidak ada sumber data yang cocok dengan pencarian.</div>';
+ $("summary").textContent=`${shown} sumber ditampilkan`;
+ renderKpis();
+}
+
+async function check(url){
+ status.set(url,{state:"wait",text:"Mengecek…"});render();
+ try{
+  const r=await fetch(url+(url.includes("?")?"&":"?")+"_t="+Date.now(),{cache:"no-store"});
+  if(!r.ok)throw Error("HTTP "+r.status);
+  const t=await r.text();
+  if(/^\s*<(!doctype|html)/i.test(t))throw Error("bukan CSV (sheet belum publik?)");
+  const lines=t.split(/\r?\n/).filter(l=>l.replace(/[,;"\s]/g,"")).length;
+  status.set(url,{state:"ok",text:`✓ OK • ${Math.max(0,lines-1).toLocaleString("id-ID")} baris`});
+ }catch(e){status.set(url,{state:"err",text:"✗ Gagal • "+(e.message||e)})}
+ render();
+}
+
+$("search").addEventListener("input",render);
+$("groups").addEventListener("click",async e=>{
+ const c=e.target.closest("[data-check]");if(c){check(c.dataset.check);return}
+ const cp=e.target.closest("[data-copy]");
+ if(cp){
+  const u=new URL(cp.dataset.copy,location.href).href;
+  try{await navigator.clipboard.writeText(u);cp.textContent="✓ Tersalin"}catch(_){prompt("Salin URL:",u)}
+  setTimeout(()=>cp.textContent="Salin URL",1500);
+ }
+});
+$("checkAll").onclick=async()=>{
+ const b=$("checkAll");b.disabled=true;b.textContent="⏳ Mengecek…";
+ await Promise.all(uniqueCsv().map(check));
+ b.disabled=false;b.textContent="⟳ Cek Semua Koneksi";
+};
+render();
+</script>
+</body>
+</html>

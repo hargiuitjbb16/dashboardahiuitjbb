@@ -382,6 +382,7 @@ html[data-theme="dark"] .dlg-body td{border-color:var(--border-soft);color:var(-
     <a>Data Aset</a>
     <a class="trend">Laporan</a>
     <a class="sub active-sub" href="laporan-gangguan.html">Laporan Gangguan</a>
+    <a href="library-referensi.html">Sumber Data</a>
   </nav>
   <div class="side-date"><small>Sumber Data</small><b id="sideDate">AHI Evaluasi</b></div>
 </aside>
@@ -908,11 +909,14 @@ function waBayBlock(rep){
  const lines=cards.map(({c,label})=>c.worst?`${dot[c.worst]} ${label} : ${c.worst} (${CAT[c.worst].n})`:`⚪ ${label} : -`);
  const v=f=>String(waValue(rep,f)||"").trim();
  // Isian banyak baris (mis. daftar pelanggan) ditulis di baris baru setelah label.
- const field=(label,f)=>{const s=v(f);return s.includes("\n")?`${label} :\n${s}`:`${label} : ${s}`};
+ // Judul & sub judul ditebalkan dengan format WhatsApp *teks* (emoji di luar tanda bintang).
+ const field=(icon,label,f)=>{const s=v(f),head=`${icon?icon+" ":""}${waBold(label)}`;return s.includes("\n")?`${head} :\n${s}`:`${head} : ${s}`};
  // Tiap sub bagian dipisah satu baris kosong.
- return[`Bay ${rep.bay} ${shortGi(rep.gi)}`,"",...lines,"",field("🧑🏻‍🔧 TGL HAR TERAKHIR","har"),"",field("📝 LAPTEK","laptek"),"",field("SLD","sld"),"",field("👤 DAFTAR PELANGGAN","pelanggan")].join("\n");
+ return[waBold(`Bay ${rep.bay} ${shortGi(rep.gi)}`),"",...lines,"",field("🧑🏻‍🔧","TGL HAR TERAKHIR","har"),"",field("📝","LAPTEK","laptek"),"",field("","SLD","sld"),"",field("👤","DAFTAR PELANGGAN","pelanggan")].join("\n");
 }
-function waText(){return"📊 KONDISI PERALATAN (AHI TERAKHIR)\n"+reports.map(waBayBlock).join("\n\n")}
+// Tebal di WhatsApp: *teks*. Spasi di tepi dibuang karena WhatsApp tidak menebalkan "* teks *".
+function waBold(s){s=String(s).trim();return s?`*${s}*`:""}
+function waText(){return"📊 "+waBold("KONDISI PERALATAN (AHI TERAKHIR)")+"\n"+reports.map(waBayBlock).join("\n\n")}
 // ---------- Deklarasi Gangguan (tab 2 Laporan WA Grup) ----------
 // Isian disimpan di sessionStorage (bertahan selama tab browser terbuka). Isian kosong → teks standar DEKL_DEF.
 const DEKL_DEF={kepada:"SRM Pemeliharaan UIT JBB",subsistem:"-",indikasi:"Masih Dalam Konfirmasi",dampak:"Beban Padam Masih Dalam Konfirmasi",penyebab:"Masih Dalam Proses Investigasi",penormalan:"Masih Dalam Proses Investigasi"};
@@ -937,10 +941,10 @@ function deklText(){
  })));
  vip.sort((a,b)=>(a.tag==="VVIP"?0:1)-(b.tag==="VVIP"?0:1));
  return[`Yth. ${deklVal("kepada")},`,"","Izin melaporkan gangguan sebagai berikut:","",
-  "Kejadian:",`${jam?`Pada pukul ${jam} WIB tanggal ${tgl}`:`Pada tanggal ${tgl}`}, terjadi gangguan pada ${lokasi}`,"",
-  `Subsistem : ${deklVal("subsistem")}`,"",
-  "Indikasi:",deklVal("indikasi"),"","Dampak:",deklVal("dampak"),"","Penyebab:",deklVal("penyebab"),"","Penormalan:",deklVal("penormalan"),"",
-  "Pelanggan VVIP/VIP:",...(vip.length?vip.map(i=>`- ${i.name} [${i.tag}]`):["- Tidak ada"]),"",
+  waBold("Kejadian:"),`${jam?`Pada pukul ${jam} WIB tanggal ${tgl}`:`Pada tanggal ${tgl}`}, terjadi gangguan pada ${lokasi}`,"",
+  `${waBold("Subsistem")} : ${deklVal("subsistem")}`,"",
+  waBold("Indikasi:"),deklVal("indikasi"),"",waBold("Dampak:"),deklVal("dampak"),"",waBold("Penyebab:"),deklVal("penyebab"),"",waBold("Penormalan:"),deklVal("penormalan"),"",
+  waBold("Pelanggan VVIP/VIP:"),...(vip.length?vip.map(i=>`- ${i.name} [${i.tag}]`):["- Tidak ada"]),"",
   "Demikian kami sampaikan. Mohon maaf atas gangguan yang terjadi dan mohon arahan lebih lanjut.","","Terima kasih."].join("\n");
 }
 let waTab="ahi";

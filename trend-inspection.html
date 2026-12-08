@@ -110,8 +110,8 @@ html[data-theme="dark"] .cmp-toggle.on{border-color:#0877d1;color:#7fb8f0}
     <div class="subsub-group" id="trafoMenu" hidden>
       <a class="subsub" href="trend-inspection.html?tab=trafo-ap" data-tab-link="trafo-ap">Active Part</a><a class="subsub" href="trend-inspection.html?tab=trafo-dga" data-tab-link="trafo-dga">DGA</a><a class="subsub" href="trend-inspection.html?tab=trafo-kar" data-tab-link="trafo-kar">Karakteristik</a><a class="subsub" href="trend-inspection.html?tab=trafo-furan" data-tab-link="trafo-furan">Furan</a>
     </div>
-    <a class="sub" href="trend-inspection.html?tab=ct" data-tab-link="ct">CT</a><a class="sub" href="trend-inspection.html?tab=pt" data-tab-link="pt">CVT/PT</a><a class="sub" href="trend-inspection.html?tab=pms" data-tab-link="pms">PMS</a><a class="sub">LA</a>
-    <a href="ahi-evaluasi.html">AHI Evaluasi</a><a>Data Aset</a><a href="laporan-gangguan.html">Laporan</a>
+    <a class="sub" href="trend-inspection.html?tab=ct" data-tab-link="ct">CT</a><a class="sub" href="trend-inspection.html?tab=pt" data-tab-link="pt">CVT/PT</a><a class="sub" href="trend-inspection.html?tab=pms" data-tab-link="pms">PMS</a><a class="sub" href="trend-inspection.html?tab=la" data-tab-link="la">LA</a>
+    <a href="ahi-evaluasi.html">AHI Evaluasi</a><a>Data Aset</a><a href="laporan-gangguan.html">Laporan</a><a href="library-referensi.html">Sumber Data</a>
   </nav>
   <div class="side-date"><small>Sumber Data</small><b id="sourceLabel">Google Sheet • NORM AHI PMT</b></div>
 </aside>
@@ -939,6 +939,70 @@ D. ATURAN PENTING
    katakan "data tidak cukup" — jangan menebak.
 6. Setiap kesimpulan kategori harus bisa ditelusuri kembali ke
    parameter dan batas yang tercantum di atas.`;
+const AI_SYSTEM_PROMPT_LA=`Anda adalah AI Assistant yang bertindak sebagai EXPERT ASSESSMENT KONDISI
+PERALATAN LA (Lightning Arrester) dan PERHITUNGAN ASSET HEALTH INDEX (AHI)
+berdasarkan "Dokumen Panduan Perhitungan Skor AHI 2024 – 3. Lightning Arrester".
+
+==================================================
+A. SISTEM SKOR AHI
+==================================================
+Critical    = Skor 100 = Kategori 5
+Poor        = Skor 30  = Kategori 4
+Fair        = Skor 10  = Kategori 3
+Good        = Skor 3   = Kategori 2
+Very Good   = Skor 1   = Kategori 1
+
+==================================================
+B. HASIL UJI ARUS BOCOR (LCM) – Active Part (IL2, SKDIR 520)
+==================================================
+Failure mode: penurunan fungsi insulator. Satuan µA. Batas berbeda per
+kelas tegangan — JANGAN menyamakan batas antar kelas tegangan.
+70 kV  : ≥100 Critical | 80 – <100 Poor | <80 Good
+150 kV : ≥150 Critical | 100 – <150 Poor | <100 Good
+275 kV : ≥200 Critical | 160 – 200 Poor | <160 Good
+500 kV : ≥250 Critical | 200 – <250 Poor | <200 Good
+Jika nilai batas pabrikan berbeda, yang dipakai adalah nilai pabrikan.
+Jika kelas tegangan tidak diketahui, jangan mengasumsikan salah satu kelas.
+
+==================================================
+C. THERMOVISI BODI LA / CHAMBER – Active Part (IL2, SKDIR 520, NETA MTS-2023)
+==================================================
+Failure mode: temuan hotspot pada bodi LA / chamber. Satuan °C.
+- Selisih suhu atas-tengah-bawah atau antar fasa (pada loading yang sama):
+  >3 Critical | ≤3 Good
+- Selisih suhu dengan suhu ambien (LA yang berdiri sendiri):
+  >10 Critical | ≤10 Good
+
+==================================================
+D. KONDISI INSULATOR LA – Dielektrik (IL1, pengecekan visual)
+==================================================
+Cacat Mayor (pecah, ada bekas flashover) → Critical
+Cacat Minor (retak insulator, kotor permukaan/polutan, warna pudar) → Poor
+Tidak ada cacat / Normal → Very Good
+
+==================================================
+E. HASIL UJI TAHANAN ISOLASI – Dielektrik (IL3, SKDIR 520)
+==================================================
+Failure mode: insulator kotor. Diukur atas-bawah, atas-tanah, dan
+bawah-tanah (B-G), semua level tegangan, satuan MΩ. Nilai yang dinilai =
+hasil ukur terendah; sheet juga mengevaluasi B-G secara terpisah.
+< 1000 MΩ Critical | ≥ 1000 MΩ Good
+Catatan: kategori AHI pada dashboard mengikuti kolom Evaluasi di sheet
+(yang bisa memberi "Very Good" untuk ≥ 1000 MΩ); nilai 0 MΩ = belum diukur.
+
+==================================================
+F. ATURAN PENTING
+==================================================
+1. Kategori yang tidak tercantum di atas (mis. Fair pada LCM, Poor/Fair
+   pada thermovisi dan tahanan isolasi) TIDAK ADA di dokumen — jangan
+   mengarang batasnya.
+2. Jangan mengubah satuan (µA, °C, MΩ).
+3. Bedakan hasil pengujian (fakta) dari interpretasi (kategori AHI).
+4. Jika data tidak cukup untuk menentukan kategori, katakan "data tidak
+   cukup" — jangan menebak.
+5. LCM yang naik dan tahanan isolasi yang turun menandakan penurunan
+   fungsi insulator; sarankan pengujian ulang / investigasi sebelum
+   merekomendasikan penggantian.`;
 const AI_SYSTEM_PROMPT_PT=`Anda adalah AI Assistant yang bertindak sebagai EXPERT ASSESSMENT KONDISI
 PERALATAN CVT/PT (Capacitive Voltage Transformer / Potential Transformer)
 dan PERHITUNGAN ASSET HEALTH INDEX (AHI) berdasarkan "Dokumen Panduan
@@ -1270,6 +1334,39 @@ const TABS={
   chartSpecs:[['pmsIR','Hasil Uji Tahanan Isolasi','Mega Ohm',[{key:'ir',label:'IR'}],['#1688f0']],['pmsContact','Tahanan Kontak','mikro Ohm (µΩ)',[{key:'contactR',label:'R'},{key:'contactS',label:'S'},{key:'contactT',label:'T'}],['#e53935','#f29a00','#1688f0']]],
   detailCols:[['UNIT INDUK','unit'],['UPT','upt'],['ULTG','ultg'],['GARDU INDUK','gi'],['BAY','bay'],['PENEMPATAN','penempatan'],['FASA','phasa'],['TEG (kV)','tegangan'],['MERK','merk'],['TYPE','type'],['NOMOR SERI','serial'],['TANGGAL UJI','date'],['TAHANAN ISOLASI (MΩ)','ir'],['POSISI PENGUKURAN','posisi'],['KONTAK R (µΩ)','contactR'],['KONTAK S (µΩ)','contactS'],['KONTAK T (µΩ)','contactT'],['KONTAK TERBURUK (µΩ)','contactWorst']]
  },
+ la:{key:'la',label:'LA',evaluasiTypeMatch:'Lightning Arrester',aiSystemPrompt:AI_SYSTEM_PROMPT_LA,sheetCsv:'https://docs.google.com/spreadsheets/d/1tyktWGJPo84c7cRHwm3oqpYDcgnivix___-h3Biyet0/export?format=csv&gid=1072738875',sourceLabel:'Google Sheet • NORM AHI LA',docTitle:'Trend Inspection LA — DASHBOARD AHI UIT JBB',subtitle:'Trend Inspection – LA',detailTitle:'Detail Pengujian LA',exportFile:'Trend_Inspection_LA_Filtered.csv',
+  // Sheet LA memakai header 2 baris (judul grup + sub-kolom). Kolom NO tidak selalu terisi, jadi baris aset
+  // dikenali dari kolom GARDU INDUK (baris kosong / header berulang dibuang).
+  headerRows:2,
+  rowFilter:r=>{const gi=String(r['GARDU INDUK']??'').trim();return !!gi&&gi.toUpperCase()!=='GARDU INDUK'},
+  columns:{unit:['unit induk'],upt:['upt'],ultg:['ultg'],gi:['gardu induk'],bay:['bay'],phasa:['phasa'],merk:['merk','merek'],type:['type','tipe'],tegangan:['tegangan operasi (kv)','tegangan operasi','tegangan'],serial:['nomor seri','serial'],tech:['techident number','techidentno'],penempatan:['penempatan'],
+   date:['tanggal pemeliharaan terakhir','tanggal pemeliharaan','tanggal uji'],dateLcm:['tanggal lcm terakhir','tanggal lcm'],
+   irAB:['tahanan isolasi (mega ohm) - atas - bawah'],irAT:['tahanan isolasi (mega ohm) - atas - tanah'],irBT:['tahanan isolasi (mega ohm) - bawah - tanah'],irMin:['tahanan isolasi terendah'],
+   lcm:['hasil lcm'],thermoDelta:['selisih suhu tertinggi'],thermoAmb:['selisih suhu dengan ambient'],visual:['kondisi insulator'],
+   evalIR:['1-best - tahanan isolasi'],evalIRBG:['1-best - tahanan isolasi b-g'],evalLCM:['1-best - lcm'],evalThermo:['1-best - thermovisi'],evalVisual:['1-best - kondisi visual'],skor:['skor ahi']},
+  // Hasil LCM punya tanggal sendiri (TANGGAL LCM TERAKHIR), berbeda dari tanggal pemeliharaan → grafik LCM memakai tahunnya sendiri.
+  chartDate:{laLCM:'dateLcm'},
+  sanitize:{
+   // Tanggal "11-Jun-24" (tahun 2 digit) → "11 Jun 2024" agar tahunnya terbaca.
+   date:v=>String(v??'').trim().replace(/^(\d{1,2})[-\s]([A-Za-z]+)[-\s](\d{2})$/,'$1 $2 20$3'),
+   // Tanggal LCM di masa depan (mis. 2052) = salah ketik → diabaikan.
+   dateLcm:v=>{const y=year(v);return y&&y<=new Date().getFullYear()?String(v).trim():''}
+  },
+  phaseChartIds:['laIR','laIRBG','laLCM','laThermo','laThermoAmb'],
+  categoryTitles:{laVisual:'Kondisi Visual Insulator'},
+  // Kategori mengikuti kolom Evaluasi di sheet (AHI resmi). Bila evaluasi kosong, dihitung dari nilai ukur
+  // sesuai Norm AHI LA 2024. Nilai 0 / di luar batas wajar dianggap tidak diukur.
+  categoryOf:{
+   laIR:r=>{const e=parseEvalCell(val(r,'evalIR'));if(e)return e;const v=num(val(r,'irMin'));return v>0?classifyIR_LA(v):null},
+   laIRBG:r=>{const e=parseEvalCell(val(r,'evalIRBG'));if(e)return e;const v=num(val(r,'irBT'));return v>0?classifyIR_LA(v):null},
+   laLCM:r=>{const e=parseEvalCell(val(r,'evalLCM'));if(e)return e;const v=num(val(r,'lcm'));return v!=null&&isSane('laLCM',v)?classifyLCM_LA(v,val(r,'tegangan')):null},
+   laThermo:r=>{const e=parseEvalCell(val(r,'evalThermo'));if(e)return e;const d=num(val(r,'thermoDelta'));return d!=null&&isSane('laThermo',d)?(d>3?5:2):null},
+   laThermoAmb:r=>{const a=num(val(r,'thermoAmb'));return a!=null&&isSane('laThermoAmb',a)?(a>10?5:2):null},
+   laVisual:r=>parseEvalCell(val(r,'evalVisual'))??parseEvalCell(val(r,'visual'))
+  },
+  chartSpecs:[['laIR','Tahanan Isolasi Terendah','Mega Ohm',[{key:'irMin',label:'IR Terendah'}],['#e53935','#f29a00','#1688f0']],['laIRBG','Tahanan Isolasi Bawah-Tanah (B-G)','Mega Ohm',[{key:'irBT',label:'Bawah-Tanah'}],['#e53935','#f29a00','#1688f0']],['laIRSec','Tahanan Isolasi per Bagian','Mega Ohm',[{key:'irAB',label:'Atas-Bawah'},{key:'irAT',label:'Atas-Tanah'},{key:'irBT',label:'Bawah-Tanah'}],['#e53935','#f29a00','#1688f0']],['laLCM','Arus Bocor (LCM)','mikro Ampere (µA) • per Tanggal LCM',[{key:'lcm',label:'LCM'}],['#e53935','#f29a00','#1688f0']],['laThermo','Thermovisi – Selisih Suhu Atas-Tengah-Bawah','°C',[{key:'thermoDelta',label:'ΔT Bodi'}],['#e53935','#f29a00','#1688f0']],['laThermoAmb','Thermovisi – Selisih Suhu dengan Ambient','°C',[{key:'thermoAmb',label:'ΔT Ambient'}],['#e53935','#f29a00','#1688f0']]],
+  detailCols:[['UNIT INDUK','unit'],['UPT','upt'],['ULTG','ultg'],['GARDU INDUK','gi'],['BAY','bay'],['PENEMPATAN','penempatan'],['PHASA','phasa'],['TEG (kV)','tegangan'],['MERK','merk'],['TYPE','type'],['NOMOR SERI','serial'],['TGL PEMELIHARAAN','date'],['IR ATAS-BAWAH (MΩ)','irAB'],['IR ATAS-TANAH (MΩ)','irAT'],['IR BAWAH-TANAH (MΩ)','irBT'],['IR TERENDAH (MΩ)','irMin'],['TGL LCM','dateLcm'],['LCM (µA)','lcm'],['ΔT ATAS-TENGAH-BAWAH (°C)','thermoDelta'],['ΔT AMBIENT (°C)','thermoAmb'],['KONDISI INSULATOR','visual'],['SKOR AHI','skor']]
+ },
  'trafo-ap':{key:'trafo-ap',label:'TRAFO – Active Part',evaluasiTypeMatch:'Power Transformer',aiSystemPrompt:AI_SYSTEM_PROMPT_TRAFO_AP,sheetCsv:'https://docs.google.com/spreadsheets/d/1efh58Xg4EsMZPM4OfMgqvANURYWCzA36eAS-qjiNX4o/export?format=csv&gid=1974034425',sourceLabel:'Google Sheet • TRAFO',docTitle:'Trend Inspection TRAFO Active Part — DASHBOARD AHI UIT JBB',subtitle:'Trend Inspection – TRAFO – Active Part',detailTitle:'Detail Pengujian TRAFO – Active Part',exportFile:'Trend_Inspection_TRAFO_ActivePart_Filtered.csv',
   columns:{unit:['unit induk'],upt:['upt'],ultg:['ultg'],gi:['gardu induk'],bay:['bay'],phasa:['phasa'],merk:['merk','merek'],type:['type','tipe'],serial:['nomor seri','serial'],tegangan:['tegangan operasi sisi hv','teg','tegangan'],tech:['techident number','techidentno'],date:['tanggal pemeliharaan terakhir','tanggal pemeliharaan','tanggal uji'],
    irPS:['tahanan isolasi menit ke 10 (mega ohm) - prim - sek'],irST:['tahanan isolasi menit ke 10 (mega ohm) - sek - ter'],irPT:['tahanan isolasi menit ke 10 (mega ohm) - prim - ter'],irPG:['tahanan isolasi menit ke 10 (mega ohm) - prim - gnd'],irSG:['tahanan isolasi menit ke 10 (mega ohm) - sek - gnd'],irTG:['tahanan isolasi menit ke 10 (mega ohm) - ter - gnd'],
@@ -1481,7 +1578,7 @@ function aiBuildConditionSummary(){
   const rows=phaseFilter?filtered.filter(r=>norm(val(r,'phasa'))===phaseFilter):filtered;
   const perYearCat={};labels.forEach(y=>perYearCat[y]=[0,0,0,0,0]);
   rows.forEach(r=>{
-   const y=periodKey(r);if(!labels.includes(y))return;
+   const y=periodKey(r,id);if(!labels.includes(y))return;
    const cat=catFn(r);if(!cat)return;
    perYearCat[y][cat-1]++;
   });
@@ -1497,8 +1594,8 @@ function aiBuildCategorySummary(categories,viewLabel){
  const trendVal=$('deviationFilter')?.value;
  const activeCats=(trendVal&&categories.some(c=>c.key===trendVal))?categories.filter(c=>c.key===trendVal):categories;
  // Mode tanggal: untuk AI dirangkum per tahun agar payload tidak berisi ratusan kolom tanggal.
- const aiKey=r=>DAY_MODE?year(val(r,'date')):periodKey(r);
- let labels=DAY_MODE?[...new Set(filtered.map(aiKey).filter(Boolean))].sort((a,b)=>a-b):chartPeriods();
+ const aiKey=(r,id)=>DAY_MODE?year(val(r,dateColFor(id))):periodKey(r,id);
+ let labels=DAY_MODE?[...new Set(filtered.map(r=>aiKey(r)).filter(Boolean))].sort((a,b)=>a-b):chartPeriods();
   const chartsSummary=TAB.chartSpecs.map(spec=>{
   const [id,title]=spec;
   if(SKIP_DEVIATION.includes(id))return null;
@@ -1508,7 +1605,7 @@ function aiBuildCategorySummary(categories,viewLabel){
    return labels.map(y=>{
     let count=0;
     filtered.forEach(r=>{
-     if(aiKey(r)!==y)return;
+     if(aiKey(r,id)!==y)return;
      const params=map.get(r);
      if(params&&params.includes(title))count++;
     });
@@ -1549,6 +1646,11 @@ function aiBuildTrendSummary(){
     (groups[cls]=groups[cls]||[]).push(v);
    });
    voltageBreakdown=Object.entries(groups).map(([kelasTegangan,vals])=>({kelasTegangan,rataRataTanDeltaPersen:+(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(3),jumlahData:vals.length}));
+  }
+  if(TAB.key==='la'&&id==='laLCM'&&COL.tegangan){
+   const groups={};
+   filtered.forEach(r=>{const kv=num(val(r,'tegangan')),v=num(val(r,'lcm'));if(!kv||v==null)return;(groups[kv]=groups[kv]||[]).push(v)});
+   voltageBreakdown=Object.entries(groups).map(([kv,vals])=>({kelasTegangan:kv+' kV',rataRataLcmMikroAmpere:+(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2),maksLcmMikroAmpere:Math.max(...vals),jumlahData:vals.length}));
   }
   let perKv=null;
   if(TAB.key==='pt'&&(id==='primerGround'||id==='primerSekunder')&&COL.tegangan){
@@ -1624,7 +1726,11 @@ async function generateInsight(){
 $('aiGenerateBtn').onclick=generateInsight;
 
 function norm(s){return String(s??'').normalize('NFKC').replace(/\u00a0/g,' ').replace(/[–—−]/g,'-').replace(/\s+/g,' ').trim().toLowerCase()}
-function parseCSV(t){t=t.replace(/^\uFEFF/,'');let rows=[],row=[],cell='',q=false,delim=(t.split(/\r?\n/).find(Boolean)||'').split(';').length>(t.split(/\r?\n/).find(Boolean)||'').split(',').length?';':',';for(let i=0;i<t.length;i++){let c=t[i];if(c==='"'){if(q&&t[i+1]==='"'){cell+='"';i++}else q=!q}else if(c===delim&&!q){row.push(cell);cell=''}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell=''}else cell+=c}if(cell||row.length){row.push(cell);if(row.some(x=>x.trim()))rows.push(row)}if(!rows.length)return[];let headers=rows.shift().map(x=>x.trim());return rows.map(a=>Object.fromEntries(headers.map((h,i)=>[h,(a[i]??'').trim()])))}
+// Header 2 baris: judul grup (sel gabungan → hanya terisi di kolom pertama) + sub-kolom.
+// Hasil: "Grup - Sub" (mis. "Hasil Ukur Tahanan Isolasi (Mega Ohm) - ATAS - BAWAH (MΩ)"); nama kembar diberi akhiran.
+function mergeHeaderRows(top,sub){let parent='';const seen={};return top.map((h,i)=>{h=String(h||'').replace(/\s+/g,' ').trim();if(h)parent=h;const s=String(sub[i]||'').replace(/\s+/g,' ').trim();let name=s?(parent?parent+' - '+s:s):(h||parent||'Kolom '+(i+1));if(seen[name])name+=' #'+(++seen[name]);else seen[name]=1;return name})}
+function parseTabCSV(t){const rows=parseCSV(t,TAB.headerRows);return TAB.rowFilter?rows.filter(TAB.rowFilter):rows}
+function parseCSV(t,headerRows){t=t.replace(/^\uFEFF/,'');let rows=[],row=[],cell='',q=false,delim=(t.split(/\r?\n/).find(Boolean)||'').split(';').length>(t.split(/\r?\n/).find(Boolean)||'').split(',').length?';':',';for(let i=0;i<t.length;i++){let c=t[i];if(c==='"'){if(q&&t[i+1]==='"'){cell+='"';i++}else q=!q}else if(c===delim&&!q){row.push(cell);cell=''}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell=''}else cell+=c}if(cell||row.length){row.push(cell);if(row.some(x=>x.trim()))rows.push(row)}if(!rows.length)return[];let headers=rows.shift().map(x=>x.trim());if(headerRows===2&&rows.length)headers=mergeHeaderRows(headers,rows.shift());return rows.map(a=>Object.fromEntries(headers.map((h,i)=>[h,(a[i]??'').trim()])))}
 function headers(){return Object.keys(raw[0]||{})}
 function findCol(candidates){let hs=headers();for(const c of candidates){let n=norm(c);let exact=hs.find(h=>norm(h)===n);if(exact)return exact}for(const c of candidates){let n=norm(c);let hit=hs.find(h=>norm(h).includes(n));if(hit)return hit}return ''}
 function findAll(patterns){let hs=headers();return hs.filter(h=>patterns.some(p=>norm(h).includes(norm(p))))}
@@ -1646,9 +1752,14 @@ function year(v){let s=String(v||'');let m=s.match(/(20\d{2})/);return m?+m[1]:n
 // Periode sumbu-X: per tahun (default) atau per tanggal uji (TAB.dateMode==='day', mis. DGA).
 // Kunci tanggal = angka yyyymmdd agar bisa diurutkan & dibandingkan langsung.
 function dayKey(v){const m=String(v||'').match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);return m?(+m[3])*10000+(+m[2])*100+(+m[1]):null}
-function periodKey(r){return DAY_MODE?dayKey(val(r,'date')):year(val(r,'date'))}
+// id grafik opsional: grafik di TAB.chartDate memakai kolom tanggalnya sendiri (mis. LA: LCM → Tanggal LCM).
+function dateColFor(id){return(id&&TAB.chartDate&&TAB.chartDate[id])||'date'}
+function periodKey(r,id){const k=dateColFor(id);return DAY_MODE?dayKey(val(r,k)):year(val(r,k))}
+// Semua periode yang dimiliki satu baris (tanggal utama + tanggal khusus grafik) — untuk filter tahun & sumbu-X.
+const DATE_COLS=['date',...new Set(Object.values(TAB.chartDate||{}))];
+function rowPeriodKeys(r){return DATE_COLS.map(k=>DAY_MODE?dayKey(val(r,k)):year(val(r,k))).filter(Boolean)}
 function periodLabel(k){if(!DAY_MODE)return k;const s=String(k);return s.slice(6,8)+'-'+s.slice(4,6)+'-'+s.slice(0,4)}
-function chartPeriods(){const l=[...new Set(filtered.map(periodKey).filter(Boolean))].sort((a,b)=>a-b);return DAY_MODE?l:l.slice(-5)}
+function chartPeriods(){const l=[...new Set(filtered.flatMap(rowPeriodKeys))].sort((a,b)=>a-b);return DAY_MODE?l:l.slice(-5)}
 function periodCountText(n){return DAY_MODE?`${n} tanggal uji`:`${n} tahun`}
 function periodRangeText(){return DAY_MODE?`${$('fromDate').value||'-'} s/d ${$('toDate').value||'-'}`:`${$('fromYear').value||'-'} s/d ${$('toYear').value||'-'}`}
 const AHI_CAT=[null,{n:'Very Good',c:'#20a46b'},{n:'Good',c:'#f2b400'},{n:'Fair',c:'#f07800'},{n:'Poor',c:'#e53935'},{n:'Critical',c:'#111'}];
@@ -1656,6 +1767,11 @@ function parseEvalCell(v){const s=String(v??'').trim();const m=s.match(/^([1-5])
 function classifyIR(v){if(v==null)return null;if(v<1000)return 5;if(v<=2000)return 4;if(v<=5000)return 3;if(v<=10000)return 2;return 1}
 function classifyInsulationPerKv_CT(v){if(v==null)return null;if(v<1)return 5;if(v<=5)return 4;if(v<=10)return 3;return 2}
 function classifyInsulationPerKv_PT(v){if(v==null)return null;if(v<=2)return 5;if(v<=5)return 4;if(v<=10)return 3;return 2}
+// LA (Norm AHI 2024): Tahanan Isolasi < 1000 MΩ Critical, ≥ 1000 MΩ Good.
+function classifyIR_LA(v){if(v==null)return null;return v<1000?5:2}
+// LA: Arus bocor (LCM) µA per kelas tegangan [batas Critical, batas Poor]; di bawah batas Poor = Good.
+const LCM_LIMITS_LA={70:[100,80],150:[150,100],275:[200,160],500:[250,200]};
+function classifyLCM_LA(v,kv){const lim=LCM_LIMITS_LA[num(kv)];if(v==null||!lim)return null;if(v>=lim[0])return 5;if(v>=lim[1])return 4;return 2}
 function ctVoltageClass(v){const s=norm(v).replace(/\s+/g,'').replace(/kv$/,'');return(s==='70'||s==='150')?'70/150':((s==='275'||s==='500')?'275/500':'')}
 const BAD_DIRECTION={irAB:'down',irAG:'down',irBG:'down',contact:'up',closing:'up',opening:'up',purity:'down',dew:'up',so2:'up',primerGround:'down',primerSekunder:'down',tanDelta:'up',deviasiKapasitansi:'away-from-zero',
  // TRAFO Active Part. Kapasitan sengaja tidak diberi arah: yang penting perubahannya (naik/turun), bukan arah.
@@ -1667,7 +1783,9 @@ const BAD_DIRECTION={irAB:'down',irAG:'down',irBG:'down',contact:'up',closing:'u
  // TRAFO Furan: senyawa furan naik = degradasi kertas; DP & %EPRL turun = sisa umur isolasi berkurang.
  fur2FAL:'up',fur5H2F:'up',fur2FOL:'up',fur2ACF:'up',fur5M2F:'up',furDP:'down',furEPRL:'down',
  // PMS
- pmsIR:'down',pmsContact:'up'};
+ pmsIR:'down',pmsContact:'up',
+ // LA: IR turun, arus bocor naik, dan selisih suhu naik = memburuk. "IR per Bagian" tanpa arah agar tidak dobel dengan IR Terendah.
+ laIR:'down',laIRBG:'down',laLCM:'up',laThermo:'up',laThermoAmb:'up'};
 // Batas nilai wajar per parameter, untuk mengecualikan outlier kesalahan input data (bukan hasil ukur nyata)
 // dari rata-rata grafik. 99% data Primer-Ground/Sekunder PT di bawah ~1,1 juta MΩ; beberapa baris tercatat
 // sampai ratusan juta MΩ (jelas typo/kesalahan input), yang membuat skala grafik meledak.
@@ -1676,15 +1794,19 @@ const MAX_SANE_VALUE={primerGround:10000000,primerSekunder:10000000,trIR:1000000
  // Karakteristik: tercatat BDV 632 kV & IFT 281 mN/m (typo; nilai wajar ≲100 kV & ≲55 mN/m).
  karBDV:150,karIFT:70,
  // PMS: tahanan kontak tercatat ~43.000–46.000 µΩ (typo; 99% data < 400 µΩ).
- pmsContact:10000};
+ pmsContact:10000,
+ // LA: LCM tercatat sampai 16.062 µA (99% data ≤ 160 µA). Kolom thermovisi banyak berisi angka ratusan–ribuan
+ // (tergeser/salah kolom); selisih suhu > 30°C (bodi) / > 60°C (ambient) dianggap salah input.
+ laLCM:5000,laThermo:30,laThermoAmb:60};
 // Batas bawah: resistansi/IP/kapasitan/tan delta negatif bukan hasil ukur nyata.
-const MIN_SANE_VALUE={trIR:0,trIP:0,trKap:0,trTDB:0,trBushHV:0,trBushLV:0,trBushTV:0};
+// LA: tahanan isolasi 0 MΩ = belum diukur (umumnya tanpa evaluasi di sheet) → dikecualikan.
+const MIN_SANE_VALUE={trIR:0,trIP:0,trKap:0,trTDB:0,trBushHV:0,trBushLV:0,trBushTV:0,laIR:1e-9,laIRBG:1e-9,laIRSec:1e-9,laLCM:0,laThermo:0,laThermoAmb:0};
 function isSane(id,v){const mx=MAX_SANE_VALUE[id],mn=MIN_SANE_VALUE[id];return(mx===undefined||Math.abs(v)<=mx)&&(mn===undefined||v>=mn)}
 const SKIP_DEVIATION=['kapR','kapS','kapT'];
 function deviationAssetKey(r){if(TAB.assetKey)return TAB.assetKey(r);return(val(r,'tech')||val(r,'serial')||'')+'|'+norm(val(r,'gi'))+'|'+norm(val(r,'bay'))+'|'+norm(val(r,'phasa'))}
 function getDeviationValue(spec,r){
  const id=spec[0],keys=spec[3];
- if(TAB.phaseChartIds.includes(id))return num(val(r,keys[0].key));
+ if(TAB.phaseChartIds.includes(id)){const v=num(val(r,keys[0].key));return v!=null&&isSane(id,v)?v:null}
  if(TAB.deviationWorst){
   const vs=keys.map(k=>num(val(r,k.key))).filter(v=>v!=null&&v!==-1000&&isSane(id,v));
   if(!vs.length)return null;
@@ -1696,7 +1818,7 @@ function getDeviationValue(spec,r){
  for(const k of keys){const v=num(val(r,k.key));if(v!=null)return v}return null
 }
 function isWorseningBy50(prev,curr,direction){if(prev==null||curr==null||prev===0)return false;const pctChange=(curr-prev)/Math.abs(prev);if(direction==='up')return pctChange>=0.5;if(direction==='down')return pctChange<=-0.5;if(direction==='away-from-zero')return Math.abs(curr)>Math.abs(prev)&&Math.abs(curr)>=Math.abs(prev)*1.5;return false}
-function chartTitleById(id){const s=TAB.chartSpecs.find(x=>x[0]===id);return s?s[1]:id}
+function chartTitleById(id){const s=TAB.chartSpecs.find(x=>x[0]===id);return s?s[1]:((TAB.categoryTitles||{})[id]||id)}
 function rowCategoryInfo(r){
  const catFns=TAB.categoryOf||{};
  let worst=0,params=[];
@@ -1718,7 +1840,7 @@ function computeDeviationFlags(rows){
   const groups={};
   rows.forEach(r=>{
    if(phaseFilter&&norm(val(r,'phasa'))!==phaseFilter)return;
-   const y=periodKey(r);if(!y)return;
+   const y=periodKey(r,id);if(!y)return;
    const v=getDeviationValue(spec,r);if(v==null||v===-1000)return;
    const gk=deviationAssetKey(r);
    (groups[gk]=groups[gk]||[]).push({y,v,row:r});
@@ -1755,7 +1877,7 @@ function computeImprovementFlags(rows,threshold){
   const groups={};
   rows.forEach(r=>{
    if(phaseFilter&&norm(val(r,'phasa'))!==phaseFilter)return;
-   const y=periodKey(r);if(!y)return;
+   const y=periodKey(r,id);if(!y)return;
    const v=getDeviationValue(spec,r);if(v==null||v===-1000)return;
    const gk=deviationAssetKey(r);
    (groups[gk]=groups[gk]||[]).push({y,v,row:r});
@@ -1785,7 +1907,7 @@ function computeWorsenStreakFlags(rows){
   const groups={};
   rows.forEach(r=>{
    if(phaseFilter&&norm(val(r,'phasa'))!==phaseFilter)return;
-   const y=periodKey(r);if(!y)return;
+   const y=periodKey(r,id);if(!y)return;
    const v=getDeviationValue(spec,r);if(v==null||v===-1000)return;
    const gk=deviationAssetKey(r);
    (groups[gk]=groups[gk]||[]).push({y,v,row:r});
@@ -1818,7 +1940,7 @@ function computeAssetTrendSummary(rows){
   if(!direction)return;
   rows.forEach(r=>{
    if(phaseFilter&&norm(val(r,'phasa'))!==phaseFilter)return;
-   const y=periodKey(r);if(!y)return;
+   const y=periodKey(r,id);if(!y)return;
    const v=getDeviationValue(spec,r);if(v==null||v===-1000)return;
    // Ringkasan dihitung per unit aset (TAB.unitKey, mis. 1 trafo), tapi deret tiap Sample tetap terpisah.
    const ak=TAB.unitKey?TAB.unitKey(r):deviationAssetKey(r);
@@ -1949,7 +2071,7 @@ function fill(id,values,keep){let s=$(id);if(s.multiple){const old=new Set(keep?
 function escapeHtml(x){return String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 function baseFiltered(stop){let f=raw.slice();const ids=FILTER_IDS;for(const id of ids){if(id===stop)break;let v=selVals(id);if(v.length)f=f.filter(r=>v.includes(val(r,id)))}return f}
 function refreshFilters(changed){let order=FILTER_IDS;let current={};order.forEach(id=>current[id]=selVals(id));for(let i=0;i<order.length;i++){let id=order[i],f=raw.slice();for(let j=0;j<i;j++){let v=current[order[j]];if(v.length)f=f.filter(r=>v.includes(val(r,order[j])))}fill(id,uniqueBy(f,id),current[id])}updateYears();}
-function updateYears(){if(DAY_MODE)return updateDateRange();let ys=raw.map(r=>year(val(r,'date'))).filter(Boolean);let min=Math.min(...ys,2014),max=Math.max(...ys,new Date().getFullYear());let vals=[];for(let y=min;y<=max;y++)vals.push(String(y));fill('fromYear',vals,$('fromYear').value);fill('toYear',vals,$('toYear').value);if(!$('fromYear').value)$('fromYear').value=String(Math.max(min,max-12));if(!$('toYear').value)$('toYear').value=String(max)}
+function updateYears(){if(DAY_MODE)return updateDateRange();let ys=raw.flatMap(rowPeriodKeys);let min=Math.min(...ys,2014),max=Math.max(...ys,new Date().getFullYear());let vals=[];for(let y=min;y<=max;y++)vals.push(String(y));fill('fromYear',vals,$('fromYear').value);fill('toYear',vals,$('toYear').value);if(!$('fromYear').value)$('fromYear').value=String(Math.max(min,max-12));if(!$('toYear').value)$('toYear').value=String(max)}
 // Filter periode tanggal (dd-mm-yyyy) + kalender pop-up untuk tab DAY_MODE. Tanpa flatpickr (CDN gagal),
 // input tetap bisa diketik manual dengan format dd-mm-yyyy.
 function initDatePickers(){
@@ -1959,7 +2081,7 @@ function initDatePickers(){
  if(window.flatpickr)['fromDate','toDate'].forEach(id=>flatpickr($(id),{dateFormat:'d-m-Y',allowInput:true,locale:(flatpickr.l10ns&&flatpickr.l10ns.id)||'default'}));
 }
 function updateDateRange(){
- const ks=raw.map(periodKey).filter(Boolean);if(!ks.length)return;
+ const ks=raw.flatMap(rowPeriodKeys);if(!ks.length)return;
  const set=(id,k)=>{if($(id).value)return;const s=periodLabel(k),fp=$(id)._flatpickr;if(fp)fp.setDate(s,false,'d-m-Y');else $(id).value=s};
  set('fromDate',Math.min(...ks));set('toDate',Math.max(...ks));
 }
@@ -1967,8 +2089,8 @@ function apply(){
  let f=raw.slice();const ids=FILTER_IDS;
  ids.forEach(id=>{let v=selVals(id);if(v.length)f=f.filter(r=>v.includes(val(r,id)))});
  let fy=DAY_MODE?dayKey($('fromDate').value):+$('fromYear').value,ty=DAY_MODE?dayKey($('toDate').value):+$('toYear').value;
- if(fy)f=f.filter(r=>(periodKey(r)||0)>=fy);
- if(ty)f=f.filter(r=>(periodKey(r)||0)<=ty);
+ // Baris lolos bila salah satu tanggalnya (utama / khusus grafik) ada di rentang.
+ if(fy||ty)f=f.filter(r=>rowPeriodKeys(r).some(y=>(!fy||y>=fy)&&(!ty||y<=ty)));
  // f = hasil filter standar (konteks riwayat penuh, dipakai untuk pasangan tahun-ke-tahun deviasi)
  wideFiltered=f;
  deviationFlags=computeDeviationFlags(f);
@@ -2013,7 +2135,7 @@ function buildCompareDatasets(id,keys,phaseFilter,labels){
  if(units.length>CMP_MAX_UNITS)return{error:`Mode perbandingan maksimal ${CMP_MAX_UNITS} bay (saat ini ${units.length.toLocaleString('id-ID')} bay).<br>Pilih bay yang ingin dibandingkan lewat filter <b>GI</b> / <b>Bay</b>.`};
  const subs=chartSubSeries(id,keys,phaseFilter),periods=new Set(labels),acc=new Map();
  filtered.forEach(r=>{
-  const p=periodKey(r);if(!periods.has(p))return;
+  const p=periodKey(r,id);if(!periods.has(p))return;
   const u=cmpUnitKey(r);
   subs.forEach((s,si)=>{
    if(!s.match(r))return;
@@ -2045,7 +2167,7 @@ if(compareMode){
  // Satu garis per nilai kolom TAB.seriesBy (mis. "Sample" pada DGA), rata-rata per periode.
  const acc=new Map();
  filtered.forEach(r=>{
-  const p=periodKey(r),g=val(r,TAB.seriesBy),v=num(val(r,keys[0].key));
+  const p=periodKey(r,id),g=val(r,TAB.seriesBy),v=num(val(r,keys[0].key));
   if(!p||!g||v==null||v===-1000||!isSane(id,v))return;
   const k=p+'|'+g,a=acc.get(k);if(a){a.s+=v;a.n++}else acc.set(k,{s:v,n:1});
  });
@@ -2060,7 +2182,7 @@ if(compareMode){
  datasets=phases.map((ph,i)=>({
   label:ph,
   data:labels.map(y=>{
-   let rows=filtered.filter(r=>periodKey(r)===y && norm(val(r,'phasa'))===ph.toLowerCase());
+   let rows=filtered.filter(r=>periodKey(r,id)===y && norm(val(r,'phasa'))===ph.toLowerCase());
    let vs=rows.map(r=>num(val(r,keys[0].key))).filter(v=>v!==null&&v!==-1000&&isSane(id,v));
    return vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null
   }),
@@ -2070,7 +2192,7 @@ if(compareMode){
  datasets=keys.map((k,i)=>({
   label:k.label,
   data:labels.map(y=>{
-   let rows=filtered.filter(r=>periodKey(r)===y && (!phaseFilter||norm(val(r,'phasa'))===phaseFilter));
+   let rows=filtered.filter(r=>periodKey(r,id)===y && (!phaseFilter||norm(val(r,'phasa'))===phaseFilter));
    let vs=rows.map(r=>num(val(r,k.key))).filter(v=>v!==null&&v!==-1000&&isSane(id,v));
    return vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null
   }),
@@ -2122,7 +2244,7 @@ function renderConditionCharts(){
   const rows=phaseFilter?filtered.filter(r=>norm(val(r,'phasa'))===phaseFilter):filtered;
   const perYearCat={};labels.forEach(y=>perYearCat[y]=[0,0,0,0,0]);
   rows.forEach(r=>{
-   const y=periodKey(r);if(!labels.includes(y))return;
+   const y=periodKey(r,id);if(!labels.includes(y))return;
    const cat=catFn(r);if(!cat)return;
    perYearCat[y][cat-1]++;
   });
@@ -2159,7 +2281,7 @@ function renderTrendCategoryCharts(categories){
    const map=trendMaps[cat.key];
    const yearCounts={};labels.forEach(y=>yearCounts[y]=0);
    filtered.forEach(r=>{
-    const y=periodKey(r);if(!labels.includes(y))return;
+    const y=periodKey(r,id);if(!labels.includes(y))return;
     const params=map.get(r);
     if(params&&params.includes(title))yearCounts[y]++;
    });
@@ -2229,7 +2351,7 @@ async function fetchSheetCsv(){return await Loader.fetchText(SHEET_CSV+'&_update
 function revalidateInBackground(cachedText){
  fetchSheetCsv().then(t=>{
   if(!t||t===cachedText){$('status').textContent=`Data ${TAB.label} berhasil dimuat • ${raw.length.toLocaleString('id-ID')} baris (sudah terbaru)`;return}
-  const rows=parseCSV(t);if(!rows.length)return;
+  const rows=parseTabCSV(t);if(!rows.length)return;
   setCachedCsv(TAB.key,t);raw=rows;resolveCols();populateAll();apply();
   $('status').className='status ok';$('status').textContent=`Data ${TAB.label} diperbarui dari Google Sheet NORM AHI ${TAB.label} • ${raw.length.toLocaleString('id-ID')} baris`;
  }).catch(e=>console.warn('Revalidasi Google Sheet gagal:',e));
@@ -2238,7 +2360,7 @@ async function load(manual=false){try{if(manual){$('updateBtn').disabled=true;$(
 let t=null,fromCache=false;
 if(!manual){t=await getCachedCsv(TAB.key);if(t)fromCache=true;}
 if(!t){t=await fetchSheetCsv();setCachedCsv(TAB.key,t);}
-raw=parseCSV(t);if(!raw.length)throw Error('CSV kosong');resolveCols();populateAll();$('status').className='status ok';$('status').textContent=`Data ${TAB.label} berhasil dimuat • ${raw.length.toLocaleString('id-ID')} baris ${fromCache?'(dari cache sesi, mengecek pembaruan...)':'dari Google Sheet NORM AHI '+TAB.label}`;apply();if(fromCache)revalidateInBackground(t);if(manual){$('updateBtn').disabled=false;$('updateBtn').textContent='↻ Update Data'}}catch(e){console.error(e);if(manual){$('updateBtn').disabled=false;$('updateBtn').textContent='↻ Update Data'}$('status').className='status error';$('status').textContent='Google Sheet belum dapat dibaca. Pastikan spreadsheet dapat diakses publik atau dipublikasikan sebagai CSV.';$('charts').innerHTML='<div class="empty" style="grid-column:1/-1">Data belum tersedia.</div>';}}
+raw=parseTabCSV(t);if(!raw.length)throw Error('CSV kosong');resolveCols();populateAll();$('status').className='status ok';$('status').textContent=`Data ${TAB.label} berhasil dimuat • ${raw.length.toLocaleString('id-ID')} baris ${fromCache?'(dari cache sesi, mengecek pembaruan...)':'dari Google Sheet NORM AHI '+TAB.label}`;apply();if(fromCache)revalidateInBackground(t);if(manual){$('updateBtn').disabled=false;$('updateBtn').textContent='↻ Update Data'}}catch(e){console.error(e);if(manual){$('updateBtn').disabled=false;$('updateBtn').textContent='↻ Update Data'}$('status').className='status error';$('status').textContent='Google Sheet belum dapat dibaca. Pastikan spreadsheet dapat diakses publik atau dipublikasikan sebagai CSV.';$('charts').innerHTML='<div class="empty" style="grid-column:1/-1">Data belum tersedia.</div>';}}
 function populateAll(){refreshFilters();updateYears();}
 FILTER_IDS.forEach(msSetup);FILTER_IDS.forEach(id=>$(id).addEventListener('change',()=>{refreshFilters(id);apply()}));['fromYear','toYear','fromDate','toDate','ahiCondition','deviationFilter'].forEach(id=>$(id).addEventListener('change',apply));$('search').addEventListener('input',()=>{page=1;detailRows()});$('prev').onclick=()=>{if(page>1){page--;detailRows()}};$('next').onclick=()=>{page++;detailRows()};$('resetBtn').onclick=()=>{FILTER_IDS.forEach(id=>{[...$(id).options].forEach(o=>o.selected=false);msRender(id)});['ahiCondition','deviationFilter','fromDate','toDate'].forEach(id=>$(id).value='');updateYears();apply()};$('exportBtn').onclick=exportCSV;$('updateBtn').onclick=()=>Loader.track(load(true),`Mengambil data terbaru ${TAB.label}…`,'Google Sheet NORM AHI '+TAB.label);
 document.querySelectorAll('.subtab-btn').forEach(b=>{b.onclick=()=>{subTab=b.dataset.subtab;document.querySelectorAll('.subtab-btn').forEach(x=>x.classList.toggle('active',x===b));renderCharts();if(aiHasResult)aiRenderPlaceholder('Tampilan grafik berubah ke "'+b.textContent.trim()+'". Klik "Generate Insight" untuk analisis sesuai tampilan ini.')}});
