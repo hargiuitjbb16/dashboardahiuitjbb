@@ -426,7 +426,7 @@ html[data-theme="dark"] .dlg-body td{border-color:var(--border-soft);color:var(-
       <div id="deklFields" hidden>
         <div class="filter"><label>Kepada (Yth.)</label><input type="text" data-d="kepada" placeholder="SRM Pemeliharaan UIT JBB" autocomplete="off"></div>
         <div class="filter"><label>Tanggal &amp; Jam Gangguan (WIB)</label><div class="dt-pair"><input type="date" id="dkTgl" title="Terisi otomatis saat bay ditampilkan; bisa diubah"><input type="text" id="dkJam" class="jam24" inputmode="numeric" maxlength="5" placeholder="jj:mm" autocomplete="off" title="Format 24 jam (00:00–23:59), mis. 07:26 atau 19:05. Terisi otomatis saat bay ditampilkan; bisa diubah"></div></div>
-        <div class="filter"><label>Subsistem</label><input type="text" data-d="subsistem" placeholder="mis. SS PRIOK-BEKASI 2,4 - CAWANG 1" autocomplete="off"></div>
+        <div class="filter"><label>Subsistem</label><input type="text" data-d="subsistem" placeholder="kosong = otomatis dari sheet data GI" autocomplete="off"></div>
         <div class="filter"><label>Indikasi</label><textarea data-d="indikasi" rows="2" placeholder="kosong = Uraian Gangguan, atau &quot;Masih Dalam Konfirmasi&quot;"></textarea></div>
         <div class="filter"><label>Dampak</label><textarea data-d="dampak" rows="2" placeholder="Beban Padam Masih Dalam Konfirmasi"></textarea></div>
         <div class="filter"><label>Penyebab</label><textarea data-d="penyebab" rows="2" placeholder="Masih Dalam Proses Investigasi"></textarea></div>
@@ -568,11 +568,51 @@ function loadBayInfo(force=false){
   return map;
  })().catch(e=>{bayInfoPromise=null;throw e}));
 }
-// Nilai isian WA per bay: isian yang diketik pengguna menang, selain itu dari sheet AHI PER BAY.
+// ---------- Info per GI: sheet "data GI" (Subsistem & Link SLD) ----------
+// Kolom: D=NAMA GI / GITET, E=SUBSISTEM GARDU INDUK, F=LINK SLD.
+const GIINFO_SHEET_ID="1HcKM8ld5jyT9MyR31PpvHK1UZ9wPLWY20tEUNsd1nMU";
+const GIINFO_CSV=`https://docs.google.com/spreadsheets/d/${GIINFO_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent("data GI")}`;
+const GIINFO_COL={gi:3,subsistem:4,sld:5};
+let GIINFO={exact:new Map(),name:new Map()},giInfoPromise=null;
+// Kunci GI: "GITET 500 KV X" = "GITET 500KV X". Kunci cadangan tanpa jenis & tegangan ("GIS 150KV X" = "GI 150KV X").
+const giKey=gi=>norm(gi).replace(/(\d)\s*kv\b/g,"$1kv");
+const giNameKey=gi=>giKey(gi).replace(/^(gitet|gistet|gis|gi)\s+/,"").replace(/^\d+kv\s+/,"");
+function loadGiInfo(force=false){
+ if(force)giInfoPromise=null;
+ return giInfoPromise||(giInfoPromise=(async()=>{
+  const key="data-gi-"+GIINFO_SHEET_ID;
+  let text=force?null:await getCachedCsv(key),fromCache=!!text;
+  if(!text){
+   const r=await fetch(GIINFO_CSV,{cache:"no-store"});
+   if(!r.ok)throw new Error("HTTP "+r.status);
+   text=await r.text();
+  }
+  const all=parseCSVRows(text);
+  const h=all.findIndex(r=>norm(r[GIINFO_COL.gi]).startsWith("nama gi"));
+  const exact=new Map(),name=new Map();
+  all.slice(h+1).forEach(r=>{
+   const gi=String(r[GIINFO_COL.gi]??"").trim();if(!gi)return;
+   const v={subsistem:String(r[GIINFO_COL.subsistem]??"").trim(),sld:String(r[GIINFO_COL.sld]??"").trim()};
+   // GI ganda di sheet: pertahankan nilai yang sudah terisi.
+   const put=(m,k)=>{const p=m.get(k);m.set(k,p?{subsistem:p.subsistem||v.subsistem,sld:p.sld||v.sld}:v)};
+   put(exact,giKey(gi));put(name,giNameKey(gi));
+  });
+  if(!exact.size)throw new Error("Sheet data GI kosong atau tidak terbaca");
+  if(!fromCache)setCachedCsv(key,text);
+  GIINFO={exact,name};
+  return GIINFO;
+ })().catch(e=>{giInfoPromise=null;throw e}));
+}
+function giInfo(gi){return GIINFO.exact.get(giKey(gi))||GIINFO.name.get(giNameKey(gi))||null}
+// Subsistem otomatis: gabungan subsistem semua GI di laporan (tanpa dobel).
+function autoSubsistem(){return[...new Set(reports.map(r=>giInfo(r.gi)?.subsistem).filter(Boolean))].join("; ")}
+// Nilai isian WA per bay: isian yang diketik pengguna menang. SLD dari sheet data GI (cadangan: AHI PER BAY);
+// isian lain dari sheet AHI PER BAY.
 function waValue(rep,f){
  const o=waVals[rep.key];
  if(o&&f in o)return o[f];
  const [gi,bay]=rep.key.split(SEP);
+ if(f==="sld"){const s=giInfo(gi)?.sld;if(s)return s}
  return BAYINFO.get(bayInfoKey(gi,bay))?.[f]||"";
 }
 
@@ -924,6 +964,7 @@ let dekl={};try{dekl=JSON.parse(sessionStorage.getItem("lg-dekl")||"{}")||{}}cat
 function deklVal(f){
  const v=String(dekl[f]||"").trim();if(v)return v;
  if(f==="indikasi"&&$("ket").value.trim())return $("ket").value.trim(); // Uraian Gangguan di atas
+ if(f==="subsistem"){const s=autoSubsistem();if(s)return s} // dari sheet data GI
  return DEKL_DEF[f]||"";
 }
 // "GIS 150KV NEW PULOGADUNG" → "GIS 150 kV New Pulogadung"
@@ -1243,6 +1284,8 @@ function init(){
  // Info per bay (Tgl HAR, Laptek, Pelanggan, SLD) dimuat terpisah; laporan AHI tidak menunggu ini.
  loadBayInfo().then(m=>{bayInfoNote="";waSig="";updateWa();refreshCust()})
   .catch(e=>{console.error(e);bayInfoNote="Tab AHI PER BAY gagal dimuat — Tgl HAR / Laptek / Pelanggan / SLD diisi manual.";waSig="";updateWa()});
+ // Subsistem & SLD per GI dari sheet data GI.
+ loadGiInfo().then(()=>{waSig="";updateWa()}).catch(e=>console.error("data GI gagal dimuat:",e));
  $("waCopy").onclick=copyWa;
  $("waSend").onclick=sendWa;
  $("waText").addEventListener("input",resetWaSend);
@@ -1263,9 +1306,10 @@ function init(){
   const b=$("updateBtn");b.disabled=true;b.textContent="↻ Mengambil...";
   const job=Promise.all([
    loadPeriod(period,{fallback:true,force:true}),
-   loadBayInfo(true).then(()=>{bayInfoNote="";waSig="";updateWa();refreshCust()}).catch(e=>console.error(e))
+   loadBayInfo(true).then(()=>{bayInfoNote="";waSig="";updateWa();refreshCust()}).catch(e=>console.error(e)),
+   loadGiInfo(true).then(()=>{waSig="";updateWa()}).catch(e=>console.error(e))
   ]).finally(()=>{b.disabled=false;b.textContent="↻ Update Data"});
-  Loader.track(job,"Mengambil data terbaru…","Google Sheet REKAP MTU & AHI PER BAY");
+  Loader.track(job,"Mengambil data terbaru…","Google Sheet REKAP MTU, AHI PER BAY & data GI");
  };
  $("dlgClose").onclick=()=>$("dlg").close();
  $("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
