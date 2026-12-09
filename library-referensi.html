@@ -76,9 +76,9 @@ html[data-theme="dark"] .empty{background:var(--surface);border-color:var(--bord
   <div class="logo"><img src="pln-logo.webp" alt="PLN"><img src="danantara.png" alt="Danantara"></div>
   <nav class="nav">
     <a>Dashboard</a>
-    <a href="index.html">AHI Power Inspect</a>
-    <a href="trend-inspection.html">Trend Inspection</a>
     <a href="ahi-evaluasi.html">AHI Evaluasi</a>
+    <a href="ahi-power-inspect.html" hidden>AHI Power Inspect</a><!-- disembunyikan sementara; hapus "hidden" untuk menampilkan lagi -->
+    <a href="trend-inspection.html">Trend Inspection</a>
     <a>Data Aset</a>
     <a href="laporan-gangguan.html">Laporan</a>
     <a class="active" href="library-referensi.html">Sumber Data</a>
@@ -109,8 +109,9 @@ Daftar ini disusun dari alamat data di kode tiap halaman; bila sumber data di ha
 const gs=(id,gid)=>({csv:`https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`,open:`https://docs.google.com/spreadsheets/d/${id}/edit#gid=${gid}`,id});
 const gsName=(id,sheet)=>({csv:`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheet)}`,open:`https://docs.google.com/spreadsheets/d/${id}/edit`,id,sheet});
 const EVAL=gs("1wpEHgGrKX2c_jnoeistUhKnyIyYyzr-sQsLIMtUqmaE","859654717");
-const SOURCES=[
- {page:"AHI Power Inspect",href:"index.html",desc:"Rekap AHI seluruh peralatan utama gardu induk (KPI, AHI per jenis peralatan, umur aset, pemicu AHI).",items:[
+// hide:true → halaman disembunyikan sementara dari menu, tidak ditampilkan di daftar ini.
+const SOURCES_ALL=[
+ {page:"AHI Power Inspect",href:"ahi-power-inspect.html",hide:true,desc:"Rekap AHI seluruh peralatan utama gardu induk (KPI, AHI per jenis peralatan, umur aset, pemicu AHI).",items:[
   {name:"Monitoring AHI",use:"Data utama halaman (upload CSV ke folder data/ di repository)",type:"csv",csv:"data/Monitoring-AHI.csv",open:"data/Monitoring-AHI.csv"},
   {name:"Monitoring AHI (cadangan GitHub)",use:"Dipakai otomatis bila file lokal gagal dibaca",type:"csv",csv:"https://raw.githubusercontent.com/hargiuitjbb16/dashboardahiuitjbb/refs/heads/main/data/Monitoring-AHI.csv",open:"https://raw.githubusercontent.com/hargiuitjbb16/dashboardahiuitjbb/refs/heads/main/data/Monitoring-AHI.csv"}
  ]},
@@ -138,6 +139,7 @@ const SOURCES=[
   {name:"Dokumen Panduan Perhitungan Skor AHI 2024",use:"Batas kategori Critical/Poor/Fair/Good/Very Good per parameter (PMT, CT, CVT/PT, PMS, TRAFO, LA)",type:"doc"}
  ]}
 ];
+const SOURCES=SOURCES_ALL.filter(g=>!g.hide);
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

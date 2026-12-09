@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>DASHBOARD AHI UIT JBB</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:#f5f8fc;color:#142b4a;font-size:13px}
+.app{display:flex;min-height:100vh}
+.sidebar{width:205px;background:#fff;border-right:1px solid #e3eaf2;position:fixed;left:0;top:0;bottom:0;padding:14px 10px;z-index:20}
+.logo{height:50px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #edf1f6;margin-bottom:10px;padding-bottom:10px;overflow:hidden}
+.logo img:first-child{width:65px;height:31px;object-fit:contain}.logo img:last-child{width:104px;height:30px;object-fit:contain}
+.nav a{display:block;padding:11px 12px;border-radius:8px;color:#24415f;text-decoration:none;margin:3px 0}.nav a.active{background:#e8f1fd;color:#0873d1;font-weight:700}
+.side-date{position:absolute;bottom:70px;left:10px;right:10px;border:1px solid #e3eaf2;background:#f8fafc;border-radius:8px;padding:10px}.side-date small{display:block;color:#65758a}.side-date b{display:block;margin-top:3px}
+main{margin-left:205px;width:calc(100% - 205px);padding:14px 18px}
+.header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #dde6ef;padding-bottom:12px}
+.brand h1{margin:0;font-size:25px;letter-spacing:-.5px}.brand p{margin:5px 0 0;color:#60748c}
+.actions{display:flex;gap:8px;align-items:center}.date{border:1px solid #dbe4ee;background:#fff;border-radius:8px;padding:8px 12px;font-size:10px}.date b{display:block;font-size:11px;margin-top:2px}
+.btn{border:1px solid #0d77db;background:#fff;color:#066bc5;border-radius:8px;padding:9px 13px;font-weight:700;cursor:pointer}.btn.primary{background:#0877d1;color:#fff}
+.filters{background:#fff;border:1px solid #dce6f0;border-radius:10px;padding:10px;margin:12px 0;display:grid;grid-template-columns:1.05fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr auto auto;gap:8px}
+.filter label{font-size:9px;font-weight:700;color:#53677e;display:block;margin-bottom:4px}.filter select{width:100%;height:30px;border:1px solid #d2ddea;border-radius:7px;background:#fff;color:#173452;padding:0 7px}
+.ms{position:relative}.ms-btn{width:100%;height:30px;border:1px solid #d2ddea;border-radius:7px;background:#fff;color:#173452;padding:0 7px;display:flex;align-items:center;justify-content:space-between;gap:4px;cursor:pointer;font:inherit;text-align:left}.ms-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ms-caret{font-size:10px;color:#73839a}.ms-panel{position:absolute;top:32px;left:0;min-width:100%;width:max-content;max-width:280px;background:#fff;border:1px solid #d2ddea;border-radius:8px;box-shadow:0 6px 20px rgba(20,43,74,.15);z-index:30;padding:6px}.ms-search{width:100%;height:28px;border:1px solid #d2ddea;border-radius:6px;padding:0 7px;margin-bottom:4px}.ms-list{max-height:240px;overflow:auto}.ms-opt{display:flex;align-items:center;gap:6px;padding:4px;border-radius:5px;cursor:pointer;white-space:nowrap}.ms-opt:hover{background:#f2f7fc}.ms-empty{padding:6px;color:#73839a}.ms-foot{border-top:1px solid #edf1f5;margin-top:4px;padding-top:4px;text-align:right}.ms-clear{border:0;background:none;color:#0873d1;font-weight:700;cursor:pointer;font-size:11px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:10px 0}
+.kpi{background:#fff;border:1px solid #dce6f0;border-radius:9px;padding:10px}.kpi small{font-size:9px;color:#53677e}.kpi .num{font-size:24px;font-weight:800;margin-top:2px}.kpi .pct{font-size:11px;font-weight:700;color:#173452;margin-top:2px}
+.vg{color:#20a46b!important}.good{color:#d59c00!important}.fair{color:#f07800!important}.poor{color:#e53935!important}.critical{color:#111!important}
+.section-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(330px,1fr);gap:10px}
+.panel{background:#fff;border:1px solid #dce6f0;border-radius:10px;padding:10px;min-width:0}
+.panel-title{font-size:15px;font-weight:800;color:#17324f}.panel-title span{font-size:9px;font-weight:500;color:#8a99aa;margin-left:5px}
+.ahi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:9px}
+.ahi-chart-card{border:1px solid #e1e8f0;border-radius:8px;padding:7px;background:#fff;min-width:0}
+.ahi-chart-head{display:flex;align-items:center;gap:6px}.ahi-icon{width:20px;height:20px;border:1px solid #dbe4ee;border-radius:6px;display:grid;place-items:center;color:#0877d1;font-size:12px}.ahi-chart-title{font-size:9px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ahi-chart-total{font-size:10px;font-weight:800;color:#52677d}
+.ahi-scale{font-size:7px;color:#8998a8;text-align:right;margin:2px 0}
+.ahi-bars{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;height:125px;align-items:stretch;padding:3px 4px 0;border-bottom:1px solid #dbe4ed;background:repeating-linear-gradient(to bottom,transparent 0,transparent 30px,#edf1f5 31px)}
+.ahi-bar-col{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
+.ahi-bar-value{font-size:10px;font-weight:800;color:#213b58;min-height:12px;margin-bottom:3px}.ahi-bar-track{height:95px;width:100%;max-width:27px;display:flex;align-items:flex-end;justify-content:center;overflow:visible}.ahi-bar-fill{width:100%;border-radius:4px 4px 0 0}.ahi-bar-label{font-size:8px;color:#687b91;font-weight:700;margin-top:4px}.ahi-legend{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px;font-size:8px;color:#647990}.ahi-legend span{display:flex;align-items:center;gap:3px}.ahi-legend i{width:7px;height:7px;border-radius:2px;display:inline-block}
+.age-legend{display:flex;gap:8px;flex-wrap:wrap;font-size:8px;color:#647990;margin:5px 0 8px}.age-legend i{width:7px;height:7px;border-radius:2px;display:inline-block}
+.age-row{display:grid;grid-template-columns:115px 1fr;gap:7px;align-items:center;margin:7px 0}.age-name{font-size:8px;color:#52677d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar{height:13px;background:#edf2f7;border-radius:5px;overflow:hidden;display:flex}.seg{height:100%;font-size:7px;color:#fff;text-align:center;line-height:13px;overflow:hidden}.young{background:#20a46b}.old{background:#f2b400}.veryold{background:#e53935}
+.trigger-panel{margin-top:10px}.trigger-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}.trigger-card{border:1px solid #e1e8f0;border-radius:8px;padding:8px;min-width:0}.trigger-head{display:flex;gap:5px;align-items:center}.trigger-title{font-size:9px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trigger-total{font-size:8px;color:#73859a}.trigger-body{display:grid;grid-template-columns:100px 1fr;gap:8px;align-items:center;margin-top:7px}.trigger-donut{width:88px;height:88px;border-radius:50%;position:relative;margin:auto}.trigger-donut:after{content:"";position:absolute;inset:21px;background:#fff;border-radius:50%}.trigger-center{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center}.trigger-center b{font-size:13px;color:#17324f}.trigger-center span{font-size:6px;color:#71859a}.trigger-legend{max-height:105px;overflow:auto}.trigger-item{display:flex;align-items:center;gap:4px;margin:3px 0;font-size:7px;color:#52677d}.trigger-dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px}.trigger-label{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trigger-value{font-weight:800;color:#17324f}.trigger-empty{font-size:8px;color:#8a9aac;padding:12px 2px}
+.detail{margin-top:10px}.detail-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.detail-head h3{margin:0;font-size:14px}.detail-head small{color:#718399}.search{width:260px;height:30px;border:1px solid #d2ddea;border-radius:7px;padding:0 10px}.pagination{display:flex;align-items:center;justify-content:center;gap:5px;padding:10px 4px 2px;flex-wrap:wrap}.page-btn{min-width:30px;height:28px;padding:0 8px;border:1px solid #d2ddea;background:#fff;color:#24415f;border-radius:6px;cursor:pointer;font-size:11px;font-weight:700}.page-btn:hover{background:#eef6ff;border-color:#9ec9ee}.page-btn.active{background:#0877d1;color:#fff;border-color:#0877d1}.page-btn:disabled{opacity:.45;cursor:default}.page-info{font-size:10px;color:#718399;margin:0 6px}
+.table-wrap{overflow:auto;max-height:620px;margin-top:8px}.table{width:100%;border-collapse:collapse;font-size:8px;min-width:1300px}.table th{position:sticky;top:0;background:#eef4fa;color:#24415f;text-align:left;padding:6px;border-bottom:1px solid #dce6f0;white-space:nowrap}.table td{padding:6px;border-bottom:1px solid #edf1f5;white-space:nowrap;color:#38516d}
+.status{padding:10px 12px;border-radius:8px;margin:10px 0;display:none;font-weight:700}.status.ok{display:block;background:#edf9f3;color:#147b4d;border:1px solid #cceedd}.status.error{display:block;background:#fff0f0;color:#c62828;border:1px solid #ffd1d1}.status.info{display:block;background:#eef6ff;color:#1769aa;border:1px solid #cfe5fb}
+@media(max-width:1250px){.filters{grid-template-columns:repeat(4,minmax(0,1fr))}.kpis{grid-template-columns:repeat(3,1fr)}.section-grid{grid-template-columns:1fr}.ahi-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.sidebar{width:175px}.logo img:first-child{width:58px}.logo img:last-child{width:92px}main{margin-left:175px;width:calc(100% - 175px);padding:10px}.filters{grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}.ahi-grid,.trigger-grid{grid-template-columns:repeat(2,1fr)}.actions{display:none}}
+@media(max-width:600px){.ahi-grid,.trigger-grid{grid-template-columns:1fr}}
+
+
+/* Kategori pemicu: ringkas, rapi, 3 kolom, Poor/Critical berdampingan */
+.trigger-panel{margin-top:10px}
+.trigger-grid-perasset{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin-top:10px;
+}
+.trigger-asset-card{
+  border:1px solid #dfe7f0;
+  border-radius:10px;
+  background:#fff;
+  padding:10px;
+  min-width:0;
+  box-shadow:0 1px 2px rgba(20,45,70,.03);
+}
+.trigger-asset-head{
+  display:flex;
+  align-items:center;
+  min-height:22px;
+  margin-bottom:7px;
+}
+.trigger-asset-title{
+  font-size:11px;
+  font-weight:800;
+  color:#17324f;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.trigger-levels{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+}
+.trigger-level-card{
+  border:1px solid #e5ebf2;
+  border-radius:8px;
+  padding:7px;
+  min-width:0;
+  background:#fff;
+}
+.trigger-level-card.poor-card{border-top:3px solid #e53935}
+.trigger-level-card.critical-card{border-top:3px solid #111}
+.trigger-level-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:4px;
+  margin-bottom:2px;
+}
+.trigger-level-title{font-size:8px;font-weight:800}
+.poor-card .trigger-level-title{color:#e53935}
+.critical-card .trigger-level-title{color:#111}
+.trigger-level-total{font-size:7px;color:#73859a;font-weight:800;white-space:nowrap}
+.trigger-mini-body{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:94px;
+}
+.trigger-donut{
+  width:78px;
+  height:78px;
+  border-radius:50%;
+  position:relative;
+  margin:4px auto;
+}
+.trigger-donut:after{
+  content:"";
+  position:absolute;
+  inset:20px;
+  background:#fff;
+  border-radius:50%;
+}
+.trigger-center{
+  position:absolute;
+  inset:0;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.trigger-center b{font-size:12px;color:#17324f}
+.trigger-center span{font-size:6px;color:#71859a;font-weight:700;margin-top:1px}
+.trigger-legend{
+  width:100%;
+  max-height:92px;
+  overflow:auto;
+  padding-right:2px;
+  border-top:1px solid #f0f3f6;
+  padding-top:3px;
+}
+.trigger-item{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  margin:3px 0;
+  font-size:7px;
+  color:#52677d;
+  cursor:help;
+}
+.trigger-dot{
+  width:7px;height:7px;border-radius:50%;flex:0 0 7px
+}
+.trigger-label{
+  flex:1;
+  min-width:0;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.trigger-value{font-weight:800;color:#17324f}
+.trigger-pct{color:#73859a;min-width:30px;text-align:right}
+.trigger-empty{
+  font-size:7px;
+  color:#8998a8;
+  text-align:center;
+  padding:20px 3px;
+  min-height:94px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+@media(max-width:1150px){
+  .trigger-grid-perasset{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  .trigger-grid-perasset{grid-template-columns:1fr}
+  .trigger-levels{grid-template-columns:1fr 1fr}
+}
+
+.ai-panel{background:linear-gradient(180deg,#fbfdff,#fff);border:1px solid #dce6f0;border-radius:10px;padding:12px;margin:10px 0;position:relative;overflow:hidden}
+.ai-panel:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#0877d1,#7b61a8)}
+.ai-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ai-title{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;color:#17324f}
+.ai-badge{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#0877d1,#7b61a8);color:#fff;display:grid;place-items:center;font-size:11px;flex:0 0 22px;box-shadow:0 2px 6px rgba(11,97,197,.25)}
+.ai-title .sub{font-weight:500;color:#8a99aa;font-size:10px}
+.ai-actions{display:flex;gap:7px;align-items:center}
+.ai-actions button{border:1px solid #0d77db;background:#fff;color:#066bc5;border-radius:7px;padding:7px 11px;font-weight:700;cursor:pointer;font-size:11px}
+.ai-actions button.primary{background:linear-gradient(135deg,#0877d1,#5f8fe0);color:#fff;border-color:transparent}
+.ai-actions button:disabled{opacity:.55;cursor:wait}
+.ai-actions .gear{width:32px;padding:0;border-radius:7px;font-size:14px}
+.ai-settings{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed #e3eaf2;gap:8px;grid-template-columns:1fr 1fr auto}
+.ai-settings.open{display:grid}
+.ai-settings label{font-size:9px;font-weight:800;color:#53677e;display:block;margin-bottom:4px;text-transform:uppercase}
+.ai-settings input{width:100%;height:32px;border:1px solid #d2ddea;border-radius:7px;padding:0 9px;font-size:11px}
+.ai-settings .save-row{display:flex;align-items:end;gap:6px}
+.ai-key-status{font-size:9.5px;color:#5b7796;margin-top:2px;grid-column:1/-1}
+.ai-key-status.warn{color:#c62828}
+.ai-body{margin-top:11px}
+.ai-placeholder{color:#8a99aa;font-size:11.5px}
+.ai-error{color:#c62828;font-size:11.5px}
+.ai-loading{display:flex;align-items:center;gap:8px;color:#5b7796;font-size:11.5px;padding:2px 0}
+.ai-loading .dots{display:inline-flex;gap:3px}
+.ai-loading .dots span{width:5px;height:5px;border-radius:50%;background:#0877d1;display:inline-block;animation:aiPulse 1.1s infinite ease-in-out}
+.ai-loading .dots span:nth-child(2){animation-delay:.15s}
+.ai-loading .dots span:nth-child(3){animation-delay:.3s}
+@keyframes aiPulse{0%,80%,100%{opacity:.25;transform:scale(.7)}40%{opacity:1;transform:scale(1)}}
+.ai-result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.ai-card{border-radius:9px;padding:9px 10px;min-width:0;border:1px solid}
+.ai-card.trend{border-color:#bfe8d3;background:#f4fbf7}
+.ai-card.warn{border-color:#f5d0c2;background:#fff8f5}
+.ai-card.reco{border-color:#c9dff5;background:#f5f9ff}
+.ai-card-head{display:flex;align-items:center;gap:6px;font-weight:800;font-size:9.5px;margin-bottom:6px;letter-spacing:.3px;text-transform:uppercase}
+.ai-card.trend .ai-card-head{color:#178a56}
+.ai-card.warn .ai-card-head{color:#d1550f}
+.ai-card.reco .ai-card-head{color:#0d68b5}
+.ai-card-icon{width:17px;height:17px;border-radius:5px;display:grid;place-items:center;font-size:10px;flex:0 0 17px;color:#fff}
+.ai-card.trend .ai-card-icon{background:#20a46b}
+.ai-card.warn .ai-card-icon{background:#e5622a}
+.ai-card.reco .ai-card-icon{background:#0877d1}
+.ai-card ul{margin:0;padding-left:14px;font-size:10.5px;line-height:1.55;color:#33475f}
+.ai-card ul li{margin:3px 0}
+.ai-card .ai-empty{font-size:10px;color:#9aa8b8;font-style:italic}
+.ai-fallback{font-size:12px;line-height:1.65;color:#2c435f;white-space:pre-wrap}
+.ai-meta{margin-top:8px;font-size:9px;color:#95a3b3}
+.ai-note{font-size:9px;color:#8a99aa;margin-top:8px}
+@media(max-width:900px){.ai-settings{grid-template-columns:1fr}.ai-result-grid{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo"><img src="pln-logo.webp" alt="PLN"><img src="danantara.png" alt="Danantara"></div>
+  <nav class="nav">
+    <a>Dashboard</a><a href="ahi-evaluasi.html">AHI Evaluasi</a><a class="active">AHI Power Inspect</a><a href="trend-inspection.html" class="trend-link">Trend Inspection</a><a>Data Aset</a><a href="laporan-gangguan.html">Laporan</a><a href="library-referensi.html">Sumber Data</a>
+  </nav>
+  <div class="side-date"><small>Data Terakhir (Upload CSV)</small><b id="sideDate">Memuat...</b></div>
+</aside>
+<main>
+<header class="header">
+ <div class="brand"><h1>DASHBOARD AHI UIT JBB</h1><p>Asset Health Index – Peralatan Utama Gardu Induk</p></div>
+ <div class="actions"><div class="date">Data Terakhir (Upload CSV)<b id="lastDate">Memuat...</b></div><button class="btn" id="exportBtn">⇩ Export CSV</button></div>
+</header>
+<div id="status" class="status"></div>
+<section class="filters" id="filters"></section>
+<section class="kpis" id="kpis"></section>
+
+<section class="panel ai-panel">
+ <div class="ai-head">
+  <div class="ai-title"><span class="ai-badge">✦</span>AI Insight <span class="sub">Ringkasan otomatis dari data yang sedang difilter</span></div>
+  <div class="ai-actions">
+   <button class="gear" id="aiSettingsBtn" type="button" title="Pengaturan API Key">⚙</button>
+   <button class="primary" id="aiGenerateBtn" type="button">✨ Generate Insight</button>
+  </div>
+ </div>
+ <div class="ai-settings" id="aiSettings">
+  <div><label>Groq API Key</label><input type="password" id="aiKeyInput" placeholder="gsk_..." autocomplete="off"></div>
+  <div><label>Model ID</label><input type="text" id="aiModelInput" placeholder="qwen/qwen3.8-27b" autocomplete="off"></div>
+  <div class="save-row"><button class="btn primary" id="aiSaveBtn" type="button">Simpan</button><button class="btn" id="aiClearBtn" type="button">Hapus</button></div>
+  <div class="ai-key-status" id="aiKeyExpiryNote"></div>
+ </div>
+ <div class="ai-body" id="aiBody"><div class="ai-placeholder">Klik "Generate Insight" untuk analisis otomatis dari data yang sedang ditampilkan.</div></div>
+ <div class="ai-note">Key hanya disimpan di browser ini (localStorage), tidak dikirim ke repository/GitHub. Key yang sama juga dipakai di halaman Trend Inspection.</div>
+</section>
+
+<section class="section-grid">
+ <div class="panel ahi-panel">
+  <div class="panel-title">AHI BERDASARKAN JENIS PERALATAN <span>Jumlah Aset pada Setiap Kategori AHI</span></div>
+  <div class="ahi-grid" id="ahiCharts"></div>
+ </div>
+ <div class="panel">
+  <div class="panel-title">UMUR ASET PER JENIS PERALATAN</div>
+  <div class="age-legend"><span><i style="background:#20a46b"></i>Muda (&lt; 10 th)</span><span><i style="background:#f2b400"></i>Tua (10–20 th)</span><span><i style="background:#e53935"></i>Sangat Tua (&gt; 20 th)</span></div>
+  <div id="ageBars"></div>
+ </div>
+</section>
+
+<section class="panel trigger-panel">
+ <div class="panel-title">KATEGORI PEMICU AHI PER JENIS PERALATAN <span>Setiap jenis peralatan memiliki donut 4 - Poor dan 5 - Critical</span></div>
+ <div class="trigger-grid-perasset" id="triggerCharts"></div>
+</section>
+
+<section class="panel detail">
+ <div class="detail-head"><div><h3>Detail Aset</h3><small id="count">Menampilkan 0 data</small></div><input class="search" id="search" placeholder="Cari Techidentno / Merk / GI / Bay / parameter..."></div>
+ <div class="table-wrap"><table class="table"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div><div class="pagination" id="pagination"></div>
+</section>
+</main>
+</div>
+
+<script>
+/*
+  PENTING:
+  1. Primary path = relatif ke GitHub Pages.
+  2. Fallback = RAW GitHub dengan username/repository yang sama seperti repository pengguna.
+  3. Tidak ada perubahan path Monitoring-AHI.csv.
+*/
+const DATA_URLS=[
+  "data/Monitoring-AHI.csv",
+  "https://raw.githubusercontent.com/hargiuitjbb16/dashboardahiuitjbb/refs/heads/main/data/Monitoring-AHI.csv"
+];
+
+
+const TRIGGER_MASTER = {
+  "Power Transformer":[
+    "Thermovisi Bushing HV","Tan Delta dan Kapasitansi Bushing Trafo",
+    "Pengujian DGA Minyak Maintank","Pemeriksaan level minyak bushing",
+    "Pengujian Karakteristik Minyak Maintank","Tegangan Antar Muka",
+    "Tan Delta Belitan 3P","Tahanan Isolasi Belitan dan Index Polarisasi Trafo Tenaga",
+    "Tahanan Isolasi Core Yoke","Kapasitansi Belitan Trafo Tenaga","Keasaman",
+    "Inspeksi Level Minyak Trafo","Pengujian Karakteristik Minyak OLTC",
+    "Pengujian Winding Resistance Trafo","Pengujian Karakteristik Minyak Tubular",
+    "Pengujian DGA Minyak Tubular"
+  ],
+  "Current Transformer":[
+    "Pengujian Tan Delta dan Kapasitansi CT","Thermovisi Body Aset",
+    "Tahanan Isolasi Primer","Inspeksi Level Minyak"
+  ],
+  "Potential Transformer":[
+    "Pengujian Tan Delta dan Kapasitansi CVT/PT","Thermovisi Body Aset",
+    "Pengujian Tan Delta dan Kapasitansi","Tahanan Isolasi Primer",
+    "Pengujian Kapasitansi CVT/PT","Inspeksi Level Minyak"
+  ],
+  "Circuit Breaker":[
+    "Pengujian Tahanan Isolasi","Thermovisi Body Aset","Pengujian Closing Time",
+    "Pengujian Opening Time","Pengujian Tahanan Kontak","Kondisi Fisik Isolator",
+    "Kondisi Media Peredam Busur Api","Pengujian Gas SF6 - Purity",
+    "Pengujian Gas SF6 - SO2","Pengujian Gas SF6 - Dew Point",
+    "Keserempakan Opening dan Closing Time"
+  ],
+  "Disconnecting Switch":[
+    "Thermovisi kontak finger /pisau","Pengujian Tahanan Kontak Pisau",
+    "Pengujian Tahanan Isolasi","Pengujian Tahanan Kontak"
+  ],
+  "Lightning Arrester":[
+    "Tahanan Isolasi Primary Unit","Pengukuran Arus Bocor",
+    "Thermovisi Body Aset","Kondisi Fisik LA"
+  ],
+  "Neutral Grounding Resistance":[
+    "Pengujian Tahanan Elemen NGR","Thermovisi Fasa N","Uji Tahanan Isolasi"
+  ],
+  "Reactor":[],
+  "Capacitor":[]
+};
+const TYPES=["Power Transformer","Current Transformer","Potential Transformer","Circuit Breaker","Disconnecting Switch","Lightning Arrester","Neutral Grounding Resistance","Reactor","Capacitor"];
+const TRIGGER_MASTER_LIST=Object.values(TRIGGER_MASTER).flat().sort((x,y)=>y.length-x.length).map(master=>({master,normMaster:norm(master)}));
+const AHI=[["1 - Very Good","#20a46b"],["2 - Good","#f2b400"],["3 - Fair","#f07800"],["4 - Poor","#e53935"],["5 - Critical","var(--critical)"]];
+const TRIGGER_COLORS=["#0877d1","#20a46b","#f2b400","#f07800","#e53935","#7b61a8","#00a6a6","#64748b","#d14d72","#8c6b43","#5b8def","#2e9d5b"];
+
+let raw=[],filtered=[],search="",currentPage=1;
+const PAGE_SIZE=50;
+
+function norm(s){return String(s??"").normalize("NFKC").replace(/^\uFEFF/,"").replace(/\u00a0/g," ").trim().replace(/\s+/g," ").toLowerCase()}
+function html(v){return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+function fmt(n){return Number(n||0).toLocaleString("id-ID")}
+function pct(n,t){return t?((n/t)*100).toFixed(1).replace(".",",")+"%":"0,0%"}
+function canonical(v){let n=norm(v);return TYPES.find(x=>norm(x)===n)||""}
+function valAge(r){let y=Number(String(r["Tahun Buat"]||"").match(/\d{4}/)?.[0]);return y?Math.max(0,new Date().getFullYear()-y):null}
+function precomputeDerived(rows){rows.forEach(r=>{r.__type=canonical(r["Jenis Aset"]);r.__ahi=norm(r["AHI"]);r.__age=valAge(r)})}
+
+function parseCSV(t){
+ t=t.replace(/^\uFEFF/,"");
+ let first=t.split(/\r?\n/).find(x=>x.trim())||"";
+ let delim=((first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length)?";":",";
+ let rows=[],row=[],cell="",q=false;
+ for(let i=0;i<t.length;i++){
+   let c=t[i];
+   if(c==='"'){if(q&&t[i+1]==='"'){cell+='"';i++}else q=!q}
+   else if(c===delim&&!q){row.push(cell);cell=""}
+   else if((c=="\n"||c=="\r")&&!q){
+     if(c=="\r"&&t[i+1]=="\n")i++;
+     row.push(cell);if(row.some(x=>x.trim()))rows.push(row);
+     row=[];cell="";
+   }else cell+=c;
+ }
+ if(cell||row.length){row.push(cell);if(row.some(x=>x.trim()))rows.push(row)}
+ if(!rows.length)return[];
+ let h=rows.shift().map(x=>x.trim());
+ return rows.map(r=>Object.fromEntries(h.map((x,i)=>[x,String(r[i]??"").trim()])));
+}
+
+
+// Filter multi-pilih: <select multiple> tersembunyi + dropdown checkbox (.ms) sebagai tampilannya.
+function selVals(sel){return sel?sel.multiple?[...sel.selectedOptions].map(o=>o.value).filter(Boolean):(sel.value?[sel.value]:[]):[]}
+function msSetup(sel){sel.multiple=true;sel.style.display="none";const w=document.createElement("div");w.className="ms";w.innerHTML='<button type="button" class="ms-btn"><span class="ms-label">Semua</span><span class="ms-caret">▾</span></button><div class="ms-panel" hidden><input type="search" class="ms-search" placeholder="Cari..."><div class="ms-list"></div><div class="ms-foot"><button type="button" class="ms-clear">Bersihkan</button></div></div>';sel.after(w);
+ const panel=w.querySelector(".ms-panel"),search=w.querySelector(".ms-search");
+ w.querySelector(".ms-btn").onclick=()=>{const open=panel.hidden;document.querySelectorAll(".ms-panel").forEach(p=>p.hidden=true);panel.hidden=!open;if(open){search.value="";msFilterList(w);search.focus()}};
+ search.oninput=()=>msFilterList(w);
+ w.querySelector(".ms-list").onchange=e=>{const o=sel.options[+e.target.dataset.i];if(!o)return;o.selected=e.target.checked;msLabel(sel);sel.dispatchEvent(new Event("change"))};
+ w.querySelector(".ms-clear").onclick=()=>{[...sel.options].forEach(o=>o.selected=false);msRender(sel);sel.dispatchEvent(new Event("change"))};
+ msRender(sel)}
+function msRender(sel){const w=sel.nextElementSibling;if(!w||!w.classList.contains("ms"))return;w.querySelector(".ms-list").innerHTML=[...sel.options].map((o,i)=>`<label class="ms-opt"><input type="checkbox" data-i="${i}"${o.selected?" checked":""}><span>${html(o.textContent)}</span></label>`).join("")||'<div class="ms-empty">Tidak ada pilihan</div>';msFilterList(w);msLabel(sel)}
+function msLabel(sel){const o=[...sel.selectedOptions].filter(x=>x.value),b=sel.nextElementSibling.querySelector(".ms-btn");b.querySelector(".ms-label").textContent=!o.length?"Semua":o.length===1?o[0].textContent:o.length+" dipilih";b.title=o.map(x=>x.textContent).join(", ")}
+function msFilterList(w){const q=norm(w.querySelector(".ms-search").value);w.querySelectorAll(".ms-opt").forEach(o=>o.style.display=!q||norm(o.textContent).includes(q)?"":"none")}
+document.addEventListener("click",e=>{if(!e.target.closest(".ms"))document.querySelectorAll(".ms-panel").forEach(p=>p.hidden=true)});
+
+function setSelectOptions(sel,values,keep=""){
+ if(sel.multiple){const old=new Set(keep||selVals(sel));sel.innerHTML=values.map(v=>`<option value="${html(v)}"${old.has(v)?" selected":""}>${html(v)}</option>`).join("");return msRender(sel)}
+ let old=keep||sel.value;
+ sel.innerHTML='<option value="">Semua</option>'+values.map(v=>`<option value="${html(v)}">${html(v)}</option>`).join("");
+ if(values.includes(old))sel.value=old;
+}
+
+function refreshCascades(){
+ const s=[...document.querySelectorAll("#filters select")];if(s.length<9)return;
+ const ui=s[1],upt=s[2],ultg=s[3],gi=s[4],bay=s[5];
+
+ const opts=(rows,col)=>[...new Set(rows.map(r=>r[col]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"id"));
+ const keep=(rows,sel,col)=>{const v=selVals(sel);return v.length?rows.filter(r=>v.includes(r[col])):rows};
+ setSelectOptions(ui,opts(raw,"Unit Induk"));
+ let a=keep(raw,ui,"Unit Induk");
+ setSelectOptions(upt,opts(a,"Unit Pelaksana"));
+ a=keep(a,upt,"Unit Pelaksana");
+ setSelectOptions(ultg,opts(a,"Ultg"));
+ a=keep(a,ultg,"Ultg");
+ setSelectOptions(gi,opts(a,"Gardu Induk"));
+ a=keep(a,gi,"Gardu Induk");
+ setSelectOptions(bay,opts(a,"Bay"));
+}
+
+function buildFilters(){
+ const defs=[
+  ["Tegangan",[...new Set(raw.map(r=>r["Tegangan"]).filter(Boolean))].sort((a,b)=>(parseFloat(a)||0)-(parseFloat(b)||0)||a.localeCompare(b,"id"))],
+  ["Unit Induk",[]],["UPT",[]],["ULTG",[]],["GI",[]],["Bay",[]],
+  ["Phasa",[...new Set(raw.map(r=>r["Phasa"]).filter(Boolean))].sort()],
+  ["Jenis Peralatan",TYPES],["Kategori AHI",AHI.map(x=>x[0])]
+ ];
+ const f=document.getElementById("filters");f.innerHTML="";
+ defs.forEach((d,i)=>{
+   const div=document.createElement("div");div.className="filter";
+   const l=document.createElement("label");l.textContent=d[0];
+   const sel=document.createElement("select");sel.dataset.key=d[0];
+   const vals=d[1],labs=d[2]||vals;
+   sel.innerHTML='<option value="">Semua</option>'+vals.map((v,j)=>`<option value="${html(v)}">${html(labs[j]||v)}</option>`).join("");
+   div.append(l,sel);f.append(div);
+   msSetup(sel);
+ });
+ const s=[...f.querySelectorAll("select")];
+ const b=document.createElement("button");b.className="btn primary";b.textContent="Terapkan Filter";b.onclick=apply;f.append(b);
+ const reset=document.createElement("button");reset.className="btn";reset.textContent="Reset";reset.onclick=()=>{
+   s.forEach(x=>{[...x.options].forEach(o=>o.selected=false);msRender(x)});refreshCascades();apply();
+ };f.append(reset);
+ [1,2,3,4].forEach(i=>s[i].addEventListener("change",refreshCascades));
+ refreshCascades();
+}
+
+function getFilters(){
+ const s=[...document.querySelectorAll("#filters select")];
+ return {teg:selVals(s[0]),ui:selVals(s[1]),upt:selVals(s[2]),ultg:selVals(s[3]),gi:selVals(s[4]),bay:selVals(s[5]),ph:selVals(s[6]),type:selVals(s[7]),ahi:selVals(s[8]).map(norm)};
+}
+
+function apply(){
+ currentPage=1;
+ const f=getFilters();
+ const has=(arr,v)=>!arr.length||arr.includes(v);
+ filtered=raw.filter(r=>
+   has(f.teg,r["Tegangan"])&&has(f.ui,r["Unit Induk"])&&has(f.upt,r["Unit Pelaksana"])&&
+   has(f.ultg,r["Ultg"])&&has(f.gi,r["Gardu Induk"])&&
+   has(f.bay,r["Bay"])&&has(f.ph,r["Phasa"])&&
+   has(f.type,r.__type??canonical(r["Jenis Aset"]))&&has(f.ahi,r.__ahi??norm(r["AHI"]))
+ );
+ render();
+ if(typeof aiHasResult!=='undefined'&&aiHasResult)aiRenderPlaceholder('Filter diperbarui. Klik "Generate Insight" untuk analisis terbaru sesuai filter saat ini.');
+}
+
+function renderKpi(){
+ let vals=AHI.map(([n])=>{const nn=norm(n);return filtered.filter(r=>(r.__ahi??norm(r["AHI"]))===nn).length}),total=filtered.length;
+ let names=["TOTAL ASET",...AHI.map(x=>x[0])],nums=[total,...vals],cls=["","vg","good","fair","poor","critical"];
+ document.getElementById("kpis").innerHTML=names.map((n,i)=>`<div class="kpi"><small>${n}</small><div class="num">${fmt(nums[i])}</div><div class="pct ${cls[i]}">${i===0?"100%":pct(nums[i],total)}</div></div>`).join("");
+}
+
+function renderCharts(){
+ const icons={"Power Transformer":"▥","Current Transformer":"⌁","Potential Transformer":"♙","Circuit Breaker":"▣","Disconnecting Switch":"◇","Lightning Arrester":"ϟ","Neutral Grounding Resistance":"⌁","Reactor":"◫","Capacitor":"▤"};
+ document.getElementById("ahiCharts").innerHTML=TYPES.map(t=>{
+   const a=filtered.filter(r=>(r.__type??canonical(r["Jenis Aset"]))===t),total=a.length;
+   const counts=AHI.map(([n])=>{const nn=norm(n);return a.filter(r=>(r.__ahi??norm(r["AHI"]))===nn).length});
+   const max=Math.max(1,...counts);
+   return `<div class="ahi-chart-card">
+    <div class="ahi-chart-head"><div class="ahi-icon">${icons[t]||"•"}</div><div class="ahi-chart-title">${html(t)}</div><div class="ahi-chart-total">${fmt(total)} aset</div></div>
+    <div class="ahi-scale">Skala maks. ${fmt(max)}</div>
+    <div class="ahi-bars">${AHI.map(([name,color],i)=>{
+      const h=counts[i]?Math.max(1.5,counts[i]/max*100):0;
+      return `<div class="ahi-bar-col"><div class="ahi-bar-value">${fmt(counts[i])}</div><div class="ahi-bar-track"><div class="ahi-bar-fill" style="height:${h}%;background:${color}"></div></div><div class="ahi-bar-label">${name.split(" - ")[0]}</div></div>`;
+    }).join("")}</div>
+    <div class="ahi-legend">${AHI.map(([name,color])=>`<span><i style="background:${color}"></i>${name.replace(/^\d+\s-\s/,"")}</span>`).join("")}</div>
+   </div>`;
+ }).join("");
+}
+
+function renderAges(){
+ document.getElementById("ageBars").innerHTML=TYPES.map(t=>{
+  let a=filtered.filter(r=>(r.__type??canonical(r["Jenis Aset"]))===t),n=a.length;
+  let c=[a.filter(r=>(r.__age??valAge(r)??0)<10).length,a.filter(r=>(r.__age??valAge(r)??0)>=10&&(r.__age??valAge(r)??0)<=20).length,a.filter(r=>(r.__age??valAge(r)??0)>20).length];
+  return `<div class="age-row"><div class="age-name">${html(t)}</div><div class="bar"><div class="seg young" style="width:${n?c[0]/n*100:0}%">${n&&c[0]/n>.08?pct(c[0],n):""}</div><div class="seg old" style="width:${n?c[1]/n*100:0}%">${n&&c[1]/n>.08?pct(c[1],n):""}</div><div class="seg veryold" style="width:${n?c[2]/n*100:0}%">${n&&c[2]/n>.08?pct(c[2],n):""}</div></div></div>`;
+ }).join("");
+}
+
+function triggerCategory(v){
+  let s=String(v??"").replace(/\s+/g," ").trim();
+  if(!s) return "";
+  // Ambil hanya nama/kategori sebelum nilai pengujian dalam tanda kurung:
+  // contoh: "Pengujian Opening Time (62.85, 4 - Poor)" -> "Pengujian Opening Time"
+  // contoh: "Tahanan Kontak (224)" -> "Tahanan Kontak"
+  const paren=s.indexOf("(");
+  if(paren>0) s=s.slice(0,paren).trim();
+  s=s.replace(/[,\-–—:;|]+$/,"").trim();
+  return s;
+}
+function ahiLevel(v){
+  const s=norm(v);
+  if(/^4(\s|-)/.test(s)||s.includes("4 - poor")||s==="poor") return 4;
+  if(/^5(\s|-)/.test(s)||s.includes("5 - critical")||s==="critical") return 5;
+  return 0;
+}
+function renderTriggerLevel(level, rows, title, cardClass){
+  const map=new Map();
+  rows.forEach(r=>{
+    const cat=triggerCategory(r["Parameter Pemicu"]);
+    if(cat) map.set(cat,(map.get(cat)||0)+1);
+  });
+  const items=[...map.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"id"));
+  const total=items.reduce((sum,x)=>sum+x[1],0);
+  const assetCount=rows.length;
+  if(!items.length){
+    return `<div class="trigger-level-card ${cardClass}">
+      <div class="trigger-level-head"><div class="trigger-level-title">${title}</div><div class="trigger-level-total">${fmt(assetCount)} aset</div></div>
+      <div class="trigger-mini-body"><div class="trigger-empty">Tidak ada pemicu</div></div>
+    </div>`;
+  }
+  const palette=level===4
+    ? ["#e53935","#f07800","#d14d72","#c62828","#8c6b43","#ef6c00","#ad1457","#7b61a8","#64748b","#5b8def"]
+    : ["var(--critical)","#263238","#455a64","#37474f","#5d4037","#6d4c41","#546e7a","#795548","#212121","#607d8b"];
+  let start=0;
+  const stops=items.map((it,i)=>{
+    const end=start+(it[1]/total*100);
+    const stop=`${palette[i%palette.length]} ${start.toFixed(2)}% ${end.toFixed(2)}%`;
+    start=end; return stop;
+  }).join(",");
+  return `<div class="trigger-level-card ${cardClass}">
+    <div class="trigger-level-head"><div class="trigger-level-title">${title}</div><div class="trigger-level-total">${fmt(assetCount)} aset</div></div>
+    <div class="trigger-mini-body">
+      <div class="trigger-donut" style="background:conic-gradient(${stops})">
+        <div class="trigger-center"><b>${fmt(total)}</b><span>PEMICU</span></div>
+      </div>
+      <div class="trigger-legend">
+        ${items.map((it,i)=>`<div class="trigger-item">
+          <i class="trigger-dot" style="background:${palette[i%palette.length]}"></i>
+          <span class="trigger-label" title="${html(it[0])}">${html(it[0])}</span>
+          <span class="trigger-value">${fmt(it[1])}</span>
+        </div>`).join("")}
+      </div>
+    </div>
+  </div>`;
+}
+function renderOneTriggerAsset(type){
+  const assetRows=filtered.filter(r=>canonical(r["Jenis Aset"])===type);
+  const poor=assetRows.filter(r=>ahiLevel(r["AHI"])===4);
+  const critical=assetRows.filter(r=>ahiLevel(r["AHI"])===5);
+  return `<div class="trigger-asset-card">
+    <div class="trigger-asset-head">
+      <div class="trigger-asset-title">${html(type)}</div>
+      <div class="trigger-asset-total">${fmt(assetRows.length)} aset</div>
+    </div>
+    <div class="trigger-levels">
+      ${renderTriggerLevel(4,poor,"4 - Poor","poor-card")}
+      ${renderTriggerLevel(5,critical,"5 - Critical","critical-card")}
+    </div>
+  </div>`;
+}
+
+function normalizeTriggerCategory(raw){
+  let s=String(raw??"").replace(/\s+/g," ").trim();
+  if(!s) return "";
+
+  // Buang keterangan hasil/level di belakang.
+  s=s.replace(/\s*-\s*\([^)]*(?:critical|poor)[^)]*\)\s*$/i,"").trim();
+  s=s.replace(/\s*\([^)]*(?:critical|poor)[^)]*\)\s*$/i,"").trim();
+
+  // Jika ada angka hasil tanpa kata Critical/Poor, buang kurung numeriknya juga.
+  s=s.replace(/\s*\([^)]*(?:\d+\s*[,.]?\s*\d*|\d+\s*\/\s*\d+)[^)]*\)\s*$/i,"").trim();
+
+  // Kunci ke master kategori yang sudah disepakati.
+  // Longest match mencegah "Pengujian Gas SF6 - Purity/SO2/Dew Point"
+  // tergabung menjadi satu kategori.
+  const ns=norm(s);
+  for(const {master,normMaster:nm} of TRIGGER_MASTER_LIST){
+    if(ns===nm || ns.startsWith(nm+" ") || ns.startsWith(nm+" -") || ns.startsWith(nm+"(")){
+      return master;
+    }
+  }
+
+  // Fallback untuk data baru: hapus bagian serial/kode/phase setelah " - ".
+  // Kategori yang tidak dikenal tetap satu nama, bukan satu kategori per serial.
+  const parts=s.split(/\s+-\s+/).map(x=>x.trim()).filter(Boolean);
+  if(parts.length>1){
+    const tail=parts.slice(1).join(" ");
+    if(/^(?:[A-Z0-9]+[\/._-]?)+$/i.test(tail) || /\b(?:phase|phasa)\b/i.test(tail)){
+      s=parts[0];
+    }
+  }
+
+  return s.replace(/\s{2,}/g," ").replace(/[-_:]+$/,"").trim();
+}
+
+
+function normalizeTriggerName(raw){
+  return normalizeTriggerCategory(raw);
+}
+
+function triggerLevel(raw){
+  const s=String(raw??"").replace(/\s+/g," ").trim();
+  if(/\bcritical\b/i.test(s)) return "critical";
+  if(/\bpoor\b/i.test(s)) return "poor";
+  return "";
+}
+
+function renderTriggers(){
+  const box=document.getElementById("triggerCharts");
+  const palette=["#0877d1","#20a46b","#f2b400","#f07800","#e53935","#7b61a8","#00a6a6","#795548","#5b8def","#d14d72","#2e9d5b","#8c6b43"];
+
+  box.innerHTML=TYPES.map(t=>{
+    const rows=filtered.filter(r=>(r.__type??canonical(r["Jenis Aset"]))===t);
+    const groups={poor:new Map(),critical:new Map()};
+
+    rows.forEach(r=>{
+      const rawp=String(r["Parameter Pemicu"]??"").trim();
+      if(!rawp)return;
+      const lvl=triggerLevel(rawp);
+      const name=normalizeTriggerName(rawp);
+      if(lvl&&name)groups[lvl].set(name,(groups[lvl].get(name)||0)+1);
+    });
+
+    function donut(level,title,accent){
+      const items=[...groups[level].entries()]
+        .sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"id"));
+      const total=items.reduce((s,x)=>s+x[1],0);
+
+      if(!items.length){
+        return `<div class="trigger-level-card ${level}-card">
+          <div class="trigger-level-head">
+            <span class="trigger-level-title">${title}</span>
+            <span class="trigger-level-total">0</span>
+          </div>
+          <div class="trigger-empty">Tidak ada data ${title}.</div>
+        </div>`;
+      }
+
+      let deg=0;
+      const slices=items.map((it,i)=>{
+        const next=deg+(it[1]/total)*360;
+        const seg=`${palette[i%palette.length]} ${deg.toFixed(2)}deg ${next.toFixed(2)}deg`;
+        deg=next;
+        return seg;
+      }).join(",");
+
+      return `<div class="trigger-level-card ${level}-card">
+        <div class="trigger-level-head">
+          <span class="trigger-level-title">${title}</span>
+          <span class="trigger-level-total">${fmt(total)} pemicu</span>
+        </div>
+        <div class="trigger-mini-body">
+          <div class="trigger-donut" style="background:conic-gradient(${slices});cursor:crosshair"
+               data-tooltip="${html(title)}">
+            <div class="trigger-center"><b>${fmt(total)}</b><span>PEMICU</span></div>
+          </div>
+        </div>
+        <div class="trigger-legend">
+          ${items.map((it,i)=>`<div class="trigger-item" title="${html(it[0])}">
+            <i class="trigger-dot" style="background:${palette[i%palette.length]}"></i>
+            <span class="trigger-label">${html(it[0])}</span>
+            <span class="trigger-value">${fmt(it[1])}</span>
+            <span class="trigger-pct">${pct(it[1],total)}</span>
+          </div>`).join("")}
+        </div>
+      </div>`;
+    }
+
+    return `<article class="trigger-asset-card">
+      <div class="trigger-asset-head">
+        <div class="trigger-asset-title">${html(t)}</div>
+      </div>
+      <div class="trigger-levels">
+        ${donut("poor","4 - Poor","#e53935")}
+        ${donut("critical","5 - Critical","var(--critical)")}
+      </div>
+    </article>`;
+  }).join("");
+}
+
+
+const cols=["Unit Induk","Unit Pelaksana","Ultg","Gardu Induk","Bay","Penempatan","Phasa","Techidentno","Jenis Aset","Merk","Serial ID","Status Asset","Tipe Aset","Tegangan","Tahun Buat","Usia Aset","Kategori Umur","AHI","Parameter Pemicu"];
+
+function renderTable(){
+ let q=norm(document.getElementById("search").value);
+ let arr=filtered.filter(r=>!q||cols.some(c=>norm(r[c]).includes(q)));
+ const totalPages=Math.max(1,Math.ceil(arr.length/PAGE_SIZE));
+ currentPage=Math.min(Math.max(1,currentPage),totalPages);
+ const start=(currentPage-1)*PAGE_SIZE;
+ const pageRows=arr.slice(start,start+PAGE_SIZE);
+ const shown=pageRows.length;
+ document.getElementById("count").textContent=`Menampilkan ${shown.toLocaleString("id-ID")} data • halaman ${currentPage} dari ${totalPages} • total ${arr.length.toLocaleString("id-ID")} data`;
+ document.getElementById("thead").innerHTML="<tr>"+cols.map(c=>`<th>${c}</th>`).join("")+"</tr>";
+ document.getElementById("tbody").innerHTML=pageRows.map(r=>"<tr>"+cols.map(c=>`<td>${c==="Usia Aset"?((r.__age??valAge(r))??"—"):html(r[c])}</td>`).join("")+"</tr>").join("")||'<tr><td colspan="19">Tidak ada data.</td></tr>';
+ renderPagination(totalPages);
+}
+
+function renderPagination(totalPages){
+ const box=document.getElementById("pagination");
+ if(!box)return;
+ if(totalPages<=1){box.innerHTML="";return;}
+ const parts=[];
+ parts.push(`<button class="page-btn" ${currentPage===1?"disabled":""} onclick="goPage(${currentPage-1})">‹</button>`);
+ const pages=[];
+ const add=n=>{if(!pages.includes(n))pages.push(n)};
+ add(1); add(2); add(3);
+ for(let n=currentPage-2;n<=currentPage+2;n++) if(n>=1&&n<=totalPages)add(n);
+ add(totalPages-2); add(totalPages-1); add(totalPages);
+ pages.sort((a,b)=>a-b);
+ let prev=0;
+ pages.forEach(n=>{
+   if(prev&&n>prev+1) parts.push('<span class="page-info">…</span>');
+   parts.push(`<button class="page-btn ${n===currentPage?"active":""}" onclick="goPage(${n})">${n}</button>`);
+   prev=n;
+ });
+ parts.push(`<button class="page-btn" ${currentPage===totalPages?"disabled":""} onclick="goPage(${currentPage+1})">›</button>`);
+ box.innerHTML=parts.join("");
+}
+
+function goPage(page){
+ currentPage=page;
+ renderTable();
+ document.querySelector(".detail")?.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function render(){renderKpi();renderCharts();renderAges();renderTriggers();renderTable()}
+
+document.getElementById("search").addEventListener("input",()=>{currentPage=1;renderTable()});
+
+document.getElementById("exportBtn").onclick=()=>{
+ const q=norm(document.getElementById("search").value),arr=filtered.filter(r=>!q||cols.some(c=>norm(r[c]).includes(q)));
+ const out=cols.join(";")+"\n"+arr.map(r=>cols.map(c=>`"${String(c==="Usia Aset"?((r.__age??valAge(r))??""):r[c]??"").replaceAll('"','""')}"`).join(";")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+out],{type:"text/csv"}));a.download="Monitoring-AHI-Export.csv";a.click();
+};
+
+const CSV_CACHE_TTL_MS=10*60*1000;
+const CSV_CACHE_DB="dashboardCsvCache",CSV_CACHE_STORE="csvCache";
+function csvCacheDb(){
+ return new Promise((resolve,reject)=>{
+  if(!window.indexedDB){reject(Error("no indexedDB"));return}
+  const req=indexedDB.open(CSV_CACHE_DB,1);
+  req.onupgradeneeded=()=>{req.result.createObjectStore(CSV_CACHE_STORE)};
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+async function getCachedCsv(key){
+ try{
+  const db=await csvCacheDb();
+  return await new Promise(resolve=>{
+   const req=db.transaction(CSV_CACHE_STORE,"readonly").objectStore(CSV_CACHE_STORE).get(key);
+   req.onsuccess=()=>{const rec=req.result;resolve((rec&&(Date.now()-rec.cachedAt)<=CSV_CACHE_TTL_MS)?rec.text:null)};
+   req.onerror=()=>resolve(null);
+  });
+ }catch(e){return null}
+}
+async function setCachedCsv(key,text){
+ try{
+  const db=await csvCacheDb();
+  db.transaction(CSV_CACHE_STORE,"readwrite").objectStore(CSV_CACHE_STORE).put({text,cachedAt:Date.now()},key);
+ }catch(e){}
+}
+async function load(){
+ const status=document.getElementById("status");
+ status.className="status info";status.textContent="Memuat Monitoring-AHI.csv...";
+ let lastError="";
+ const cached=await getCachedCsv("monitoring-ahi");
+ if(cached){
+   raw=parseCSV(cached);
+   if(raw.length){
+     precomputeDerived(raw);
+     buildFilters();apply();
+     const stamp=new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});
+     document.getElementById("lastDate").textContent=stamp;
+     document.getElementById("sideDate").textContent=stamp;
+     status.className="status ok";
+     status.textContent=`Monitoring-AHI.csv berhasil dimuat • ${fmt(raw.length)} baris (dari cache sesi)`;
+     return;
+   }
+ }
+ for(const url of DATA_URLS){
+   try{
+     const r=await fetch(url+"?v="+Date.now(),{cache:"no-store"});
+     if(!r.ok){lastError="HTTP "+r.status+" • "+url;continue}
+     const text=await r.text();
+     if(text.trim().length<20){lastError="CSV kosong • "+url;continue}
+     raw=parseCSV(text);
+     if(!raw.length){lastError="CSV tidak memiliki baris data • "+url;continue}
+     setCachedCsv("monitoring-ahi",text);
+     precomputeDerived(raw);
+     buildFilters();apply();
+     const stamp=new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});
+     document.getElementById("lastDate").textContent=stamp;
+     document.getElementById("sideDate").textContent=stamp;
+     status.className="status ok";
+     status.textContent=`Monitoring-AHI.csv berhasil dimuat • ${fmt(raw.length)} baris`;
+     return;
+   }catch(e){lastError=String(e)}
+ }
+ console.error("Monitoring-AHI.csv:",lastError);
+ raw=[];
+ buildFilters();apply();
+ document.getElementById("lastDate").textContent="CSV belum terbaca";
+ document.getElementById("sideDate").textContent="CSV belum terbaca";
+ status.className="status error";
+ status.textContent="CSV belum dapat dimuat. Pastikan file Monitoring-AHI.csv berada di folder data/.";
+}
+
+const $=id=>document.getElementById(id);
+const AI_KEY_STORAGE='trendAiGroqKey';
+const AI_KEY_EXPIRY_STORAGE='trendAiGroqKeyExpiry';
+const AI_MODEL_STORAGE='trendAiGroqModel';
+const AI_MODEL_DEFAULT='qwen/qwen3.8-27b';
+const AI_KEY_TTL_MS=24*60*60*1000;
+let aiHasResult=false;
+function aiFormatDuration(ms){const h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000);return h>0?`${h} jam ${m} menit`:`${m} menit`}
+function aiKeyStatus(){
+ const k=localStorage.getItem(AI_KEY_STORAGE);
+ const exp=+localStorage.getItem(AI_KEY_EXPIRY_STORAGE)||0;
+ if(!k)return {key:'',expired:false};
+ if(Date.now()>exp){localStorage.removeItem(AI_KEY_STORAGE);localStorage.removeItem(AI_KEY_EXPIRY_STORAGE);return {key:'',expired:true}}
+ return {key:k,expired:false,remainingMs:exp-Date.now()};
+}
+function aiGetKey(){return aiKeyStatus().key}
+function aiGetModel(){return localStorage.getItem(AI_MODEL_STORAGE)||AI_MODEL_DEFAULT}
+function aiRenderPlaceholder(text){$("aiBody").innerHTML=`<div class="ai-placeholder">${html(text)}</div>`;aiHasResult=false}
+function aiRenderError(text){$("aiBody").innerHTML=`<div class="ai-error">${html(text)}</div>`;aiHasResult=false}
+function aiRenderLoading(){$("aiBody").innerHTML='<div class="ai-loading">AI sedang menganalisis data<span class="dots"><span></span><span></span><span></span></span></div>';aiHasResult=false}
+function aiRenderFallback(text){$("aiBody").innerHTML=`<div class="ai-fallback">${html(text)}</div>`;aiHasResult=true}
+function aiCardHtml(cls,icon,label,items){
+ const body=items&&items.length?('<ul>'+items.map(x=>`<li>${html(x)}</li>`).join('')+'</ul>'):'<div class="ai-empty">Tidak ada catatan.</div>';
+ return `<div class="ai-card ${cls}"><div class="ai-card-head"><span class="ai-card-icon">${icon}</span>${label}</div>${body}</div>`;
+}
+function aiRenderStructured(obj){
+ const grid=aiCardHtml('trend','▲','Tren Positif',obj.tren)+aiCardHtml('warn','⚠','Perlu Perhatian',obj.perhatian)+aiCardHtml('reco','➔','Rekomendasi',obj.rekomendasi);
+ const time=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+ $("aiBody").innerHTML=`<div class="ai-result-grid">${grid}</div><div class="ai-meta">Dibuat pukul ${time} • model ${html(aiGetModel())}</div>`;
+ aiHasResult=true;
+}
+function aiRefreshKeyStatusNote(){
+ const el=$("aiKeyExpiryNote");if(!el)return;
+ const status=aiKeyStatus();
+ if(status.key){el.textContent='Key aktif, berlaku lagi selama '+aiFormatDuration(status.remainingMs)+' (otomatis hilang setelahnya).';el.classList.remove('warn')}
+ else if(status.expired){el.textContent='Key sebelumnya sudah kedaluwarsa dan telah dihapus otomatis. Masukkan key baru untuk melanjutkan.';el.classList.add('warn')}
+ else{el.textContent='Belum ada key tersimpan. Key akan otomatis kedaluwarsa '+aiFormatDuration(AI_KEY_TTL_MS)+' setelah disimpan.';el.classList.remove('warn')}
+}
+$("aiSettingsBtn").onclick=()=>{
+ const box=$("aiSettings");
+ box.classList.toggle('open');
+ if(box.classList.contains('open')){$("aiKeyInput").value=aiGetKey();$("aiModelInput").value=aiGetModel();aiRefreshKeyStatusNote()}
+};
+$("aiSaveBtn").onclick=()=>{
+ const k=$("aiKeyInput").value.trim(),m=$("aiModelInput").value.trim();
+ if(k){localStorage.setItem(AI_KEY_STORAGE,k);localStorage.setItem(AI_KEY_EXPIRY_STORAGE,String(Date.now()+AI_KEY_TTL_MS))}
+ localStorage.setItem(AI_MODEL_STORAGE,m||AI_MODEL_DEFAULT);
+ $("aiSettings").classList.remove('open');
+ aiRenderPlaceholder(k?('Pengaturan disimpan. Key berlaku '+aiFormatDuration(AI_KEY_TTL_MS)+' sejak sekarang. Klik "Generate Insight" untuk membuat analisis.'):'Pengaturan disimpan. Klik "Generate Insight" untuk membuat analisis.');
+};
+$("aiClearBtn").onclick=()=>{
+ localStorage.removeItem(AI_KEY_STORAGE);localStorage.removeItem(AI_KEY_EXPIRY_STORAGE);localStorage.removeItem(AI_MODEL_STORAGE);
+ $("aiKeyInput").value='';$("aiModelInput").value='';
+ aiRefreshKeyStatusNote();
+ aiRenderPlaceholder('API key dihapus dari browser ini.');
+};
+function aiBuildSummary(){
+ const activeFilters=[...document.querySelectorAll('#filters select')].map(s=>({label:s.dataset.key||'',value:[...s.selectedOptions].filter(o=>o.value).map(o=>o.textContent).join(', ')})).filter(x=>x.value);
+ const total=filtered.length;
+ const kpi=AHI.map(([n])=>({kategori:n,jumlah:filtered.filter(r=>norm(r["AHI"])===norm(n)).length}));
+ const perJenisAset=TYPES.map(t=>{
+  const a=filtered.filter(r=>canonical(r["Jenis Aset"])===t);
+  if(!a.length)return null;
+  const counts=AHI.map(([n])=>a.filter(r=>norm(r["AHI"])===norm(n)).length);
+  const ages=[a.filter(r=>(valAge(r)??0)<10).length,a.filter(r=>(valAge(r)??0)>=10&&(valAge(r)??0)<=20).length,a.filter(r=>(valAge(r)??0)>20).length];
+  return {jenis:t,total:a.length,kategoriAHI:Object.fromEntries(AHI.map(([n],i)=>[n,counts[i]])),usia:{muda:ages[0],tua:ages[1],sangatTua:ages[2]}};
+ }).filter(Boolean);
+ const triggerMap=new Map();
+ filtered.forEach(r=>{
+  const lvl=ahiLevel(r["AHI"]);
+  if(lvl!==4&&lvl!==5)return;
+  const rawp=String(r["Parameter Pemicu"]??"").trim();
+  if(!rawp)return;
+  const name=normalizeTriggerName(rawp);
+  if(!name)return;
+  const key=name+"|"+lvl;
+  triggerMap.set(key,(triggerMap.get(key)||0)+1);
+ });
+ const parameterPemicuTeratas=[...triggerMap.entries()].map(([k,v])=>{const [name,lvl]=k.split("|");return {parameter:name,kategori:lvl==="5"?"5 - Critical":"4 - Poor",jumlah:v}}).sort((a,b)=>b.jumlah-a.jumlah).slice(0,10);
+ return {totalAset:total,kpi,perJenisAset,parameterPemicuTeratas,filterAktif:activeFilters};
+}
+async function generateInsight(){
+ const status=aiKeyStatus();
+ const key=status.key;
+ if(!key){
+  aiRenderPlaceholder(status.expired?('API key Groq sudah kedaluwarsa (berlaku '+aiFormatDuration(AI_KEY_TTL_MS)+') dan otomatis dihapus. Klik ikon ⚙ untuk memasukkan API key lagi.'):'Belum ada API key Groq. Klik ikon ⚙ untuk memasukkan API key terlebih dahulu.');
+  $("aiSettings").classList.add('open');
+  aiRefreshKeyStatusNote();
+  $("aiKeyInput").focus();
+  return;
+ }
+ const btn=$("aiGenerateBtn");
+ btn.disabled=true;btn.textContent='⏳ Menganalisis...';
+ aiRenderLoading();
+ try{
+  const summary=aiBuildSummary();
+  const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+   body:JSON.stringify({
+    model:aiGetModel(),
+    temperature:0.3,
+    messages:[
+     {role:'system',content:'Anda adalah asisten analisis untuk Dashboard AHI (Asset Health Index) Peralatan Utama Gardu Induk PLN. Data yang diberikan sudah memiliki kategori AHI final per aset (1-Very Good, 2-Good, 3-Fair, 4-Poor, 5-Critical) beserta rincian per jenis peralatan, distribusi usia (Muda <10th, Tua 10-20th, Sangat Tua >20th), dan parameter pemicu untuk aset kategori Poor/Critical. Balas HANYA dengan JSON valid, tanpa markdown dan tanpa teks lain di luar JSON, persis bentuk ini: {"tren":["poin singkat"],"perhatian":["poin singkat"],"rekomendasi":["poin singkat"]}. Maksimal 4 poin per array, masing-masing satu kalimat pendek dan padat dalam Bahasa Indonesia. "tren" = jenis peralatan/kondisi yang mayoritas Very Good/Good; "perhatian" = jenis peralatan dengan proporsi Poor/Critical tinggi, aset yang sudah Sangat Tua, atau parameter pemicu yang paling sering muncul (array kosong jika tidak ada); "rekomendasi" = saran tindak lanjut inspeksi/pemeliharaan berdasarkan parameter pemicu yang teridentifikasi. Jangan mengarang parameter atau angka yang tidak ada di data yang diberikan. Tulis sebagai teks polos tanpa markdown.'},
+     {role:'user',content:'Berikut ringkasan data AHI yang sedang difilter pada dashboard:\n\n'+JSON.stringify(summary,null,2)+'\n\nBuatkan ringkasan insight teknisnya sebagai JSON sesuai instruksi.'}
+    ]
+   })
+  });
+  if(!res.ok){
+   const errText=await res.text().catch(()=>'');
+   throw new Error('HTTP '+res.status+(errText?(' • '+errText.slice(0,200)):''));
+  }
+  const data=await res.json();
+  let text=data.choices?.[0]?.message?.content?.trim();
+  if(!text)throw new Error('Respons AI kosong');
+  let parsed=null;
+  try{
+   const s=text.indexOf('{'),e=text.lastIndexOf('}');
+   const jsonStr=(s>=0&&e>s)?text.slice(s,e+1):text;
+   const obj=JSON.parse(jsonStr);
+   if(obj&&(Array.isArray(obj.tren)||Array.isArray(obj.perhatian)||Array.isArray(obj.rekomendasi))){
+    parsed={tren:obj.tren||[],perhatian:obj.perhatian||[],rekomendasi:obj.rekomendasi||[]};
+   }
+  }catch(_e){}
+  if(parsed){
+   aiRenderStructured(parsed);
+  }else{
+   const clean=text.replace(/\*\*(.*?)\*\*/g,'$1').replace(/\*(.*?)\*/g,'$1').replace(/^#{1,6}\s*/gm,'');
+   aiRenderFallback(clean);
+  }
+ }catch(e){
+  console.error('AI insight error:',e);
+  aiRenderError('Gagal membuat insight: '+String(e.message||e)+'. Periksa API key/model, atau koneksi ke Groq.');
+ }finally{
+  btn.disabled=false;btn.textContent='✨ Generate Insight';
+ }
+}
+$("aiGenerateBtn").onclick=generateInsight;
+
+Loader.track(load(),"Memuat data AHI Power Inspect…","Monitoring-AHI.csv");
+</script>
+</body>
+</html>

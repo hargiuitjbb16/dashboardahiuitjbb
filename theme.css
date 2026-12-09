@@ -75,6 +75,17 @@ html[data-theme="dark"] .nav .has-children.trafo-current{color:var(--accent)}
 html[data-theme="dark"] .side-date{background:var(--surface-2);border-color:var(--border)}
 html[data-theme="dark"] .side-date small{color:var(--muted)}
 html[data-theme="dark"] .header{border-color:var(--border)}
+/* Menu yang diberi atribut hidden (mis. AHI Power Inspect, disembunyikan sementara) tetap tersembunyi
+   walau .nav a diberi display:block. */
+.nav a[hidden]{display:none!important}
+/* Kepala judul (main > .header) tetap di atas saat halaman di-scroll, di semua halaman.
+   ::before melebarkan latar sampai tepi area isi (menutup padding main) supaya isi yang lewat tidak tembus.
+   Tidak berlaku saat cetak / simpan gambar (html.printing di Laporan Gangguan). */
+@media screen{
+  html:not(.printing) main .header{position:sticky;top:0;z-index:15;padding-top:10px;margin-top:-10px}
+  html:not(.printing) main .header::before{content:"";position:absolute;inset:0 -18px;z-index:-1;background:#f5f8fc;box-shadow:0 5px 10px -8px rgba(20,43,74,.35);pointer-events:none}
+  html[data-theme="dark"]:not(.printing) main .header::before{background:var(--bg);box-shadow:0 5px 10px -8px rgba(0,0,0,.8)}
+}
 html[data-theme="dark"] .brand h1{color:var(--text)}
 html[data-theme="dark"] .brand p{color:var(--muted)}
 html[data-theme="dark"] .date{background:var(--surface);border-color:var(--border);color:var(--text-2)}

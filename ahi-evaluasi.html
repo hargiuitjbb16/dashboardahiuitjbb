@@ -21,8 +21,7 @@ body{margin:0;background:#f5f8fc;color:#142b4a;font-family:Inter,Segoe UI,Arial,
 .side-date small{display:block;color:#65758a}
 .side-date b{display:block;margin-top:3px}
 main{margin-left:205px;width:calc(100% - 205px);padding:10px 18px 28px}
-.header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #dde6ef;padding-bottom:10px}
-.brand h1{margin:0;font-size:25px;letter-spacing:-.5px}
+.header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #dde6ef;padding-bottom:10px}.brand h1{margin:0;font-size:25px;letter-spacing:-.5px}
 .brand p{margin:5px 0 0;color:#60748c}
 .actions{display:flex;gap:8px;align-items:center}
 .date{border:1px solid #dbe4ee;background:#fff;border-radius:8px;padding:8px 12px;font-size:10px}
@@ -124,6 +123,20 @@ th{background:#eef4f9;color:#29415e;font-weight:800;position:sticky;top:0;z-inde
 /* 4. Transformator (sub grafik khusus Power Transformer per kelompok tegangan) */
 .trf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px}
 .trf-grid .ahi-chart-card{display:flex;flex-direction:column}
+.eq-pick{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.eq-pick-btn{border:1px solid #c9d8e8;background:#fff;color:#125d98;border-radius:16px;padding:5px 13px;font-size:11px;font-weight:800;cursor:pointer}
+.eq-pick-btn:hover{border-color:#125d98;background:#f2f8fd}
+.eq-pick-btn.active{background:#125d98;border-color:#125d98;color:#fff}
+.eq-auto{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
+.eq-auto-btn{border:1px solid #125d98;background:#fff;color:#125d98;border-radius:16px;padding:5px 12px;font-size:11px;font-weight:800;cursor:pointer}
+.eq-auto-btn.on{background:#20a46b;border-color:#20a46b;color:#fff}
+.eq-auto-sel{border:1px solid #c9d8e8;border-radius:8px;padding:4px 6px;font-size:11px;background:#fff;color:#24415f}
+.eq-progress{flex-basis:100%;height:3px;background:#e3ecf5;border-radius:2px;overflow:hidden}
+.eq-progress i{display:block;height:100%;width:100%;background:#125d98;transform-origin:left;animation:eqprog linear forwards}
+@keyframes eqprog{from{transform:scaleX(0)}to{transform:scaleX(1)}}html[data-theme="dark"] .eq-auto-btn:not(.on),html[data-theme="dark"] .eq-auto-sel{background:var(--surface,#16243a);color:#7fb6e6;border-color:var(--border,#2a3a4f)}
+html[data-theme="dark"] .eq-progress{background:#223142}
+html[data-theme="dark"] .eq-pick-btn{background:var(--surface,#16243a);border-color:var(--border,#2a3a4f);color:#7fb6e6}
+html[data-theme="dark"] .eq-pick-btn.active{background:#3d8fd1;border-color:#3d8fd1;color:#fff}
 .trf-sub{font-size:9px;color:#7b8ca0;margin:2px 0 6px}
 .trf-legend{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;font-size:9px;color:#647990;margin-bottom:4px}
 .trf-legend span{display:inline-flex;align-items:center;gap:3px}
@@ -144,6 +157,29 @@ th{background:#eef4f9;color:#29415e;font-weight:800;position:sticky;top:0;z-inde
 .trf-donut-wrap .trigger-legend{border-top:0;max-height:none;flex:1}
 .trf-donut-wrap .trigger-item{font-size:10px}
 .trf-donut-wrap .trigger-label{flex:1}
+/* Salin / unduh grafik sebagai gambar (untuk ditempel ke PowerPoint, WA, dll.) */
+.copy-tools{display:flex;gap:4px;margin-left:auto;flex:0 0 auto}
+.view>.copy-tools{float:right;margin:-2px 0 0 8px}
+.copy-btn{border:1px solid #d2ddea;background:#fff;color:#3a4f68;border-radius:6px;font-size:10px;font-weight:700;padding:3px 7px;cursor:pointer;white-space:nowrap;line-height:1.3}
+.copy-btn:hover{border-color:#0877d1;color:#0877d1;background:#f5faff}
+.copy-btn.ok{border-color:#20a46b;color:#20a46b}
+.copy-btn:disabled{opacity:.6;cursor:wait}
+html[data-theme="dark"] .copy-btn{background:var(--surface,#16243a);color:var(--muted,#9fb0c4);border-color:var(--line,#2a3a4f)}
+/* Border grafik biru PLN (di layar & ikut di gambar salinan). Mode gelap: biru PLN yang lebih terang. */
+.asset-chart,.ahi-chart-card,.trigger-asset-card,section.view.panel{border:1.5px solid #125d98!important}
+/* Kartu Poor/Critical di dalamnya: garis atas merah/hitam tetap, sisi lain biru muda. */
+.trigger-level-card{border-left-color:#9dbfdc!important;border-right-color:#9dbfdc!important;border-bottom-color:#9dbfdc!important}
+html[data-theme="dark"] .asset-chart,html[data-theme="dark"] .ahi-chart-card,html[data-theme="dark"] .trigger-asset-card,html[data-theme="dark"] section.view.panel{border-color:#3d8fd1!important}
+html[data-theme="dark"] .trigger-level-card{border-left-color:#2b5d86!important;border-right-color:#2b5d86!important;border-bottom-color:#2b5d86!important}
+/* Mode ambil gambar berlatar transparan (makeTransparent). */
+/* Hanya wadah (panel/kartu) yang dibuat tembus; warna batang, titik legenda, dsb. tetap. */
+.snap-clear,.snap-clear .ahi-chart-card,.snap-clear .asset-chart,.snap-clear .trigger-asset-card,.snap-clear .trigger-level-card,
+.snap-clear .age-rules,.snap-clear .age-rules table,.snap-clear .age-rules th,.snap-clear .age-rules td{background-color:transparent!important;box-shadow:none!important}
+.snap-clear .trigger-donut{background-image:none!important}
+.snap-clear .trigger-donut:after{display:none!important}
+.donut-ring{position:absolute;inset:0;border-radius:50%;z-index:1}
+[data-tip]{cursor:help}
+[data-tip]:hover{background:rgba(8,119,209,.08);border-radius:4px}
 .trf-split{display:grid;grid-template-columns:1fr 1fr;gap:7px;flex:1}
 .trf-split .trf-donut-wrap{flex-direction:column;gap:4px;min-height:0}
 .trf-split .trigger-donut{width:96px;height:96px;flex:0 0 96px}
@@ -261,10 +297,10 @@ html[data-theme="dark"] .gb-labels div,html[data-theme="dark"] .trf-legend,html[
   </div>
   <nav class="nav">
     <a>Dashboard</a>
-    <a href="index.html">AHI Power Inspect</a>
-    <a href="trend-inspection.html" class="trend-link">Trend Inspection</a>
     <a class="active" href="ahi-evaluasi.html">AHI Evaluasi</a>
     <a class="sub active-sub" href="ahi-evaluasi.html?tahun=2026">Tahun 2026</a>
+    <a href="ahi-power-inspect.html" hidden>AHI Power Inspect</a><!-- disembunyikan sementara; hapus "hidden" untuk menampilkan lagi -->
+    <a href="trend-inspection.html" class="trend-link">Trend Inspection</a>
     <a href="#">Data Aset</a>
     <a href="laporan-gangguan.html">Laporan</a>
     <a href="library-referensi.html">Sumber Data</a>
@@ -305,11 +341,11 @@ html[data-theme="dark"] .gb-labels div,html[data-theme="dark"] .trf-legend,html[
 </section>
 
 <div class="subtab-bar" id="subtabBar">
+  <button class="subtab-btn" data-view="trafo" type="button">Ringkasan per Peralatan</button>
   <button class="subtab-btn active" data-view="trend" type="button">Trend Distribusi AHI</button>
   <button class="subtab-btn" data-view="ahi" type="button">AHI per Jenis Peralatan</button>
   <button class="subtab-btn" data-view="age" type="button">Umur Aset</button>
   <button class="subtab-btn" data-view="trigger" type="button">Kategori Pemicu AHI</button>
-  <button class="subtab-btn" data-view="trafo" type="button">Transformator</button>
 </div>
 
 <section class="panel trend-panel view" data-view="trend">
@@ -345,8 +381,9 @@ html[data-theme="dark"] .gb-labels div,html[data-theme="dark"] .trf-legend,html[
 </section>
 
 <section class="panel view" data-view="trafo" hidden>
-  <div class="panel-title">TRANSFORMATOR</div>
-  <div class="panel-sub">Power Transformer per kelompok tegangan (500/150 kV = IBT, 150/20 kV = trafo distribusi) • Dihitung per unit (IBT 1 fasa dihitung per fasa) • Mengikuti filter • Periode <span class="view-period"></span></div>
+  <div class="panel-title" id="eqTitle">TRANSFORMATOR</div>
+  <div class="panel-sub" id="eqSub"></div>
+  <div class="eq-pick" id="eqPick"></div>
   <div class="trf-grid" id="trafoCharts"></div>
 </section>
 
@@ -684,7 +721,8 @@ function seriesForType(type,idx,trend,f){
   });
 }
 function drawChart(canvas,type,trend,f){
-  const rect=canvas.getBoundingClientRect(),w=Math.max(260,rect.width),h=210,dpr=window.devicePixelRatio||1;
+  // SNAP_SCALE > 1 hanya saat ⧉ Salin / ⇩ PNG: kanvas digambar ulang setajam resolusi gambar HD.
+  const rect=canvas.getBoundingClientRect(),w=Math.max(260,rect.width),h=210,dpr=Math.max(window.devicePixelRatio||1,SNAP_SCALE);
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.cursor="crosshair";
   const c=canvas.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
   const pad={l:38,r:8,t:12,b:27},W=w-pad.l-pad.r,H=h-pad.t-pad.b;
@@ -864,9 +902,28 @@ function renderTriggers(rows){
   }).join("")||'<div class="empty-chart">Tidak ada aset Poor/Critical untuk filter ini</div>';
 }
 
-// ---------- Grafik 4: Transformator (ringkasan Power Transformer per kelompok tegangan) ----------
-const TRF_GROUPS=["500/150 kV","150/20 kV"];
-const trfGroup=r=>tegOf(r)==="500"?0:1;
+// ---------- Grafik 4: Ringkasan per peralatan (populasi, AHI, P0/P1, umur, parameter penyebab, buruk & kritis) ----------
+// Dipecah per kelompok tegangan. Trafo: 500/150 kV (IBT) & 150/20 kV; peralatan lain: per Teg Operasi (500, 150, 70, 20 kV …).
+const EQUIP=[
+  {key:"trafo",type:"Power Transformer",short:"Trafo",title:"TRANSFORMATOR"},
+  {key:"ct",type:"Current Transformer",short:"CT",title:"CURRENT TRANSFORMER (CT)"},
+  {key:"pt",type:"Potential Transformer",short:"PT/CVT",title:"POTENTIAL TRANSFORMER / CVT"},
+  {key:"pmt",type:"Circuit Breaker",short:"PMT",title:"PMT (CIRCUIT BREAKER)"},
+  {key:"pms",type:"Disconnecting Switch",short:"PMS",title:"PMS (DISCONNECTING SWITCH)"},
+  {key:"la",type:"Lightning Arrester",short:"LA",title:"LIGHTNING ARRESTER (LA)"},
+  {key:"ngr",type:"Neutral Grounding Resistance",short:"NGR",title:"NEUTRAL GROUNDING RESISTANCE (NGR)"},
+  {key:"reaktor",type:"Reactor",short:"Reaktor",title:"REAKTOR"},
+  {key:"kapasitor",type:"Capacitor",short:"Kapasitor",title:"KAPASITOR"}
+];
+let eqKey=EQUIP.some(e=>e.key===new URLSearchParams(location.search).get("alat"))?new URLSearchParams(location.search).get("alat"):"trafo";
+let TRF_GROUPS=["500/150 kV","150/20 kV"];
+// Kelompok tegangan baris r untuk peralatan eq (indeks ke TRF_GROUPS).
+function eqGroups(eq,rows){
+  if(eq.key==="trafo")return{labels:["500/150 kV","150/20 kV"],of:r=>tegOf(r)==="500"?0:1};
+  const vals=[...new Set(rows.map(r=>tegOf(r)))].sort((a,b)=>(b===""?-1:Number(b))-(a===""?-1:Number(a)));
+  const idx=new Map(vals.map((v,i)=>[v,i]));
+  return{labels:vals.map(v=>v?v+" kV":"Tidak diisi"),of:r=>idx.get(tegOf(r))};
+}
 // Kelompok item kritis dari nama parameter pemicu.
 const TRF_ITEMS=[
   ["TD Bushing","#0877d1",n=>/bushing/.test(n)&&!/thermo|level/.test(n)],
@@ -896,51 +953,209 @@ function trfDonut(items,unit){
   let deg=0;
   const slices=items.filter(x=>x[1]).map(([,v,c])=>{const nx=deg+v/total*360,s=`${Theme.c(c)} ${deg.toFixed(2)}deg ${nx.toFixed(2)}deg`;deg=nx;return s}).join(",");
   return `<div class="trf-donut-wrap"><div class="trigger-donut" style="background:conic-gradient(${slices})"><div class="trigger-center"><b>${fmt(total)}</b><span>${unit}</span></div></div>
-    <div class="trigger-legend">${items.map(([n,v,c])=>`<div class="trigger-item" title="${esc(n)}: ${fmt(v)}"><i class="trigger-dot" style="background:${Theme.c(c)}"></i><span class="trigger-label">${esc(n)}</span><span class="trigger-value">${fmt(v)}</span><span class="trigger-pct">${(v/total*100).toFixed(1)}%</span></div>`).join("")}</div></div>`;
+    <div class="trigger-legend">${items.map(([n,v,c,tip])=>`<div class="trigger-item"${tip?` data-tip="${esc(tip)}"`:` title="${esc(n)}: ${fmt(v)}"`}><i class="trigger-dot" style="background:${Theme.c(c)}"></i><span class="trigger-label">${esc(n)}</span><span class="trigger-value">${fmt(v)}</span><span class="trigger-pct">${(v/total*100).toFixed(1)}%</span></div>`).join("")}</div></div>`;
 }
+// ---------- Salin / unduh grafik sebagai gambar PNG ----------
+// Tombol ⧉ Salin → gambar masuk clipboard, tinggal Ctrl+V di PowerPoint / WA / Word. ⇩ PNG → unduh file.
+// Berlaku untuk satu kartu grafik (sub tab Transformator) atau satu panel grafik penuh (semua sub tab).
+// Pustaka html-to-image dimuat dari CDN saat pertama kali dipakai.
+const COPY_TOOLS='<div class="copy-tools"><button class="copy-btn" type="button" data-copy="clip" title="Salin sebagai gambar (tempel dengan Ctrl+V di PowerPoint/WA)">⧉ Salin</button><button class="copy-btn" type="button" data-copy="png" title="Unduh sebagai file PNG">⇩ PNG</button></div>';
+let h2iLoad=null;
+function loadHtmlToImage(){
+  if(window.htmlToImage)return Promise.resolve(window.htmlToImage);
+  return h2iLoad??=new Promise((ok,fail)=>{
+    const s=document.createElement("script");
+    s.src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js";
+    s.onload=()=>window.htmlToImage?ok(window.htmlToImage):fail(new Error("pustaka gambar tidak tersedia"));
+    s.onerror=()=>{h2iLoad=null;s.remove();fail(new Error("pustaka gambar gagal dimuat (cek koneksi internet)"))};
+    document.head.append(s);
+  });
+}
+// Latar transparan: latar kartu/panel dibuat tembus selama pengambilan gambar, dan lubang donut
+// (aslinya lingkaran putih di atas conic-gradient) diganti cincin ber-mask supaya tengahnya ikut tembus.
+function makeTransparent(node){
+  // Ukur donut dulu (sebelum kelas snap-clear mematikan latar & lubangnya).
+  const rings=[...node.querySelectorAll(".trigger-donut")].map(d=>{
+    const ring=document.createElement("div");ring.className="donut-ring";
+    ring.style.backgroundImage=getComputedStyle(d).backgroundImage;
+    const w=d.getBoundingClientRect().width||82,inset=parseFloat(getComputedStyle(d,"::after").left)||20;
+    const hole=Math.max(0,w/2-inset);
+    ring.style.webkitMaskImage=ring.style.maskImage=`radial-gradient(circle closest-side,transparent ${hole}px,#000 ${hole+.6}px)`;
+    return[d,ring];
+  });
+  node.classList.add("snap-clear");
+  rings.forEach(([d,ring])=>d.prepend(ring));
+  return()=>{rings.forEach(([,ring])=>ring.remove());node.classList.remove("snap-clear")};
+}
+// Resolusi HD: 4× ukuran layar (kartu ±470px → ±1900px lebar, panel penuh → ±4000px+), dibatasi jumlah piksel
+// supaya browser tidak gagal menggambar (HP, terutama iPhone, gagal di atas ±16,7 juta piksel).
+const SNAP_MAX_PX=/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent)?14e6:40e6;
+var SNAP_SCALE=1; // var: dipakai drawChart yang bisa jalan sebelum baris ini
+async function nodeToBlob(node){
+  const lib=await loadHtmlToImage();
+  const r=node.getBoundingClientRect(),pr=Math.max(2,Math.min(4,Math.sqrt(SNAP_MAX_PX/Math.max(1,r.width*r.height))));
+  const opt={pixelRatio:pr,skipFonts:true,filter:n=>!(n.classList&&(n.classList.contains("copy-tools")||n.classList.contains("eq-pick")))};
+  // Grafik trend berupa kanvas: gambar ulang dengan resolusi yang sama supaya tidak pecah.
+  const hasCanvas=!!node.querySelector("#chartGrid canvas")||node.id==="chartGrid";
+  if(hasCanvas){SNAP_SCALE=pr;renderCharts()}
+  const restore=makeTransparent(node);
+  try{
+    // Percobaan pertama kadang gagal saat gambar belum siap; ulangi hingga 3×.
+    for(let t=0;;t++){try{const b=await lib.toBlob(node,opt);if(b)return b;throw new Error("gambar kosong")}catch(e){if(t>=2)throw e;await new Promise(r=>setTimeout(r,300))}}
+  }finally{restore();if(hasCanvas){SNAP_SCALE=1;renderCharts()}}
+}
+function copyFileName(node){
+  const name=node.dataset.name||node.querySelector(".panel-title")?.textContent||"Grafik";
+  return `${name} ${period} 2026`.replace(/[\\/:*?"<>|#]+/g,"-").replace(/\s+/g," ").trim()+".png";
+}
+function flashBtn(btn,text){const old=btn.dataset.label||btn.textContent;btn.dataset.label=old;btn.textContent=text;btn.classList.add("ok");setTimeout(()=>{btn.textContent=old;btn.classList.remove("ok")},1600)}
+function downloadBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+document.addEventListener("click",async e=>{
+  const btn=e.target.closest?.(".copy-btn[data-copy]");if(!btn)return;
+  const node=btn.closest(".ahi-chart-card[data-name]")||btn.closest(".view");if(!node)return;
+  const mode=btn.dataset.copy,name=copyFileName(node);
+  btn.disabled=true;
+  try{
+    if(mode==="clip"&&navigator.clipboard?.write&&window.ClipboardItem){
+      // Blob dikirim sebagai Promise supaya Safari/iPhone tetap mengizinkan clipboard setelah proses render.
+      await navigator.clipboard.write([new ClipboardItem({"image/png":nodeToBlob(node)})]);
+      flashBtn(btn,"✓ Tersalin");
+    }else{
+      downloadBlob(await nodeToBlob(node),name);
+      flashBtn(btn,mode==="clip"?"⇩ Diunduh":"✓ Diunduh");
+    }
+  }catch(err){
+    console.error(err);
+    // Clipboard ditolak browser → unduh saja.
+    try{downloadBlob(await nodeToBlob(node),name);flashBtn(btn,"⇩ Diunduh")}catch(e2){alert("Gagal membuat gambar: "+(e2?.message||e2))}
+  }finally{btn.disabled=false}
+});
+// Tombol salin di pojok setiap panel grafik (sub tab).
+document.querySelectorAll("section.view[data-view]").forEach(s=>s.insertAdjacentHTML("afterbegin",COPY_TOOLS));
+// Pop up rincian saat kursor di atas legenda yang punya data-tip (mis. isi "Anomali & Lainnya").
+document.addEventListener("mouseover",e=>{
+  const el=e.target.closest?.("[data-tip]");
+  let tip=document.getElementById("chartTooltip");
+  if(!el){if(tip&&tip.dataset.src==="tip"){tip.style.display="none";delete tip.dataset.src}return}
+  if(!tip){tip=document.createElement("div");tip.id="chartTooltip";tip.className="chart-tooltip";document.body.append(tip)}
+  tip.dataset.src="tip";tip.innerHTML=el.dataset.tip;tip.style.display="block";
+  const r=el.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
+  tip.style.left=Math.max(8,Math.min(window.innerWidth-tw-8,r.left))+"px";
+  tip.style.top=(r.top-th-6<8?r.bottom+6:r.top-th-6)+"px";
+});
 function renderTrafo(rows){
+  const eq=EQUIP.find(e=>e.key===eqKey)||EQUIP[0],isTrf=eq.key==="trafo",S=eq.short;
   const box=document.getElementById("trafoCharts");
-  const T=rows.filter(r=>(r.__type??typeOf(r))==="Power Transformer");
-  if(!T.length){box.innerHTML='<div class="empty-chart">Tidak ada data Power Transformer untuk filter ini</div>';return}
+  // Pilihan peralatan (tidak ikut di gambar salinan).
+  document.getElementById("eqPick").innerHTML=EQUIP.map(e=>`<button type="button" class="eq-pick-btn${e.key===eq.key?" active":""}" data-eq="${e.key}">${esc(e.short)}</button>`).join("")+
+    `<span class="eq-auto"><button type="button" class="eq-auto-btn${eqAuto?" on":""}" data-auto title="Ganti peralatan otomatis (berhenti sejenak saat kursor di atas grafik)">${eqAuto?"⏸ Auto":"▶ Auto"}</button>
+     <select class="eq-auto-sel" title="Lama tampil tiap peralatan">${[5,10,15,20,30,60].map(s=>`<option value="${s}"${s===eqAutoSec?" selected":""}>${s} dtk</option>`).join("")}</select></span>`+
+    (eqAuto?`<div class="eq-progress"><i style="animation-duration:${eqAutoSec}s"></i></div>`:"");
+  eqAutoSchedule();
+  document.getElementById("eqTitle").textContent=eq.title;
+  const T=rows.filter(r=>(r.__type??typeOf(r))===eq.type);
+  const G=eqGroups(eq,T);TRF_GROUPS=G.labels;
+  document.getElementById("eqSub").textContent=`${eq.type} per kelompok tegangan${isTrf?" (500/150 kV = IBT, 150/20 kV = trafo distribusi)":""} • Dihitung per aset${isTrf?" (IBT 1 fasa dihitung per fasa)":" (per fasa)"} • Mengikuti filter • Periode ${period} 2026`;
+  if(!T.length){box.innerHTML=`<div class="empty-chart">Tidak ada data ${esc(eq.type)} untuk filter ini</div>`;return}
   const z=()=>TRF_GROUPS.map(()=>0);
   const pop=z(),ahi=AHI.map(()=>z()),age=[z(),z(),z()],p01={P0:z(),P1:z(),P2:z()},crit=[z(),z()];
-  const items={4:new Map(TRF_ITEMS.map(x=>[x[0],0])),5:new Map(TRF_ITEMS.map(x=>[x[0],0]))};
+  // Parameter penyebab: trafo dikelompokkan (TRF_ITEMS); peralatan lain per nama parameter pemicu.
+  const groupOf=it=>isTrf?trfItemOf(it)[0]:triggerName(it);
+  const items={4:new Map(),5:new Map()};
+  // Rincian isi tiap kelompok (untuk pop up): level → kelompok → nama parameter → jumlah aset.
+  const detail={4:new Map(),5:new Map()};
   T.forEach(r=>{
-    const g=trfGroup(r);pop[g]++;
+    const g=G.of(r);pop[g]++;
     const n=ahiNumberForMonth(r,period);if(n)ahi[n-1][g]++;
     const a=ageGroup(r);if(a<3)age[a][g]++;
     const p=String(r["P0/P1"]??"").trim().toUpperCase();if(p01[p])p01[p][g]++;
     if(n>=4){
       crit[n-4][g]++;
-      // Item kritis per level (4 - Poor / 5 - Critical): satu trafo dihitung sekali per kelompok item per level.
+      // Satu aset dihitung sekali per kelompok parameter per level (4 - Poor / 5 - Critical).
       const seen=new Set();
       for(const it of splitTriggers(getMonthValue(r,period,"param"))){
         const l=triggerItemLevel(it,n);if(l<4)continue;
-        const k=trfItemOf(it)[0];if(!seen.has(l+k)){seen.add(l+k);items[l].set(k,items[l].get(k)+1)}
+        const k=groupOf(it);if(!k)continue;
+        if(!seen.has(l+k)){seen.add(l+k);items[l].set(k,(items[l].get(k)||0)+1)}
+        const nm=triggerName(it);
+        if(nm&&!seen.has(l+"|"+nm)){seen.add(l+"|"+nm);const d=detail[l].get(k)||new Map();d.set(nm,(d.get(nm)||0)+1);detail[l].set(k,d)}
       }
     }
   });
-  const card=(title,total,sub,body)=>`<div class="ahi-chart-card"><div class="ahi-chart-head"><div class="ahi-chart-title">${title}</div><div class="ahi-chart-total">${total}</div></div><div class="trf-sub">${sub}</div>${body}</div>`;
-  const nCrit=crit[0].reduce((a,b)=>a+b,0)+crit[1].reduce((a,b)=>a+b,0);
-  const nP=Object.values(p01).flat().reduce((a,b)=>a+b,0);
+  // Peralatan selain trafo: 6 parameter terbanyak tampil sendiri, sisanya digabung "Lainnya" (rincian di pop up).
+  const colorOf=new Map(isTrf?TRF_ITEMS.map(x=>[x[0],x[1]]):[]);
+  if(!isTrf){
+    const tot=new Map();[4,5].forEach(l=>items[l].forEach((v,k)=>tot.set(k,(tot.get(k)||0)+v)));
+    const keep=new Set([...tot].sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]));
+    [...keep].forEach((k,i)=>colorOf.set(k,TRIGGER_COLORS[i%TRIGGER_COLORS.length]));
+    colorOf.set("Lainnya","#a9b6c4");
+    [4,5].forEach(l=>{
+      const other=new Map(),od=new Map();let n=0;
+      [...items[l]].forEach(([k,v])=>{if(keep.has(k))return;n+=v;items[l].delete(k);(detail[l].get(k)||new Map()).forEach((c,nm)=>od.set(nm,(od.get(nm)||0)+c));detail[l].delete(k)});
+      if(n){items[l].set("Lainnya",n);detail[l].set("Lainnya",od)}
+    });
+  }
+  const card=(title,total,sub,body)=>`<div class="ahi-chart-card" data-name="${esc(title)}"><div class="ahi-chart-head"><div class="ahi-chart-title">${title}</div><div class="ahi-chart-total">${total}</div>${COPY_TOOLS}</div><div class="trf-sub">${sub}</div>${body}</div>`;
+  const sum=a=>a.reduce((x,y)=>x+y,0);
+  const nCrit=sum(crit[0])+sum(crit[1]),nP=sum(Object.values(p01).flat());
+  const rule=AGE_RULES[eq.type],ageSub=rule?`Tabel 6.1: Muda &lt; ${rule[0]} th, Tua ${rule[0]}–${rule[1]} th, Sangat Tua &gt; ${rule[1]} th${["Neutral Grounding Resistance","Reactor","Capacitor"].includes(eq.type)?" (tidak ada di tabel, mengikuti "+(eq.type==="Capacitor"?"CT/PT":"Trafo")+")":""}`:"Kolom STATUS USIA";
+  const POP_COLORS=["#3b82f6","#f9b800","#20a46b","#f07800","#7b61a8","#a9b6c4"];
   box.innerHTML=[
-    card("Populasi Trafo UIT JBB",fmt(T.length)+" unit","Jumlah trafo per kelompok tegangan",
-      trfDonut(TRF_GROUPS.map((g,i)=>[g,pop[i],["#3b82f6","#f9b800"][i]]),"TRAFO")),
-    card("Health Index (AHI) Trafo",fmt(T.length)+" unit","Kategori AHI FINAL periode terpilih",
+    card(`Populasi ${S}`,fmt(T.length)+" aset","Jumlah aset per kelompok tegangan",
+      trfDonut(TRF_GROUPS.map((g,i)=>[g,pop[i],POP_COLORS[i%POP_COLORS.length]]),"ASET")),
+    card(`Health Index (AHI) ${S}`,fmt(T.length)+" aset","Kategori AHI FINAL periode terpilih",
       trfBars(AHI.map(([name,color],i)=>({name,color,values:ahi[i]})))),
-    card("Kategori P0/P1 Trafo",fmt(nP)+" unit","Kolom P0/P1 di sheet",
-      trfBars([["P0","#e53935"],["P1","#f9b800"],["P2","#3b82f6"]].map(([name,color])=>({name,color,values:p01[name]})))),
-    card("Klasifikasi Umur Trafo",fmt(T.length)+" unit","Tabel 6.1: Muda &lt; 20 th, Tua 20–30 th, Sangat Tua &gt; 30 th",
+    card(`Kategori P0/P1 ${S}`,fmt(nP)+" aset","Kolom P0/P1 di sheet",
+      nP?trfBars([["P0","#e53935"],["P1","#f9b800"],["P2","#3b82f6"]].filter(([n])=>sum(p01[n])||n!=="P2").map(([name,color])=>({name,color,values:p01[name]}))):'<div class="empty-chart">Belum ada aset berkategori P0/P1</div>'),
+    card(`Klasifikasi Umur ${S}`,fmt(T.length)+" aset",ageSub,
       trfBars([["Sangat Tua","#e53935",2],["Tua","#f28c00",1],["Muda","#8bc34a",0]].map(([name,color,i])=>({name,color,values:age[i]})))),
-    card("Item Kritis Trafo",fmt([4,5].reduce((s,l)=>s+[...items[l].values()].reduce((a,b)=>a+b,0),0))+" item","Pemicu pada trafo AHI 4–5, dipisah per level (satu trafo dihitung sekali per item)",
+    card("Parameter Penyebab",fmt(sum([4,5].flatMap(l=>[...items[l].values()])))+" item",`Pemicu pada ${S} AHI 4–5, dipisah per level (satu aset dihitung sekali per parameter)`,
       `<div class="trf-split">${[[4,"4 - Poor","poor-card"],[5,"5 - Critical","critical-card"]].map(([l,t,cls])=>{
-        const its=TRF_ITEMS.map(([n,c])=>[n,items[l].get(n),c]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
-        return `<div class="trigger-level-card ${cls}"><div class="trigger-level-head"><span class="trigger-level-title">${t}</span><span class="trigger-level-total">${fmt(its.reduce((s,x)=>s+x[1],0))} item</span></div>${trfDonut(its,"ITEM")}</div>`;
+        const tip=n=>{const d=[...(detail[l].get(n)||new Map())].sort((a,b)=>b[1]-a[1]);
+          return `<b>${esc(n)} — ${t}</b><br>`+d.map(([x,v])=>`• ${esc(x)}: <b>${fmt(v)}</b> aset`).join("<br>")};
+        const its=[...items[l]].filter(x=>x[1]).map(([n,v])=>[n,v,colorOf.get(n)||"#a9b6c4",tip(n)]).sort((a,b)=>(a[0]==="Lainnya")-(b[0]==="Lainnya")||b[1]-a[1]);
+        return `<div class="trigger-level-card ${cls}"><div class="trigger-level-head"><span class="trigger-level-title">${t}</span><span class="trigger-level-total">${fmt(sum(its.map(x=>x[1])))} item</span></div>${trfDonut(its,"ITEM")}</div>`;
       }).join("")}</div>`),
-    card("Trafo Kritis",fmt(nCrit)+" unit","Jumlah trafo AHI 4 - Poor dan 5 - Critical per kelompok tegangan",
+    card(`${S} Buruk dan Kritis`,fmt(nCrit)+" aset",`Jumlah ${S} AHI 4 - Poor dan 5 - Critical per kelompok tegangan`,
       trfBars([{name:"4 - Poor",color:"#e53935",values:crit[0]},{name:"5 - Critical",color:"#111",values:crit[1]}]))
   ].join("");
 }
+function setEq(key){
+  eqKey=key;
+  const u=new URL(location.href);u.searchParams.set("alat",eqKey);history.replaceState(null,"",u);
+  renderTrafo(filteredRows());
+}
+// ---------- Auto jalan: pindah ke peralatan berikutnya tiap N detik ----------
+// Hanya saat sub tab Ringkasan per Peralatan tampil & tab browser aktif. Peralatan tanpa data (karena filter)
+// dilewati. Saat kursor di atas grafik, perpindahan ditunda supaya pop up / salin tidak terganggu.
+// ?auto=10 di link → langsung jalan 10 detik (mis. untuk layar monitor).
+const AUTO_Q=Number(new URLSearchParams(location.search).get("auto"));
+var eqAuto=AUTO_Q>0,eqAutoSec=[5,10,15,20,30,60].includes(AUTO_Q)?AUTO_Q:10,eqTimer=null; // var: dibaca renderTrafo
+function eqAutoSchedule(){
+  clearTimeout(eqTimer);
+  if(!eqAuto)return;
+  eqTimer=setTimeout(function tick(){
+    if(activeView!=="trafo"||document.hidden)return; // dijadwalkan ulang saat sub tab dibuka lagi / tab aktif lagi
+    const panel=document.querySelector('section.view[data-view="trafo"]');
+    // Kursor di atas grafik / tombol salin, atau gambar sedang dibuat → tunda.
+    if(panel&&(panel.querySelector(".trf-grid:hover,.copy-tools:hover")||panel.querySelector(".copy-btn:disabled"))){eqTimer=setTimeout(tick,1500);return}
+    const rows=filteredRows(),have=new Set(rows.map(r=>r.__type??typeOf(r)));
+    const i=EQUIP.findIndex(e=>e.key===eqKey);
+    for(let k=1;k<=EQUIP.length;k++){const e=EQUIP[(i+k)%EQUIP.length];if(have.has(e.type)){setEq(e.key);return}}
+    eqAutoSchedule();
+  },eqAutoSec*1000);
+}
+function syncAutoUrl(){const u=new URL(location.href);if(eqAuto)u.searchParams.set("auto",eqAutoSec);else u.searchParams.delete("auto");history.replaceState(null,"",u)}
+document.getElementById("eqPick").addEventListener("click",e=>{
+  if(e.target.closest("[data-auto]")){eqAuto=!eqAuto;syncAutoUrl();renderTrafo(filteredRows());return}
+  const b=e.target.closest(".eq-pick-btn");if(!b)return;
+  setEq(b.dataset.eq); // pilih manual: waktu auto dihitung ulang dari awal
+});
+document.getElementById("eqPick").addEventListener("change",e=>{
+  if(!e.target.matches(".eq-auto-sel"))return;
+  eqAutoSec=Number(e.target.value)||10;if(eqAuto)syncAutoUrl();renderTrafo(filteredRows());
+});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&activeView==="trafo"&&eqAuto)renderTrafo(filteredRows())});
 
 // ---------- Pilihan grafik ----------
 const VIEWS=["trend","ahi","age","trigger","trafo"];

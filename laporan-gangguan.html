@@ -378,9 +378,9 @@ html[data-theme="dark"] .dlg-body td{border-color:var(--border-soft);color:var(-
   <div class="logo"><img src="pln-logo.webp" alt="PLN"><img src="danantara.png" alt="Danantara"></div>
   <nav class="nav">
     <a>Dashboard</a>
-    <a href="index.html">AHI Power Inspect</a>
-    <a href="trend-inspection.html">Trend Inspection</a>
     <a href="ahi-evaluasi.html">AHI Evaluasi</a>
+    <a href="ahi-power-inspect.html" hidden>AHI Power Inspect</a><!-- disembunyikan sementara; hapus "hidden" untuk menampilkan lagi -->
+    <a href="trend-inspection.html">Trend Inspection</a>
     <a>Data Aset</a>
     <a class="trend">Laporan</a>
     <a class="sub active-sub" href="laporan-gangguan.html">Laporan Gangguan</a>
@@ -831,7 +831,7 @@ function bayReportHtml(rep,bi){
  <section class="hero"><div>
    <div class="hero-gi">${svg("zap")}${esc(gi)}</div>
    <div class="hero-bay">${esc(bay)}</div>
-   <div class="chips">${[r0["Unit Pelaksana"],r0["Ultg"],teg].filter(Boolean).map(v=>`<span class="chip">${esc(v)}</span>`).join("")}</div>
+   <div class="chips">${[r0["Unit Pelaksana"],r0["Ultg"],teg].filter(Boolean).map(v=>`<span class="chip">${esc(v)}</span>`).join("")}${giInfo(gi)?.subsistem?`<span class="chip chip-sub" title="Subsistem (sheet data GI)">Subsistem: ${esc(giInfo(gi).subsistem)}</span>`:""}</div>
   </div>
   <div class="hero-right">${reports.length>1?`Bay ${bi+1} dari ${reports.length}<br>`:""}Data AHI: <b>${esc(period)} 2026</b><br>Dicetak ${new Date().toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})}</div>
  </section>
@@ -981,7 +981,9 @@ function waBayBlock(rep){
  // Judul & sub judul ditebalkan dengan format WhatsApp *teks* (emoji di luar tanda bintang).
  const field=(icon,label,f)=>{const s=v(f),head=`${icon?icon+" ":""}${waBold(label)}`;return s.includes("\n")?`${head} :\n${s}`:`${head} : ${s}`};
  // Tiap sub bagian dipisah satu baris kosong.
- return[waBold(`Bay ${rep.bay} ${shortGi(rep.gi)}`),"",...lines,"",field("🧑🏻‍🔧","TGL HAR TERAKHIR","har"),"",field("📝","LAPTEK","laptek"),"",field("","SLD","sld"),...(skipCust?[]:["",field("👤","DAFTAR PELANGGAN","pelanggan")])].join("\n");
+ // Subsistem GI dari sheet data GI (kosong → "-").
+ const sub=giInfo(rep.gi)?.subsistem||"-";
+ return[waBold(`Bay ${rep.bay} ${shortGi(rep.gi)}`),`🔌 ${waBold("SUBSISTEM")} : ${sub}`,"",...lines,"",field("🧑🏻‍🔧","TGL HAR TERAKHIR","har"),"",field("📝","LAPTEK","laptek"),"",field("","SLD","sld"),...(skipCust?[]:["",field("👤","DAFTAR PELANGGAN","pelanggan")])].join("\n");
 }
 // Tebal di WhatsApp: *teks*. Spasi di tepi dibuang karena WhatsApp tidak menebalkan "* teks *".
 function waBold(s){s=String(s).trim();return s?`*${s}*`:""}
@@ -1319,7 +1321,8 @@ function init(){
  loadBayInfo().then(m=>{bayInfoNote="";waSig="";updateWa();refreshCust()})
   .catch(e=>{console.error(e);bayInfoNote="Tab AHI PER BAY gagal dimuat — Tgl HAR / Laptek / Pelanggan / SLD diisi manual.";waSig="";updateWa()});
  // Subsistem & SLD per GI dari sheet data GI.
- loadGiInfo().then(()=>{waSig="";updateWa()}).catch(e=>console.error("data GI gagal dimuat:",e));
+ // Setelah data GI siap: gambar ulang laporan (chip Subsistem) & teks WA.
+ loadGiInfo().then(()=>{waSig="";if(reports.length)render();else updateWa()}).catch(e=>console.error("data GI gagal dimuat:",e));
  $("waCopy").onclick=copyWa;
  $("waSend").onclick=sendWa;
  $("waText").addEventListener("input",resetWaSend);
@@ -1341,7 +1344,7 @@ function init(){
   const job=Promise.all([
    loadPeriod(period,{fallback:true,force:true}),
    loadBayInfo(true).then(()=>{bayInfoNote="";waSig="";updateWa();refreshCust()}).catch(e=>console.error(e)),
-   loadGiInfo(true).then(()=>{waSig="";updateWa()}).catch(e=>console.error(e))
+   loadGiInfo(true).then(()=>{waSig="";if(reports.length)render();else updateWa()}).catch(e=>console.error(e))
   ]).finally(()=>{b.disabled=false;b.textContent="↻ Update Data"});
   Loader.track(job,"Mengambil data terbaru…","Google Sheet REKAP MTU, AHI PER BAY & data GI");
  };
