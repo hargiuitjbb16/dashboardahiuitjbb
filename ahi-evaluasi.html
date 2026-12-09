@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AHI Evaluasi — DASHBOARD AHI UIT JBB</title>
+<title>Assets Health Index GI — DASHBOARD AHI UIT JBB</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f5f8fc;color:#142b4a;font-family:Inter,Segoe UI,Arial,sans-serif;font-size:13px}
@@ -297,7 +297,7 @@ html[data-theme="dark"] .gb-labels div,html[data-theme="dark"] .trf-legend,html[
   </div>
   <nav class="nav">
     <a>Dashboard</a>
-    <a class="active" href="ahi-evaluasi.html">AHI Evaluasi</a>
+    <a class="active" href="ahi-evaluasi.html">Assets Health Index GI</a>
     <a class="sub active-sub" href="ahi-evaluasi.html?tahun=2026">Tahun 2026</a>
     <a href="ahi-power-inspect.html" hidden>AHI Power Inspect</a><!-- disembunyikan sementara; hapus "hidden" untuk menampilkan lagi -->
     <a href="trend-inspection.html" class="trend-link">Trend Inspection</a>
@@ -310,7 +310,7 @@ html[data-theme="dark"] .gb-labels div,html[data-theme="dark"] .trf-legend,html[
 
 <main>
 <header class="header">
-  <div class="brand"><h1>DASHBOARD AHI UIT JBB</h1><p>AHI Evaluasi – Tahun 2026</p></div>
+  <div class="brand"><h1>DASHBOARD AHI UIT JBB</h1><p>Assets Health Index GI – Tahun 2026</p></div>
   <div class="actions">
     <div class="date">Data Terakhir (Google Sheet)<b id="lastDate">Memuat...</b></div>
     <button class="btn" id="updateBtn" type="button" title="Ambil data terbaru langsung dari Google Sheet (lewati cache)">↻ Update Data</button>
@@ -1392,8 +1392,8 @@ async function generateInsight(){
     model:aiGetModel(),
     temperature:0.3,
     messages:[
-     {role:'system',content:'Anda adalah asisten analisis untuk Dashboard AHI Evaluasi (Asset Health Index bulanan) Peralatan Utama Gardu Induk PLN. Data yang diberikan sudah memiliki kategori AHI final per aset untuk periode/bulan yang dipilih (1-Very Good, 2-Good, 3-Fair, 4-Poor, 5-Critical), dirinci per jenis peralatan. Balas HANYA dengan JSON valid, tanpa markdown dan tanpa teks lain di luar JSON, persis bentuk ini: {"tren":["poin singkat"],"perhatian":["poin singkat"],"rekomendasi":["poin singkat"]}. Maksimal 4 poin per array, masing-masing satu kalimat pendek dan padat dalam Bahasa Indonesia. "tren" = jenis peralatan/kondisi yang mayoritas Very Good/Good pada periode ini; "perhatian" = jenis peralatan dengan proporsi Poor/Critical tinggi (array kosong jika tidak ada); "rekomendasi" = saran tindak lanjut evaluasi/pemeliharaan berdasarkan temuan tersebut. Jangan mengarang parameter atau angka yang tidak ada di data yang diberikan. Tulis sebagai teks polos tanpa markdown.'},
-     {role:'user',content:'Berikut ringkasan data AHI Evaluasi yang sedang difilter pada dashboard:\n\n'+JSON.stringify(summary,null,2)+'\n\nBuatkan ringkasan insight teknisnya sebagai JSON sesuai instruksi.'}
+     {role:'system',content:'Anda adalah asisten analisis untuk Dashboard Assets Health Index GI (Asset Health Index bulanan) Peralatan Utama Gardu Induk PLN. Data yang diberikan sudah memiliki kategori AHI final per aset untuk periode/bulan yang dipilih (1-Very Good, 2-Good, 3-Fair, 4-Poor, 5-Critical), dirinci per jenis peralatan. Balas HANYA dengan JSON valid, tanpa markdown dan tanpa teks lain di luar JSON, persis bentuk ini: {"tren":["poin singkat"],"perhatian":["poin singkat"],"rekomendasi":["poin singkat"]}. Maksimal 4 poin per array, masing-masing satu kalimat pendek dan padat dalam Bahasa Indonesia. "tren" = jenis peralatan/kondisi yang mayoritas Very Good/Good pada periode ini; "perhatian" = jenis peralatan dengan proporsi Poor/Critical tinggi (array kosong jika tidak ada); "rekomendasi" = saran tindak lanjut evaluasi/pemeliharaan berdasarkan temuan tersebut. Jangan mengarang parameter atau angka yang tidak ada di data yang diberikan. Tulis sebagai teks polos tanpa markdown.'},
+     {role:'user',content:'Berikut ringkasan data Assets Health Index GI yang sedang difilter pada dashboard:\n\n'+JSON.stringify(summary,null,2)+'\n\nBuatkan ringkasan insight teknisnya sebagai JSON sesuai instruksi.'}
     ]
    })
   });
@@ -1429,7 +1429,7 @@ async function generateInsight(){
 $("aiGenerateBtn").onclick=generateInsight;
 
 document.getElementById("updateBtn").onclick=()=>Loader.track(load(true),"Mengambil data terbaru…","Google Sheet REKAP MTU");
-Loader.track(load(),"Memuat data AHI Evaluasi…","Google Sheet REKAP MTU");
+Loader.track(load(),"Memuat data Assets Health Index GI…","Google Sheet REKAP MTU");
 </script>
 </body>
 </html>

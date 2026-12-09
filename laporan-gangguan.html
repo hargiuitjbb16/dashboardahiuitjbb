@@ -378,7 +378,7 @@ html[data-theme="dark"] .dlg-body td{border-color:var(--border-soft);color:var(-
   <div class="logo"><img src="pln-logo.webp" alt="PLN"><img src="danantara.png" alt="Danantara"></div>
   <nav class="nav">
     <a>Dashboard</a>
-    <a href="ahi-evaluasi.html">AHI Evaluasi</a>
+    <a href="ahi-evaluasi.html">Assets Health Index GI</a>
     <a href="ahi-power-inspect.html" hidden>AHI Power Inspect</a><!-- disembunyikan sementara; hapus "hidden" untuk menampilkan lagi -->
     <a href="trend-inspection.html">Trend Inspection</a>
     <a>Data Aset</a>
@@ -386,7 +386,7 @@ html[data-theme="dark"] .dlg-body td{border-color:var(--border-soft);color:var(-
     <a class="sub active-sub" href="laporan-gangguan.html">Laporan Gangguan</a>
     <a href="library-referensi.html">Sumber Data</a>
   </nav>
-  <div class="side-date"><small>Sumber Data</small><b id="sideDate">AHI Evaluasi</b></div>
+  <div class="side-date"><small>Sumber Data</small><b id="sideDate">Assets Health Index GI</b></div>
 </aside>
 <main>
 <!-- Saat dicetak: thead/tfoot diulang di setiap halaman sebagai ruang kosong untuk pita atas/bawah bingkai PLN. -->
@@ -411,7 +411,7 @@ html[data-theme="dark"] .dlg-body td{border-color:var(--border-soft);color:var(-
   <div class="filter wide"><label>Uraian Gangguan</label><input type="text" id="ket" placeholder="mis. Trip PMT, relay 87T kerja…" autocomplete="off"></div>
   <div class="filter-actions"><span class="filter-hint" id="filterHint"></span><button class="btn" type="button" id="clearBtn">✕ Clear Filter</button><button class="btn primary" type="button" id="applyBtn">Tampilkan</button></div>
 </section>
-<div id="report"><div class="empty">Memuat data AHI Evaluasi…</div></div>
+<div id="report"><div class="empty">Memuat data Assets Health Index GI…</div></div>
 <section class="wa" id="waPanel" hidden>
   <div class="wa-head"><div><h2>Laporan WA Grup</h2><small>Teks otomatis dari kondisi AHI bay di atas. Bisa diedit sebelum disalin.</small></div></div>
   <div class="wa-tabs" role="tablist">
@@ -454,7 +454,7 @@ html[data-theme="dark"] .dlg-body td{border-color:var(--border-soft);color:var(-
 <dialog id="dlg"><div class="dlg-head"><div><h3 id="dlgTitle"></h3><small id="dlgSub"></small></div><button class="x" type="button" id="dlgClose" aria-label="Tutup">×</button></div><div class="dlg-body" id="dlgBody"></div></dialog>
 
 <script>
-// Sumber data sama dengan halaman AHI Evaluasi: Google Sheet "LAPORAN AHI PERALATAN GARDU INDUK 2026",
+// Sumber data sama dengan halaman Assets Health Index GI: Google Sheet "LAPORAN AHI PERALATAN GARDU INDUK 2026",
 // tab REKAP MTU (semua bulan dalam satu tab, kolom "AHI FINAL <BULAN>" / "Parameter Pemicu <BULAN>").
 const SHEET_ID="1wpEHgGrKX2c_jnoeistUhKnyIyYyzr-sQsLIMtUqmaE",SHEET_GID="859654717";
 const SHEET_CSV=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}`;
@@ -528,7 +528,7 @@ function parseCSVRows(t){
  if(cell!==""||row.length){row.push(cell);if(row.some(v=>String(v).trim()!==""))out.push(row)}
  return out;
 }
-// Cache IndexedDB yang sama dengan halaman AHI Evaluasi, jadi file yang sudah diunduh di sana tidak diunduh ulang.
+// Cache IndexedDB yang sama dengan halaman Assets Health Index GI, jadi file yang sudah diunduh di sana tidak diunduh ulang.
 const CSV_CACHE_TTL_MS=10*60*1000,CSV_CACHE_DB="dashboardCsvCache",CSV_CACHE_STORE="csvCache";
 function csvCacheDb(){return new Promise((res,rej)=>{if(!window.indexedDB){rej(Error("no indexedDB"));return}const q=indexedDB.open(CSV_CACHE_DB,1);q.onupgradeneeded=()=>q.result.createObjectStore(CSV_CACHE_STORE);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
 async function getCachedCsv(key){try{const db=await csvCacheDb();return await new Promise(res=>{const q=db.transaction(CSV_CACHE_STORE,"readonly").objectStore(CSV_CACHE_STORE).get(key);q.onsuccess=()=>{const r=q.result;res(r&&(Date.now()-r.cachedAt)<=CSV_CACHE_TTL_MS?r.text:null)};q.onerror=()=>res(null)})}catch(e){return null}}
@@ -618,7 +618,7 @@ function waValue(rep,f){
  return BAYINFO.get(bayInfoKey(gi,bay))?.[f]||"";
 }
 
-// Sheet diunduh sekali per kunjungan; kunci cache sama dengan AHI Evaluasi sehingga saling berbagi.
+// Sheet diunduh sekali per kunjungan; kunci cache sama dengan Assets Health Index GI sehingga saling berbagi.
 let sheetPromise=null;
 function loadSheet(force=false){
  if(force)sheetPromise=null;
@@ -1275,7 +1275,7 @@ async function loadPeriod(month,{fallback=false,force=false}={}){
   m=latest;
  }
  rows=d.rows;period=m;$("period").value=m;resolveCols(m);
- $("lastDate").textContent=m+" 2026";$("sideDate").textContent="AHI Evaluasi "+m+" 2026";
+ $("lastDate").textContent=m+" 2026";$("sideDate").textContent="Assets Health Index GI "+m+" 2026";
  const when=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
  st.className="status ok";st.textContent=`Data AHI ${m} 2026 ${force?"diperbarui pukul "+when+" dari":"dimuat dari"} Google Sheet REKAP MTU • ${rows.length.toLocaleString("id-ID")} aset${d.fromCache?" (dari cache — klik Update Data untuk data terbaru)":""}${month&&m!==month?` — data ${month} belum tersedia`:""}`;
  refreshFilters();render();return true;

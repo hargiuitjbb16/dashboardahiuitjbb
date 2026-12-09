@@ -103,7 +103,7 @@ html[data-theme="dark"] .cmp-toggle.on{border-color:#0877d1;color:#7fb8f0}
   <div class="logo"><img src="pln-logo.webp" alt="PLN"><img src="danantara.png" alt="Danantara"></div>
   <nav class="nav">
     <a>Dashboard</a>
-    <a href="ahi-evaluasi.html">AHI Evaluasi</a>
+    <a href="ahi-evaluasi.html">Assets Health Index GI</a>
     <a href="ahi-power-inspect.html" hidden>AHI Power Inspect</a><!-- disembunyikan sementara; hapus "hidden" untuk menampilkan lagi -->
     <a class="trend">Trend Inspection</a>
     <a class="sub active-sub" href="trend-inspection.html" data-tab-link="pmt">PMT</a>
@@ -1988,12 +1988,12 @@ function evalTypeOf(r){
  if(s.includes("capacitor")||s.includes("kapasitor"))return "Capacitor";
  return r["Jenis Aset"]||r["Jenis Asset"]||"";
 }
-// Total aset per jenis diambil dari sumber yang sama dengan AHI Evaluasi & Laporan:
+// Total aset per jenis diambil dari sumber yang sama dengan Assets Health Index GI & Laporan:
 // Google Sheet "LAPORAN AHI PERALATAN GARDU INDUK 2026", tab REKAP MTU.
 const EVAL_SHEET_ID="1wpEHgGrKX2c_jnoeistUhKnyIyYyzr-sQsLIMtUqmaE",EVAL_SHEET_GID="859654717";
 const EVAL_SHEET_CSV=`https://docs.google.com/spreadsheets/d/${EVAL_SHEET_ID}/export?format=csv&gid=${EVAL_SHEET_GID}`;
 const EVAL_MONTHS=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-// Cache IndexedDB bersama (dashboardCsvCache) dengan kunci yang sama seperti AHI Evaluasi & Laporan,
+// Cache IndexedDB bersama (dashboardCsvCache) dengan kunci yang sama seperti Assets Health Index GI & Laporan,
 // jadi sheet ±12 MB cukup diunduh sekali untuk ketiga halaman.
 const EVAL_CACHE_DB='dashboardCsvCache',EVAL_CACHE_STORE='csvCache',EVAL_CACHE_KEY='evaluasi-sheet-'+EVAL_SHEET_ID+'-'+EVAL_SHEET_GID;
 function evalCacheDb(){return new Promise((res,rej)=>{if(!window.indexedDB){rej(Error('no indexedDB'));return}const q=indexedDB.open(EVAL_CACHE_DB,1);q.onupgradeneeded=()=>q.result.createObjectStore(EVAL_CACHE_STORE);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
@@ -2047,7 +2047,7 @@ function renderTrendSummary(){
  const totalLabel='Total Aset '+TAB.label;
  const totalDisplay=evalTotalCount!=null?evalTotalCount.toLocaleString('id-ID'):(evalTotalFetching?'…':'—');
  box.innerHTML=
-  `<div class="trend-summary-box total"><small>${totalLabel}</small><div class="num">${totalDisplay}</div><div class="pct" title="Sumber: Google Sheet REKAP MTU (AHI Evaluasi)">${evalTotalCount!=null?'100% • AHI Evaluasi'+(evalMonthLabel?' '+evalMonthLabel:''):'dari AHI Evaluasi'}</div></div>`+
+  `<div class="trend-summary-box total"><small>${totalLabel}</small><div class="num">${totalDisplay}</div><div class="pct" title="Sumber: Google Sheet REKAP MTU (Assets Health Index GI)">${evalTotalCount!=null?'100% • Assets Health Index GI'+(evalMonthLabel?' '+evalMonthLabel:''):'dari Assets Health Index GI'}</div></div>`+
   trendSummaryBox('good','Membaik Signifikan (≥50%)',improve50,denom)+
   trendSummaryBox('good','Membaik (≥10%)',improve10,denom)+
   trendSummaryBox('bad','Memburuk Signifikan (≥50%)',worsen50,denom)+

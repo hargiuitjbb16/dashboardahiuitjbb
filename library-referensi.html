@@ -76,7 +76,7 @@ html[data-theme="dark"] .empty{background:var(--surface);border-color:var(--bord
   <div class="logo"><img src="pln-logo.webp" alt="PLN"><img src="danantara.png" alt="Danantara"></div>
   <nav class="nav">
     <a>Dashboard</a>
-    <a href="ahi-evaluasi.html">AHI Evaluasi</a>
+    <a href="ahi-evaluasi.html">Assets Health Index GI</a>
     <a href="ahi-power-inspect.html" hidden>AHI Power Inspect</a><!-- disembunyikan sementara; hapus "hidden" untuk menampilkan lagi -->
     <a href="trend-inspection.html">Trend Inspection</a>
     <a>Data Aset</a>
@@ -125,14 +125,14 @@ const SOURCES_ALL=[
   {name:"NORM AHI CVT/PT",use:"Tab CVT/PT (sheet \"PT\")",type:"sheet",tab:"pt",...gsName("1bRAHSBiEj3pGEX6toISCD_kSH9rkSLPdQTxS3HWG5L0","PT")},
   {name:"PMS",use:"Tab PMS (sheet \"PMS\")",type:"sheet",tab:"pms",...gsName("1faS4sfp9QTfHoghWaxz0nvk7fVbewM1TJ5JsVmdyKus","PMS")},
   {name:"NORM AHI LA",use:"Tab LA (sheet \"LA\")",type:"sheet",tab:"la",...gs("1tyktWGJPo84c7cRHwm3oqpYDcgnivix___-h3Biyet0","1072738875")},
-  {name:"AHI Evaluasi",use:"Ringkasan AHI terakhir per jenis peralatan di semua tab",type:"sheet",...EVAL}
+  {name:"Assets Health Index GI",use:"Ringkasan AHI terakhir per jenis peralatan di semua tab",type:"sheet",...EVAL}
  ]},
- {page:"AHI Evaluasi",href:"ahi-evaluasi.html",desc:"Evaluasi AHI bulanan (AHI Final & parameter pemicu per bulan).",items:[
-  {name:"AHI Evaluasi",use:"Data utama halaman",type:"sheet",...EVAL}
+ {page:"Assets Health Index GI",href:"ahi-evaluasi.html",desc:"Evaluasi AHI bulanan (AHI Final & parameter pemicu per bulan).",items:[
+  {name:"Assets Health Index GI",use:"Data utama halaman",type:"sheet",...EVAL}
  ]},
  {page:"Laporan Gangguan",href:"laporan-gangguan.html",desc:"Laporan kondisi peralatan per bay & teks laporan WA grup.",items:[
-  {name:"AHI Evaluasi",use:"Kondisi AHI peralatan per bay",type:"sheet",...EVAL},
-  {name:"AHI Evaluasi – Info per Bay",use:"Isian TGL HAR, LAPTEK, daftar pelanggan per bay (SLD cadangan)",type:"sheet",...gs("1wpEHgGrKX2c_jnoeistUhKnyIyYyzr-sQsLIMtUqmaE","1036448998")},
+  {name:"Assets Health Index GI",use:"Kondisi AHI peralatan per bay",type:"sheet",...EVAL},
+  {name:"Assets Health Index GI – Info per Bay",use:"Isian TGL HAR, LAPTEK, daftar pelanggan per bay (SLD cadangan)",type:"sheet",...gs("1wpEHgGrKX2c_jnoeistUhKnyIyYyzr-sQsLIMtUqmaE","1036448998")},
   {name:"Data GI",use:"Subsistem (Deklarasi Gangguan) & Link SLD per GI",type:"sheet",...gs("1HcKM8ld5jyT9MyR31PpvHK1UZ9wPLWY20tEUNsd1nMU","0")}
  ]},
  {page:"Dokumen Acuan",desc:"Acuan batas kategori AHI yang dipakai untuk klasifikasi & AI Insight.",items:[
