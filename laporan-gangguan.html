@@ -245,6 +245,13 @@ html.printing main{margin:0 0 0 16px!important;width:701px!important;max-width:n
 /* Saat benar-benar dicetak, lebar mengikuti kertas/area cetak printer (701px hanya untuk pengukuran di fitPrint),
    supaya sisi kanan tidak terpotong bila area cetak lebih sempit. */
 @media print{html.printing main{width:auto!important;margin:0 16px!important}html.printing .bay-report{overflow:hidden}}
+/* Penutup layar saat gambar WA disiapkan (tata letak cetak sementara dipasang di bawahnya). */
+.wa-prep{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(245,248,252,.97);font:600 15px "Segoe UI",Arial,sans-serif;color:#125d98;text-align:center}
+.wa-prep[hidden]{display:none}
+.wa-prep small{display:block;margin-top:6px;font-weight:400;font-size:12px;color:#5b6b7c}
+.wa-prep-spin{display:block;width:34px;height:34px;margin:0 auto 12px;border:3px solid #cfe0f0;border-top-color:#125d98;border-radius:50%;animation:waspin .8s linear infinite}
+@keyframes waspin{to{transform:rotate(360deg)}}
+@media print{.wa-prep{display:none!important}}
 /* Bingkai halaman ala PLN — position:fixed diulang di setiap halaman cetak. */
 .print-frame{display:none}
 html.printing .print-frame{display:block;position:fixed;inset:0;pointer-events:none;z-index:50;border:1.6px solid #125d98;border-radius:8px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px #ffcb05}
@@ -451,6 +458,7 @@ html[data-theme="dark"] .dlg-body td{border-color:var(--border-soft);color:var(-
   <div class="pf-stripe b"></div>
   <div class="pf-bot"><span><b>Laporan Gangguan</b> · Dashboard AHI UIT JBB</span><span id="pfDate"></span></div>
 </div>
+<div id="waPrep" class="wa-prep" hidden><div><span class="wa-prep-spin"></span>Menyiapkan gambar laporan untuk WhatsApp…<small>Sebentar saja, supaya nanti cukup sekali klik "Kirim ke WhatsApp".</small></div></div>
 <dialog id="dlg"><div class="dlg-head"><div><h3 id="dlgTitle"></h3><small id="dlgSub"></small></div><button class="x" type="button" id="dlgClose" aria-label="Tutup">×</button></div><div class="dlg-body" id="dlgBody"></div></dialog>
 
 <script>
@@ -883,7 +891,7 @@ function pelangganOf(rep){
  const prev=reports[reports.indexOf(rep)-1];
  return prev?String(waValue(prev,"pelanggan")||"").trim():"";
 }
-function refreshCust(){document.querySelectorAll(".cust-wrap").forEach(el=>{const rep=reports[+el.dataset.b];if(rep)el.innerHTML=custHtml(rep)})}
+function refreshCust(){waRepVer++;document.querySelectorAll(".cust-wrap").forEach(el=>{const rep=reports[+el.dataset.b];if(rep)el.innerHTML=custHtml(rep)})}
 // Tandai tombol "Tampilkan" bila pilihan bay di filter belum sama dengan yang sedang ditampilkan.
 function updateHint(){
  const sel=msValues("bay"),same=sel.length===applied.length&&sel.every(k=>applied.includes(k));
@@ -942,6 +950,7 @@ function joinIncBays(reps){
 // Kelompok halaman: [[indeks bay], …] — bay joinPrev ikut halaman bay sebelumnya.
 function pageGroups(){const g=[];reports.forEach((r,i)=>{if(i&&r.joinPrev)g[g.length-1].push(i);else g.push([i])});return g}
 function render(){
+ waRepVer++;
  updateHint();
  reports=joinIncBays(applied.map(k=>{const[gi,bay]=k.split(SEP),list=rows.filter(r=>bayKey(r)===k);return{key:k,gi,bay,list,cards:buildCards(list)}}));
  if(reports.length)autoFillDateTime();
@@ -1028,6 +1037,7 @@ function setWaTab(t){
  $("waText").hidden=$("waFields").hidden=$("waNoteAhi").hidden=!ahi;
  $("deklText").hidden=$("deklFields").hidden=$("waNoteDekl").hidden=ahi;
  const b=$("waSend");if(!b.disabled)b.textContent=WA_SEND_LABEL;
+ scheduleWaPrep();
 }
 // Isian Tgl HAR & Laptek per bay; hanya dibangun ulang saat daftar bay berubah supaya isian yang sedang diketik tidak hilang.
 let waSig="",bayInfoNote="Memuat Tgl HAR / Laptek / Pelanggan / SLD dari tab AHI PER BAY…";
@@ -1044,6 +1054,7 @@ function updateWa(){
  }
  $("waText").value=reports.length?waText():"";
  $("deklText").value=deklText();
+ scheduleWaPrep();
 }
 async function copyWa(){
  const ta=activeWaText(),t=ta.value,b=$("waCopy");
@@ -1148,7 +1159,7 @@ async function renderPngs(join=true){
    // Resolusi 3× (lebar 2382px) & kualitas JPEG 98% (±1–2 MB per gambar). Dibatasi ±14 juta piksel per gambar, karena browser HP
    // (terutama iPhone) gagal menggambar kanvas di atas ±16,7 juta piksel — gambar gabungan 2 bay jadi sedikit lebih kecil.
    const w=body.offsetWidth,h=body.scrollHeight,pr=Math.min(3,Math.sqrt(14e6/(w*h)));
-   const opt={pixelRatio:pr,quality:0.98,backgroundColor:"#ffffff",skipFonts:true,width:w,height:h,filter:n=>n.tagName!=="DIALOG"};
+   const opt={pixelRatio:pr,quality:0.98,backgroundColor:"#ffffff",skipFonts:true,width:w,height:h,filter:n=>n.tagName!=="DIALOG"&&n.id!=="waPrep"};
    // Percobaan pertama kadang gagal saat gambar (logo) belum siap di salinan; ulangi hingga 3×.
    let url;for(let t=0;;t++){try{url=await lib.toJpeg(body,opt);break}catch(e){if(t>=2)throw e;await new Promise(r=>setTimeout(r,400))}}
    out.push({name:pngFileName(...grp.map(i=>reports[i]||{gi:"",bay:"bay-"+(i+1)})),url});
@@ -1181,7 +1192,7 @@ async function downloadPngs(imgs){
 async function savePng(){
  const btn=$("pngBtn"),label=btn.textContent;
  btn.disabled=true;btn.textContent="Membuat JPEG…";
- try{await downloadPngs(await renderPngs())}
+ try{await downloadPngs(waShareReady()?waShare.imgs:(await prepWaImgs(false)).imgs)}
  catch(e){alert("Gagal membuat gambar: "+(e?.message||e))}
  finally{btn.disabled=!reports.length;btn.textContent=label}
 }
@@ -1190,22 +1201,54 @@ async function savePng(){
 // Bagikan harus dipicu klik langsung; bila pembuatan gambar terlalu lama, gambar disimpan dulu dan tombol
 // berubah jadi "Klik lagi untuk kirim". Bila browser tidak mendukung berbagi file (mis. Firefox di PC):
 // gambar diunduh, teks disalin, dan WhatsApp dibuka dengan teksnya — gambar dilampirkan manual.
-let waShare=null; // {key, files, imgs}
+// Menu Bagikan hanya boleh dibuka ±5 detik setelah klik, padahal membuat gambar bisa lebih lama → dulu harus klik 2×.
+// Kini gambar disiapkan lebih dulu (saat panel Laporan WA terlihat), jadi klik Kirim langsung membuka menu Bagikan.
+// Gambar hanya bergantung pada isi laporan (bukan teks WA), jadi mengedit teks WA tidak membuat gambar ulang.
+var waShare=null,waPrepJob=null; // waShare: {key, files, imgs}
 const WA_SEND_LABEL="Kirim ke WhatsApp";
-function waShareKey(){return $("waText").value+"|"+reports.map(r=>r.gi+"/"+r.bay).join(";")+"|"+$("tgl").value+"|"+$("ket").value}
+// Versi isi laporan: naik setiap render()/refreshCust(). (Dulu pakai innerHTML laporan, tapi tata letak cetak meninggalkan
+// atribut style="" sehingga gambar yang sudah siap selalu dianggap kedaluwarsa → tetap harus klik 2×.)
+var waRepVer=0,waLastInput=0;
+function waShareKey(){return reports.length?"v"+waRepVer:""}
+const waShareReady=()=>!!waShare&&waShare.key===waShareKey();
 function resetWaSend(){const b=$("waSend");if(b&&!b.disabled)b.textContent=WA_SEND_LABEL}
+// Buat gambar + File untuk dibagikan. overlay=true: tutup layar selama tata letak cetak dipasang (dipakai saat menyiapkan otomatis).
+function prepWaImgs(overlay){
+ if(waShareReady())return Promise.resolve(waShare);
+ if(waPrepJob)return waPrepJob;
+ const key=waShareKey(),sx=scrollX,sy=scrollY,ov=$("waPrep");
+ if(overlay)ov.hidden=false;
+ return waPrepJob=(async()=>{
+  try{
+   const imgs=await renderPngs();
+   const files=await Promise.all(imgs.map(async x=>new File([await (await fetch(x.url)).blob()],x.name,{type:"image/jpeg"})));
+   return waShare={key,files,imgs};
+  }finally{ov.hidden=true;scrollTo(sx,sy);waPrepJob=null}
+ })();
+}
+// Siapkan otomatis bila panel Laporan WA (tab Kondisi AHI) terlihat dan laporan sudah tidak berubah ±1 detik.
+var waPrepTimer=0,waPanelSeen=false;
+function scheduleWaPrep(){
+ clearTimeout(waPrepTimer);
+ if(!waPanelSeen||waTab!=="ahi"||!reports.length||waShareReady())return;
+ waPrepTimer=setTimeout(()=>{
+  if(!waPanelSeen||waTab!=="ahi"||!reports.length||waShareReady()||waPrepJob||document.hidden||document.querySelector("dialog[open]"))return;
+  // Jangan ganggu saat sedang mengetik.
+  if(Date.now()-waLastInput<1500)return scheduleWaPrep();
+  prepWaImgs(true).catch(e=>console.warn("Gambar WA belum bisa disiapkan:",e));
+ },1200);
+}
 async function sendWa(){
  // Tab Deklarasi: teks saja, langsung buka WhatsApp.
  if(waTab==="dekl"){const t=$("deklText").value;try{await navigator.clipboard.writeText(t)}catch(e){}openWaText(t);return}
  const btn=$("waSend"),text=$("waText").value;
+ // Gambar sudah siap: buka menu Bagikan seketika (tanpa menunggu salin teks, supaya izin klik tidak hangus — terutama iPhone).
+ if(waShareReady()){navigator.clipboard?.writeText(text).catch(()=>{});return shareWaFiles(waShare)}
  try{await navigator.clipboard.writeText(text)}catch(e){}
- if(waShare&&waShare.key===waShareKey())return shareWaFiles(waShare);
+ clearTimeout(waPrepTimer);
  btn.disabled=true;btn.textContent="Menyiapkan gambar…";
- try{
-  const imgs=await renderPngs();
-  const files=await Promise.all(imgs.map(async x=>new File([await (await fetch(x.url)).blob()],x.name,{type:"image/jpeg"})));
-  waShare={key:waShareKey(),files,imgs};
- }catch(e){
+ try{await prepWaImgs(false)}
+ catch(e){
   btn.disabled=false;btn.textContent=WA_SEND_LABEL;
   if(confirm("Gambar gagal dibuat ("+(e?.message||e)+").\nKirim teks saja ke WhatsApp?"))openWaText(text);
   return;
@@ -1216,7 +1259,7 @@ async function sendWa(){
 async function shareWaFiles(s){
  const btn=$("waSend"),text=$("waText").value,data={files:s.files,text};
  if(navigator.canShare&&navigator.canShare(data)){
-  try{await navigator.share(data);waShare=null;btn.textContent=WA_SEND_LABEL}
+  try{await navigator.share(data);btn.textContent=WA_SEND_LABEL}
   catch(e){
    if(e.name==="NotAllowedError"){btn.textContent="📤 Gambar siap — klik lagi untuk kirim";return}
    if(e.name!=="AbortError")alert("Gagal membagikan: "+e.message);
@@ -1225,7 +1268,7 @@ async function shareWaFiles(s){
   return;
  }
  // Browser tanpa dukungan berbagi file.
- await downloadPngs(s.imgs);waShare=null;btn.textContent=WA_SEND_LABEL;
+ await downloadPngs(s.imgs);btn.textContent=WA_SEND_LABEL;
  alert(`Browser ini tidak bisa melampirkan gambar langsung ke WhatsApp.\n\n• ${s.imgs.length} gambar sudah diunduh.\n• Teks laporan sudah disalin.\n\nWhatsApp akan dibuka dengan teksnya — lampirkan gambar dari folder Unduhan.`);
  openWaText(text);
 }
@@ -1325,6 +1368,10 @@ function init(){
  loadGiInfo().then(()=>{waSig="";if(reports.length)render();else updateWa()}).catch(e=>console.error("data GI gagal dimuat:",e));
  $("waCopy").onclick=copyWa;
  $("waSend").onclick=sendWa;
+ // Siapkan gambar WA saat panel Laporan WA masuk layar; pelanggan diedit (laporan berubah) → siapkan ulang setelah selesai mengetik.
+ if("IntersectionObserver"in window)new IntersectionObserver(es=>{waPanelSeen=es.some(e=>e.isIntersecting);scheduleWaPrep()}).observe($("waPanel"));
+ $("waPanel").addEventListener("focusout",()=>scheduleWaPrep());
+ document.addEventListener("input",()=>{waLastInput=Date.now()},true);
  $("waText").addEventListener("input",resetWaSend);
  $("period").addEventListener("change",e=>Loader.track(loadPeriod(e.target.value),"Memuat data AHI "+e.target.value+"…"));
  $("tgl").addEventListener("change",render);
