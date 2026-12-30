@@ -133,7 +133,11 @@ th{background:#eef4f9;color:#29415e;font-weight:800;position:sticky;top:0;z-inde
 .eq-auto-sel{border:1px solid #c9d8e8;border-radius:8px;padding:4px 6px;font-size:11px;background:#fff;color:#24415f}
 .eq-progress{flex-basis:100%;height:3px;background:#e3ecf5;border-radius:2px;overflow:hidden}
 .eq-progress i{display:block;height:100%;width:100%;background:#125d98;transform-origin:left;animation:eqprog linear forwards}
-@keyframes eqprog{from{transform:scaleX(0)}to{transform:scaleX(1)}}html[data-theme="dark"] .eq-auto-btn:not(.on),html[data-theme="dark"] .eq-auto-sel{background:var(--surface,#16243a);color:#7fb6e6;border-color:var(--border,#2a3a4f)}
+@keyframes eqprog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* Auto sedang ditahan (pop up / salin): garis progres jadi oranye berkedip + keterangan. */
+.eq-progress{position:relative}
+.eq-progress.hold i{background:#f28c00;animation:eqhold 1s ease-in-out infinite;transform:none}
+@keyframes eqhold{50%{opacity:.35}}html[data-theme="dark"] .eq-auto-btn:not(.on),html[data-theme="dark"] .eq-auto-sel{background:var(--surface,#16243a);color:#7fb6e6;border-color:var(--border,#2a3a4f)}
 html[data-theme="dark"] .eq-progress{background:#223142}
 html[data-theme="dark"] .eq-pick-btn{background:var(--surface,#16243a);border-color:var(--border,#2a3a4f);color:#7fb6e6}
 html[data-theme="dark"] .eq-pick-btn.active{background:#3d8fd1;border-color:#3d8fd1;color:#fff}
@@ -927,9 +931,17 @@ function eqGroups(eq,rows){
 // Kelompok item kritis dari nama parameter pemicu.
 const TRF_ITEMS=[
   ["TD Bushing","#0877d1",n=>/bushing/.test(n)&&!/thermo|level/.test(n)],
-  ["DGA","#e53935",n=>/dga/.test(n)],
+  // DGA & Karakteristik Minyak dipisah per lokasi sampel (lokasi tertulis di nama pemicu: "... Minyak Maintank/OLTC/Tubular").
+  ["DGA Maintank","#e53935",n=>/dga/.test(n)&&/main ?tank/.test(n)],
+  ["DGA OLTC","#9b1c1c",n=>/dga/.test(n)&&/oltc/.test(n)],
+  ["DGA Tubular","#f08ca0",n=>/dga/.test(n)&&/tubular/.test(n)],
+  ["DGA (tanpa lokasi)","#c96b6b",n=>/dga/.test(n)],
   ["Furan","#20a46b",n=>/furan/.test(n)],
-  ["Karakteristik Minyak","#f2b400",n=>/karakteristik|kadar air|tegangan tembus|antar muka|keasaman|asam/.test(n)],
+  ["Karakteristik Maintank","#f2b400",n=>/karakteristik/.test(n)&&/main ?tank/.test(n)],
+  ["Karakteristik OLTC","#8c6b43",n=>/karakteristik/.test(n)&&/oltc/.test(n)],
+  ["Karakteristik Tubular","#d9c46a",n=>/karakteristik/.test(n)&&/tubular/.test(n)],
+  // Sub-parameter yang di sheet tidak menyebut lokasi sampel (Tegangan Antar Muka, Kadar Air, Keasaman, ...).
+  ["Karakteristik (tanpa lokasi)","#b8a27a",n=>/karakteristik|kadar air|tegangan tembus|antar muka|keasaman|asam/.test(n)],
   ["TD / Kapasitansi Belitan","#00a6a6",n=>/belitan/.test(n)&&/tan delta|kapasitansi/.test(n)],
   ["Tahanan Isolasi","#f07800",n=>/tahanan isolasi/.test(n)],
   ["Anomali & Lainnya","#7b9ef0",()=>true]
@@ -1048,7 +1060,7 @@ function renderTrafo(rows){
   const box=document.getElementById("trafoCharts");
   // Pilihan peralatan (tidak ikut di gambar salinan).
   document.getElementById("eqPick").innerHTML=EQUIP.map(e=>`<button type="button" class="eq-pick-btn${e.key===eq.key?" active":""}" data-eq="${e.key}">${esc(e.short)}</button>`).join("")+
-    `<span class="eq-auto"><button type="button" class="eq-auto-btn${eqAuto?" on":""}" data-auto title="Ganti peralatan otomatis (berhenti sejenak saat kursor di atas grafik)">${eqAuto?"⏸ Auto":"▶ Auto"}</button>
+    `<span class="eq-auto"><button type="button" class="eq-auto-btn${eqAuto?" on":""}" data-auto title="Ganti peralatan otomatis (ditahan saat pop up rincian terbuka atau saat menyalin gambar)">${eqAuto?"⏸ Auto":"▶ Auto"}</button>
      <select class="eq-auto-sel" title="Lama tampil tiap peralatan">${[5,10,15,20,30,60].map(s=>`<option value="${s}"${s===eqAutoSec?" selected":""}>${s} dtk</option>`).join("")}</select></span>`+
     (eqAuto?`<div class="eq-progress"><i style="animation-duration:${eqAutoSec}s"></i></div>`:"");
   eqAutoSchedule();
@@ -1120,14 +1132,14 @@ function renderTrafo(rows){
       trfBars([{name:"4 - Poor",color:"#e53935",values:crit[0]},{name:"5 - Critical",color:"#111",values:crit[1]}]))
   ].join("");
 }
-function setEq(key){
+function setEq(key,rows){
   eqKey=key;
   const u=new URL(location.href);u.searchParams.set("alat",eqKey);history.replaceState(null,"",u);
-  renderTrafo(filteredRows());
+  renderTrafo(rows||filteredRows());
 }
 // ---------- Auto jalan: pindah ke peralatan berikutnya tiap N detik ----------
 // Hanya saat sub tab Ringkasan per Peralatan tampil & tab browser aktif. Peralatan tanpa data (karena filter)
-// dilewati. Saat kursor di atas grafik, perpindahan ditunda supaya pop up / salin tidak terganggu.
+// dilewati. Saat pop up rincian terbuka / tombol salin disorot, perpindahan ditunda (garis progres oranye berkedip).
 // ?auto=10 di link → langsung jalan 10 detik (mis. untuk layar monitor).
 const AUTO_Q=Number(new URLSearchParams(location.search).get("auto"));
 var eqAuto=AUTO_Q>0,eqAutoSec=[5,10,15,20,30,60].includes(AUTO_Q)?AUTO_Q:10,eqTimer=null; // var: dibaca renderTrafo
@@ -1137,11 +1149,15 @@ function eqAutoSchedule(){
   eqTimer=setTimeout(function tick(){
     if(activeView!=="trafo"||document.hidden)return; // dijadwalkan ulang saat sub tab dibuka lagi / tab aktif lagi
     const panel=document.querySelector('section.view[data-view="trafo"]');
-    // Kursor di atas grafik / tombol salin, atau gambar sedang dibuat → tunda.
-    if(panel&&(panel.querySelector(".trf-grid:hover,.copy-tools:hover")||panel.querySelector(".copy-btn:disabled"))){eqTimer=setTimeout(tick,1500);return}
+    // Ditunda HANYA saat pop up rincian terbuka (kursor di legenda), kursor di tombol Salin/PNG, atau gambar
+    // sedang dibuat. Sebelumnya kursor di mana saja di atas grafik ikut menahan, sehingga terlihat "macet".
+    const hold=panel&&(panel.querySelector("[data-tip]:hover,.copy-tools:hover")||panel.querySelector(".copy-btn:disabled"));
+    const prog=panel&&panel.querySelector(".eq-progress");
+    if(hold){prog&&prog.classList.add("hold");eqTimer=setTimeout(tick,1000);return}
+    // Data difilter sekali saja lalu dipakai untuk cek & gambar ulang (tanpa filter dua kali tiap pindah).
     const rows=filteredRows(),have=new Set(rows.map(r=>r.__type??typeOf(r)));
     const i=EQUIP.findIndex(e=>e.key===eqKey);
-    for(let k=1;k<=EQUIP.length;k++){const e=EQUIP[(i+k)%EQUIP.length];if(have.has(e.type)){setEq(e.key);return}}
+    for(let k=1;k<=EQUIP.length;k++){const e=EQUIP[(i+k)%EQUIP.length];if(have.has(e.type)){setEq(e.key,rows);return}}
     eqAutoSchedule();
   },eqAutoSec*1000);
 }
