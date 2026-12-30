@@ -10,13 +10,13 @@
   function isDark(){return root.getAttribute("data-theme")==="dark"}
 
   // Warna "Critical" (#111) tidak terlihat di latar gelap; untuk canvas/Chart.js dipetakan ke abu terang.
-  const DARK_MAP={"#111":"#cfd6df","#111111":"#cfd6df","#212121":"#b8c2ce"};
+  const DARK_MAP={"#111":"#ffffff","#111111":"#ffffff","#212121":"#ffffff"};
   function c(color){return isDark()&&DARK_MAP[String(color).toLowerCase()]||color}
   function grid(){return isDark()?"#2a3a4f":"#e7edf4"}
 
   function syncChartDefaults(){
     if(!window.Chart||!Chart.defaults)return;
-    Chart.defaults.color=isDark()?"#9fb0c4":"#666";
+    Chart.defaults.color=isDark()?"#fff":"#000";
     Chart.defaults.borderColor=isDark()?"#2a3a4f":"rgba(0,0,0,0.1)";
   }
 

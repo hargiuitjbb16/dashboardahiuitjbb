@@ -288,6 +288,10 @@ html[data-theme="dark"] .gb-labels div,html[data-theme="dark"] .trf-legend,html[
 .ai-meta{margin-top:8px;font-size:9px;color:#95a3b3}
 .ai-note{font-size:9px;color:#8a99aa;margin-top:8px}
 @media(max-width:900px){.ai-settings{grid-template-columns:1fr}.ai-result-grid{grid-template-columns:1fr}}
+/* Tulisan kecil di grafik (subjudul, legenda, label, jumlah, persen): hitam di mode terang, putih di mode gelap.
+   Selektor "html[data-theme] body" supaya mengalahkan warna abu-abu dari theme.css (dimuat setelah blok ini). */
+html[data-theme] body :is(.empty-chart,.ahi-chart-total,.ahi-scale,.ahi-bar-value,.ahi-bar-label,.ahi-legend,.age-legend,.age-name,.age-total,.trf-sub,.trf-legend,.gb-labels div,.trigger-total,.trigger-level-total,.trigger-center b,.trigger-center span,.trigger-item,.trigger-value,.trigger-pct,.trigger-empty){color:#000}
+html[data-theme="dark"] body :is(.empty-chart,.ahi-chart-total,.ahi-scale,.ahi-bar-value,.ahi-bar-label,.ahi-legend,.age-legend,.age-name,.age-total,.trf-sub,.trf-legend,.gb-labels div,.trigger-total,.trigger-level-total,.trigger-center b,.trigger-center span,.trigger-item,.trigger-value,.trigger-pct,.trigger-empty){color:#fff}
 </style>
 <link rel="stylesheet" href="theme.css">
 <script src="theme.js"></script>
@@ -752,7 +756,7 @@ function drawChart(canvas,type,trend,f){
     const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
     if(mx<pad.l||mx>w-pad.r||my<pad.t||my>h-pad.b){tip.style.display="none";cross.style.display="none";return}
     const idx=Math.max(0,Math.min(11,Math.round((mx-pad.l)/W*11))),month=MONTHS[idx],x=pad.l+idx*W/11;
-    const items=series.map((arr,k)=>arr[idx]==null?null:`<span style="color:${AHI[k][1]==="#111"?"#cfd6df":AHI[k][1]}">●</span> ${AHI[k][0]}: <b>${fmt(arr[idx])}</b>`).filter(Boolean);
+    const items=series.map((arr,k)=>arr[idx]==null?null:`<span style="color:${AHI[k][1]==="#111"?Theme.c("#111"):AHI[k][1]}">●</span> ${AHI[k][0]}: <b>${fmt(arr[idx])}</b>`).filter(Boolean);
     if(!items.length){tip.style.display="none";cross.style.display="none";return}
     tip.innerHTML=`<b>${esc(type)} — ${month}</b><br>${items.join("<br>")}`;
     tip.style.display="block";
@@ -946,6 +950,11 @@ const TRF_ITEMS=[
   ["Tahanan Isolasi","#f07800",n=>/tahanan isolasi/.test(n)],
   ["Anomali & Lainnya","#7b9ef0",()=>true]
 ];
+// Parameter pemicu yang selalu tampil sendiri di kartu Parameter Penyebab (tidak digabung ke "Lainnya"), per jenis aset.
+// Nama harus sama dengan hasil triggerName() (nama baku TRIGGER_MASTER).
+const ALWAYS_SHOW={
+  "Circuit Breaker":["Pengujian Gas SF6 - SO2","Pengujian Gas SF6 - Purity"]
+};
 function trfItemOf(item){const n=norm(item);return TRF_ITEMS.find(x=>x[2](n))}
 // Grafik batang berkelompok: groups = label sumbu X, series = [{name,color,values[groupIdx]}];
 // stack=true → seri ditumpuk menjadi satu batang per kelompok.
@@ -1095,10 +1104,12 @@ function renderTrafo(rows){
     }
   });
   // Peralatan selain trafo: 6 parameter terbanyak tampil sendiri, sisanya digabung "Lainnya" (rincian di pop up).
+  // ALWAYS_SHOW: parameter yang selalu tampil sendiri (bila ada asetnya) walau tidak masuk 6 terbanyak.
   const colorOf=new Map(isTrf?TRF_ITEMS.map(x=>[x[0],x[1]]):[]);
   if(!isTrf){
     const tot=new Map();[4,5].forEach(l=>items[l].forEach((v,k)=>tot.set(k,(tot.get(k)||0)+v)));
     const keep=new Set([...tot].sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]));
+    (ALWAYS_SHOW[eq.type]||[]).forEach(k=>{if(tot.get(k))keep.add(k)});
     [...keep].forEach((k,i)=>colorOf.set(k,TRIGGER_COLORS[i%TRIGGER_COLORS.length]));
     colorOf.set("Lainnya","#a9b6c4");
     [4,5].forEach(l=>{
